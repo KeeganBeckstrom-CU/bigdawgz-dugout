@@ -1,0 +1,50 @@
+# Basepaths / BigDawgz Dugout — new design: handoff (Nov 24, 2026)
+
+## What this is
+- **New app (test copy):** repo `KeeganBeckstrom-CU/bigdawgz-dugout-next` → https://keeganbeckstrom-cu.github.io/bigdawgz-dugout-next/
+- **Live app the kids use:** repo `KeeganBeckstrom-CU/bigdawgz-dugout`. **Do not touch it.** The new app will replace it later so players only have to reload.
+- Goal: every function of the old app, in the painted-park design. Test copy runs on sample data (`window.DZ_NET=null`, no Supabase).
+
+## Keegan's rules
+- Free tools only. Google Flow's free Nano Banana image model is OK (used in his Chrome, project "Nov 23 - 16:58"). No Veo or credits, no paid anything.
+- No white backgrounds; images blend into the backdrop.
+- Don't enter passwords for him.
+- He tests on his phone. Test with Playwright, iPhone 13 emulation, local server: `cd repo && setsid nohup python3 -m http.server 8765 &`
+- Commit as Keegan Beckstrom <KeeganBeckstrom-CU@users.noreply.github.com>, push with `git -c push.negotiate=true push -q origin main`.
+
+## How the app is built
+- **Park (home screen):** `index.html` + `assets/park.js/.css`. Painted field with signs: Scoreboard, Bullpen, Clubhouse, **Museum** (new), Daily chest; dock: Locker, Cards, PLAY, Packs, Museum.
+- **Team app:** `app/index.html` is the old app's whole code (the "engine"), unchanged except `DZ_NET=null` and boot `setTimeout(render,0)` (fixed a crash that broke Coach's View buttons). New look is layered on top by overriding its globals:
+  - `assets/app-screens.js/.css` — new Home (today's homework + history lessons), My Card, Coach's View tabs, drill Watch/Do/Send steps, due-date picker (`zDates`).
+  - `assets/app-paint.js` — painted icons, sign-in screen, sends lib/finder/prog/play/club/film to the new pages, hash routing (`app/#coach`, `#p3`, `#go=view`, `#a=action`, `#signin`).
+  - `assets/app-theme.css` — wood theme for the old engine's screens.
+  - `assets/pack-open.js/.css` — pack opening: tap the pack to open; cards deal into side-by-side rows; flip, holo shine.
+  - `assets/search.js` — app-wide search (places, games, drills).
+  - `assets/profile.js` — reads/writes the signed-in player from the team save `localStorage['dugout12u-v3']`.
+- **Bullpen / drill library:** `bullpen/` + `assets/drills/drills.js/.css/data.js` (187 drills). Library home is now the **field map**: tap a spot (mound = Pitching, plate = Hitting, infield, bullpen = Arm Care…) and its drills slide up; Anywhere/Indoors/Backyard/Field filter; finder, Cleary Throwing Program and Skill Paths below.
+- **Clubhouse:** `clubhouse/index.html` + `assets/clubroom.js/.css` + art `assets/img/clubhouse-room.webp`. MLB The Show-style room you swipe around; spots: TV = Film Room, arcade = Arcade, whiteboard = Challenges, couch = Head-to-Head, trophy case = Leaderboards, table = Cards, floor cards = Trades, lockers = My Locker. Player card on top.
+- **Museum ("Hall of Moments", Keegan's artifact brought in):** `museum/index.html` (+ ~300 images in `museum/img/`), reskinned by `museum/museum-app.css/.js` (app top bar, Back that always works, app bottom bar, accessibility, Space/arrow keys in stories) and `museum/museum-history.js`.
+- **12U Road to Cooperstown history lessons:** `assets/history-plan.js` (`window.BPH`) + `assets/moments.js` (100 Moments in history order). Coach sets start date, Cooperstown date, 3 lesson days, quiz day on the museum's **Lessons** tab. 3 lessons/week on different days, quiz at end of week (2 of 3 = a time capsule). Shows on Home. On only for 12U (`bp-hist-on`). Test copy has sample dates Nov 23 2026 → Jul 17 2027.
+
+- **Coach's Calendar (Coach's View → Calendar):** `assets/coach-cal.js/.css`. Opens on the **Week** (Month toggle). Tap a day → sheet with tabs **Practice** (tap time picker: most-used times, every half hour, ±15; saved-place chips; timed blocks with tap-to-edit, ±5 min; quick blocks or library drills; copy plans; "put on team schedule"), **Homework** (sent for that day; focus suggestions; take back), **Schedule** (add game/practice/tournament/etc. to the team schedule `S.sched` with time + saved place; delete). **Season setup**: Development plan (phases), **Saved places** (`S.cal.places` {n, addr}; seeded from places already on the schedule; address adds a Directions link on the schedule), History lessons. Data `S.cal` (+ `S.hist`) rides in `teamDoc`/`teamDocOf`/`applyServer`. Coach-only screen; online, the first coach to edit owns it (client-side lock; `dz_team_save` still lets any coach write). `history-plan.js` uses the app's live team save inside the app. Link: `app/#coach&go=team&a=ct:cal`.
+
+- **Film Room videos as homework:** `assets/film-hw.js`. Each Film Room video is registered as an assignable item `fm_<film id>` (Baseball IQ, always "watch"). Coach assigns from Calendar → a day → Homework ("Or a Film Room video"), from the Assign tab's Quick assign list, or from the Film Room page ("Assign as homework" when signed in as coach → opens today's Homework tab with it picked). Players tap it on Home → video plays in a sheet → "I watched it" checks it off (+10 XP). Watching it on the Film Room page checks it off too.
+
+- **Search finds Film Room videos:** Bullpen search (`assets/drills/drills.js`, with an Assign button for coaches), the app-wide search (`assets/search.js`; coaches' results open the assign screen), and a type-to-search box in the Calendar's Homework tab (drills, app games, videos) and practice add panel (drills). `clubhouse/film.html#<id>` scrolls to and highlights that video.
+
+- **Watch time:** `assets/watch-time.js` (loaded in the app, Bullpen and Film Room). For a signed-in player it hooks every YouTube iframe to the YouTube player API and adds seconds that are actually playing with the page visible to `player.vw[ytId]` (`w` seconds, `mx` furthest second, `d` length, `pl` plays, `dw` per-day seconds, last 60 days). Coach's View → **Watch time** tab: this week / all time, by player (tap for each video, % reached, flags homework videos checked off with under 50% watched) or by video.
+
+- **Due dates + finished:** Calendar homework always has a due date (default 3 days, chips: next day / 2 days / 3 days / end of week / 1 week / pick). Homework stretches across the calendar from its start day to its due day ("day 2 of 4"). Players' Home shows "due Wed · 3 days left" / "due today" / overdue, a green **Finished** list for homework done but still in its window, and a "Finished! … You're finished!" banner when they complete one (end of `assets/app-screens.js`).
+- **Deleting in the calendar:** one tap with an **Undo** bar (7 s) for take-back homework, delete game/event, remove a practice block (✕ on each block), clear plan, **Clear day** (plan + that day's events + homework that starts that day), **Clear week** (theme + practice plans), delete phase, delete place. Undo restores the team save and re-sends taken-back homework.
+- **Sample data removed (test copy):** `assets/test-clean.js` runs once per device: drops sample homework, shouts and pitch logs dated before Nov 29, 2026 (everything on a brand-new device) and the sample lesson dates; `history-plan.js` no longer makes sample dates. Keeps the GameChanger schedule and the sample players.
+
+- **Film Room library (102 videos):** `assets/film-list.js` is the one list for the app (`FILMS` is refilled from it), the Film Room page, the Bullpen and search. Each film: `[id, title, source, link, why, section, length, flag]`. Added the 50 newest Foolish Baseball and 50 newest Jolly Olive videos (pulled Nov 29, 2026; 4 were already there). Sections: Learn the game, Legends and history, Today's stars, Great teams and wild seasons, Playoffs and World Series, Baseball around the world, Building a team, Rankings and awards, plus **Coach review: grown-up topics** (gambling, the Astros scandal, steroids, a player who got caught), which players never see; the coach can assign them. `clubhouse/film.html` now has search, section chips, Not watched yet, 4 per section with Show all, lengths and inline play. To add videos later: add a line to `film-list.js`.
+
+## Done in this chat (all pushed, last commit 44a2bef)
+Assign uses a due-date picker (no "due in N days"); tap-to-open packs with spread-out cards; Museum on the field + in the app design; museum numbers cleaned up; Space bar pages stories; history lessons + weekly quiz; drill library field map; Clubhouse room.
+
+## Open items / next ideas
+- **Before going live:** coach's lesson calendar, players' lesson/quiz progress, and museum capsules live only in each phone's storage. They need to be connected to the team data (Supabase) so the coach's dates reach the kids' phones.
+- Swap the new app in for the live one when Keegan says it's ready.
+- Other screens not yet redesigned beyond the theme: Scoreboard/schedule, Locker, Coach's View inner tabs, Film Room page.
+- NIL note: the cards use real MLB players' names; fine for the team, but selling it would need licenses (MLB + MLBPA) or fictional/BigDawgz players.
