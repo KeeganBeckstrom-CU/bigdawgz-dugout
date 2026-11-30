@@ -2,7 +2,7 @@
 
 Basepaths, the BigDawgz team app.
 
-**Live test site:** https://keeganbeckstrom-cu.github.io/bigdawgz-dugout-next/
+**Live site:** https://keeganbeckstrom-cu.github.io/bigdawgz-dugout/ (test copy: https://keeganbeckstrom-cu.github.io/bigdawgz-dugout-next/)
 
 ## What's here
 
