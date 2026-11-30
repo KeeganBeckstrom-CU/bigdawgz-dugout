@@ -12,6 +12,7 @@
 
    Players: their own record. Coach: the team's history-lesson calendar (S.hist). Parents: read only. */
 (function () {
+  try { sessionStorage.setItem('bp-in', '1'); } catch (e) {}   /* this session already went through the app: the park won't send you back */
   /* the live team database (same as app/index.html) */
   var CFG = { url: 'https://xyteghqsegpbywmylmdz.supabase.co', key: 'sb_publishable_pEL9sXmNbJ1fOln4-3qnRA_5gGxcnFV' };
   var TEAM = 'dugout12u-v3', BASE = 'dz-base', WHO = 'dz-mirror-who', STALE = 'dz-stale', TOK = 'dz-token';
@@ -54,6 +55,13 @@
   function role(S) { return !S || !S.who ? '' : S.who === 'coach' ? 'coach' : S.who === 'parent' ? 'parent' : 'player'; }
 
   var TS = window.zTeamSync = { merge: merge, cfg: CFG };
+  /* keep what was made in the on-device test copy (no account) before the real team's copy replaces it */
+  (function () {
+    var raw = get(TEAM); if (!raw || get(WHO) || get('dz-test-backup')) return;
+    var T = J(raw); if (!T || !T.players) return;
+    var c = T.cal || {}, has = Object.keys(c.days || {}).length || Object.keys(c.weeks || {}).length || (c.phases || []).length || (T.sched && T.sched.length) || (T.hist && !T.hist.sample);
+    if (has) put('dz-test-backup', JSON.stringify({ at: new Date().toISOString(), cal: T.cal || null, sched: T.sched || null, hist: T.hist && !T.hist.sample ? T.hist : null, tprac: T.tprac || null }));
+  })();
 
 
   /* ---- activity log for Coach's View → Activity: what changed between two copies of a player ---- */
