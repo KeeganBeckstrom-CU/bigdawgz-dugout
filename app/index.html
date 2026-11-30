@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="paint" lang="en"><head><meta name="bp-build" content="20261130174106"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html class="paint" lang="en"><head><meta name="bp-build" content="20261130235000"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Basepaths</title><meta name="theme-color" content="#0C0F16">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100,500..700;1,100..125,700..800&family=Inter:wght@400;500;600;700&family=Bungee&family=Press+Start+2P&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -1991,7 +1991,7 @@ function cstats(b){const v=hsh(b.id+"s"),r=(k,adj)=>Math.max(45,Math.min(99,b.ov
 const SCOUT={PWR:"Big-time power. One swing can change the game.",CON:"Barrel machine. Really tough to strike out.",SPD:"Burner. Turns singles into doubles.",ARM:"Cannon for an arm. Runners don't test him.",FLD:"Vacuum with a glove. Nothing gets by him.",EYE:"Elite eye. Never chases a bad pitch.",VEL:"Brings serious heat.",CTL:"Paints the corners all day long.",STF:"Nasty stuff. Hitters can't square it up.",STA:"Workhorse. Goes deep into games.",K:"Strikeout artist.",CLT:"Ice in his veins in the big moments."};
 const BOLTS=`<svg viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path d="M12 6l11 26-6 2 13 28-19-28 6-2z"/><path d="M88 44l8 20-5 2 9 24-15-24 6-2z"/><path d="M20 78l6 14-4 1 7 15-11-15 4-1z" opacity=".6"/></svg>`;
 function tback(c,b,T,R,P,st){const top=st.slice().sort((x,y)=>y[1]-x[1])[0][0];
-  return `<div class="tbk"><div class="tbkh"><span>${b.leg?"LEGENDS":"DUGOUT '26"}</span><span>#${String(b.no).padStart(3,"0")} / ${CARDS.length}</span></div>
+  return `<div class="tbk"><div class="tbkh"><span>${b.leg?"LEGENDS":"BASEPATHS '26"}</span><span>#${String(b.no).padStart(3,"0")} / ${CARDS.length}</span></div>
    <div><h3>${esc(b.n)}</h3><div class="sub">${esc(T[0])} · ${POSN[b.pos]||b.pos}${b.tw?" / pitcher":""}${b.leg?" · "+b.yr:""}</div></div>
    <div class="tbkovr"><b>${covr(c)}</b><span>${R[0]} · ${R[2]}${c.par!=="base"?"<br>"+P[0]+" parallel":""}${c.auto?"<br>✍ Autograph":""}${c.sn?"<br>Serial #"+c.sn:""}</span></div>
    <div class="tbars">${st.map(x=>`<div><em>${x[0]}</em><s><i style="width:${x[1]}%"></i></s><b>${x[1]}</b></div>`).join("")}</div>
@@ -2003,7 +2003,7 @@ function tcard(c,big,back){const b=CARD[c.id];if(!b)return"";const T=TEAMS[b.tm]
    <div class="tcl"><b class="tco">${covr(c)}</b><span class="tcp">${b.pos}${b.tw?"·SP":""}</span>${gem(b.r)}</div><span class="tctm">${b.tm}</span>
    ${c.sn?`<span class="tcsn">${c.sn}</span>`:""}${c.auto?`<span class="tcau">${esc(b.n)}</span><i class="tcal">✍ AUTO</i>`:""}
    <div class="tcnm"><small>${esc(first)}</small><b class="${last.length>11?"xl":last.length>8?"lg":""}">${esc(last)}</b><div class="tcst">${st.slice(0,3).map(x=>`<i><em>${x[0]}</em><u>${x[1]}</u></i>`).join("")}</div></div>
-   <div class="tcr"><i>${R[0]}</i>${c.par!=="base"?`<i class="tpar">${P[0]}${P[2]>1?" /"+P[2]:""}</i>`:`<i class="tmat">${R[2]}</i>`}<i class="tset">${b.leg?"LEGENDS '"+String(b.yr).slice(2):"DUGOUT '26"}</i></div><div class="tcfoil"></div><div class="tcgl"></div></div></div>`}
+   <div class="tcr"><i>${R[0]}</i>${c.par!=="base"?`<i class="tpar">${P[0]}${P[2]>1?" /"+P[2]:""}</i>`:`<i class="tmat">${R[2]}</i>`}<i class="tset">${b.leg?"LEGENDS '"+String(b.yr).slice(2):"BASEPATHS '26"}</i></div><div class="tcfoil"></div><div class="tcgl"></div></div></div>`}
 /* holo tilt: cards lean toward your finger or mouse and the foil follows */
 (function(){let cur=null;const off=el=>{el.classList.remove("tilt");["--rx","--ry","--mx","--my"].forEach(k=>el.style.removeProperty(k))};
   const mv=e=>{const el=e.target&&e.target.closest?e.target.closest(".tc"):null;if(cur&&cur!==el){off(cur);cur=null}if(!el)return;const r=el.getBoundingClientRect();if(!r.width)return;const x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)),m=el.classList.contains("big")?18:10;
@@ -2013,7 +2013,7 @@ function tcard(c,big,back){const b=CARD[c.id];if(!b)return"";const T=TEAMS[b.tm]
   document.addEventListener("pointerout",e=>{if(cur&&!(e.relatedTarget&&cur.contains(e.relatedTarget))&&e.target.closest&&e.target.closest(".tc")===cur){off(cur);cur=null}},{passive:true})})();
 function packArt(pk,big){const icon=pk.k==="hof"?`<path d="M20 34l-6-16 9 7 7-13 7 13 9-7-6 16z" fill="currentColor"/>`:pk.k==="allstar"?`<path d="M30 8l6 14 15 1-12 9 4 15-13-8-13 8 4-15-12-9 15-1z" fill="currentColor"/>`:`<path d="M12 30l14-18 4 8 16-12-10 22-4-8z" fill="currentColor"/>`;
   return `<div class="pk pk-${pk.k} ${big?"big":""}" style="--a:${pk.c};--b:${pk.c2}"><div class="pkcr t"></div><div class="pkbody"><div class="pkpat"></div><div class="pkshine"></div>
-   <div class="pklbl"><small>DUGOUT</small><b>'26</b></div><svg class="pkico" viewBox="0 0 60 50">${icon}</svg><div class="pkname">${pk.n.split(" ").map(w=>`<span>${w}</span>`).join("")}</div><div class="pkcount">${pk.cards} CARDS</div></div><div class="pkcr b"></div></div>`}
+   <div class="pklbl"><small>BASEPATHS</small><b>'26</b></div><svg class="pkico" viewBox="0 0 60 50">${icon}</svg><div class="pkname">${pk.n.split(" ").map(w=>`<span>${w}</span>`).join("")}</div><div class="pkcount">${pk.cards} CARDS</div></div><div class="pkcr b"></div></div>`}
 
 /* --- the Cards tab --- */
 const BENCH=["BN1","BN2","BN3","BN4"];
@@ -2068,7 +2068,7 @@ function pkRender(){let o=$("#pko");if(!PK){if(o)o.remove();document.body.classL
   if(PK.phase==="pack"||PK.phase==="rip")h=`<div class="pkstage ${PK.phase}" style="--glow:${bc}"><div class="pkrays"></div><button class="pkhold" data-a="xrip" aria-label="Rip open the pack">${packArt(pk,1)}</button><p class="pkhint">${PK.phase==="pack"?"Tap the pack to rip it open":""}</p><div class="pkflash"></div></div>`;
   else if(PK.phase==="walk"){const c=PK.cards[PK.wo],b=CARD[c.id],T=TEAMS[b.tm]||["","#333","#999"],R=RAR[b.r];
     h=`<div class="walk st${PK.st}" style="--t1:${T[1]};--t2:${T[2]};--rc:${R[1]}" data-a="xwalk"><div class="wbeams"></div><div class="wflood"></div>
-     <div class="wstep w1"><small>${b.leg?"LEGENDS":"DUGOUT '26"}</small><b>${esc(T[0])}</b></div><div class="wstep w2"><b>${b.pos}${b.tw?" · SP":""}</b><small>${R[0]}${c.par!=="base"?" · "+PAR[c.par][0]:""}${c.auto?" · AUTO":""}</small></div>
+     <div class="wstep w1"><small>${b.leg?"LEGENDS":"BASEPATHS '26"}</small><b>${esc(T[0])}</b></div><div class="wstep w2"><b>${b.pos}${b.tw?" · SP":""}</b><small>${R[0]}${c.par!=="base"?" · "+PAR[c.par][0]:""}${c.auto?" · AUTO":""}</small></div>
      <div class="wstep w3"><b id="wovr">${PK.st>=3?covr(c):""}</b></div><div class="wcard">${PK.st>=4?tcard(c,1):""}</div><p class="whint">${PK.st>=4?"Tap to keep going":""}</p><div class="pkflash"></div></div>`}
   else{const all=PK.open.every(Boolean);
     h=`<div class="pkdeal"><h2>${esc(PK.name)}</h2><p>${all?"Here's what you pulled":"Tap a card to reveal it"}</p><div class="pkrow">${PK.cards.map((c,i)=>PK.open[i]?`<div class="pkc in">${tcard(c)}</div>`:`<button class="pkc back r${CARD[c.id].r} ${isBig(c)?"big":""}" style="--rc:${RAR[CARD[c.id].r][1]};--d:${i*.12}s" data-a="xflip:${i}" aria-label="Reveal card ${i+1}"><span class="pkcb"><b>🐾</b><i>'26</i></span></button>`).join("")}</div>
@@ -3154,7 +3154,7 @@ function tutPut(t){if(isParent()){try{localStorage.setItem(tutLSKey(),JSON.strin
 function tutOn(){if(isCoach()||S.peek&&!isParent())return false;const t=tutGet();return !!t&&!t.skip&&!t.fin}
 function tutMark(k){if(isCoach()||(S.peek&&!isParent()))return;const t=tutGet();if(!t||t.skip||t.fin||t.done.includes(k))return;if(!tutSteps().some(s=>s[0]===k))return;t.done.push(k);
   const st=tutSteps().find(s=>s[0]===k);window._tutTip=k;window._tutTipV=view;
-  if(tutSteps().every(s=>t.done.includes(s[0]))){t.fin=1;const p=me();if(p&&!isParent()&&!t.paid){t.paid=1;award(p,50,"Tutorial done!")}setTimeout(()=>toast("🎉 Tutorial done! You know the Dugout."),400)}
+  if(tutSteps().every(s=>t.done.includes(s[0]))){t.fin=1;const p=me();if(p&&!isParent()&&!t.paid){t.paid=1;award(p,50,"Tutorial done!")}setTimeout(()=>toast("🎉 Tutorial done! You know Basepaths."),400)}
   else setTimeout(()=>toast(st[1]+" Tutorial: "+st[2]+" ✓"),200);tutPut(t)}
 function tutCard(){if(!tutOn())return"";const t=tutGet(),L=tutSteps(),n=L.filter(s=>t.done.includes(s[0])).length,nx=L.find(s=>!t.done.includes(s[0]));
   return `<div class="tutc"><div class="tuth"><span>👋</span><div><small>To do · new here?</small><b>Learn Basepaths</b></div><em>${n} of ${L.length}</em></div><div class="tutbar"><i style="width:${Math.round(n/L.length*100)}%"></i></div>
@@ -3366,7 +3366,7 @@ const RARX={C:"The everyday card. Steel frame.",R:"Sapphire frame. Good players,
 const statName={PWR:"Power",CON:"Contact",SPD:"Speed",ARM:"Arm",FLD:"Fielding",EYE:"Eye",VEL:"Velocity",CTL:"Control",STF:"Stuff",STA:"Stamina",K:"Strikeouts",CLT:"Clutch"};
 function sigSVG(name){const h=hsh(name+"sig"),w=(h%17)-8;return `<svg class="ksig" viewBox="0 0 200 50" aria-hidden="true"><text x="100" y="34" text-anchor="middle" transform="rotate(${w/3} 100 25)">${esc(name)}</text><path d="M${20+h%20} ${40+h%5} q60 ${8+h%6} ${150-h%30} -${4+h%8}" /></svg>`}
 tcard=function(c,big,back){const b=CARD[c.id];if(!b)return"";const T=TEAMS[b.tm]||["","#333","#999"],R=RAR[b.r],P=PAR[c.par],PX=PARX[c.par]||PARX.base,sp=b.n.split(" "),first=sp.length>1?sp[0]:"",last=sp.length>1?sp.slice(1).join(" "):b.n,st=cstats(b),ov=covr(c),
-  cls=`tc v2 r${b.r} p-${c.par} ${c.auto?"auto":""} ${big?"big":""}`,sty=`--t1:${T[1]};--t2:${T[2]};--rc:${R[1]};--pc:${P[3]||R[1]}`,setn=b.leg?"LEGENDS":"DUGOUT '26",no="#"+String(b.no).padStart(3,"0");
+  cls=`tc v2 r${b.r} p-${c.par} ${c.auto?"auto":""} ${big?"big":""}`,sty=`--t1:${T[1]};--t2:${T[2]};--rc:${R[1]};--pc:${P[3]||R[1]}`,setn=b.leg?"LEGENDS":"BASEPATHS '26",no="#"+String(b.no).padStart(3,"0");
   if(back){const top=st.slice().sort((x,y)=>y[1]-x[1])[0][0];
     return `<div class="${cls} back" style="${sty}"><div class="kfr"><div class="kin kbk"><div class="kbkh"><span>${setn}</span><b>${no}</b></div>
      <div class="kbkn"><b>${esc(b.n)}</b><small>${esc(T[0])} · ${POSN[b.pos]||b.pos}${b.tw?" / Pitcher":""}${b.leg?" · "+b.yr:""}</small></div>
@@ -3534,7 +3534,7 @@ document.addEventListener("click",e=>{const t=e.target.closest('[data-a="xrip"]'
 function cguideHTML(){const S0=CARDS.find(c=>c.r==="S"&&c.pos!=="SP")||CARDS[0],ex={u:"g0",id:S0.id,par:"gold",auto:true,sn:"7/50",at:today()},one=r=>CARDS.find(c=>c.r===r),
   parList=["base","purple","gold","orange","red","black"];
   const pts=[["1","Overall (OVR) and position","How good the card is, 40 to 99. Parallels and autographs make it higher."],["2","Rarity","Common, Rare, All-Star, Superstar or Legend. The frame color tells you."],["3","Parallel ribbon","A special shiny version of the card. Fewer exist, and it gets a higher OVR."],["4","Autograph","The player's signature on the card. +2 OVR, worth double."],["5","Stats","Six ratings. Hitters: power, contact, speed, arm, fielding, eye. Pitchers: velocity, control, stuff, stamina, strikeouts, clutch."],["6","Serial number","Numbered cards show which copy you have, like 7 of 50."],["7","Set and card number","Which set it's from and its number in the set."]];
-  return topbar("Card guide","How to read a Dugout Card")+`<main>
+  return topbar("Card guide","How to read a Basepaths Card")+`<main>
    <section class="cgx"><div class="cgcard">${tcard(ex,1)}<i class="cgp" style="left:10%;top:9%">1</i><i class="cgp" style="right:8%;top:5%">2</i><i class="cgp" style="right:4%;top:23%">3</i><i class="cgp" style="left:6%;top:44%">4</i><i class="cgp" style="left:2%;top:78%">5</i><i class="cgp" style="right:4%;top:92%">6</i><i class="cgp" style="left:6%;top:93%">7</i></div>
    <ol class="cgl">${pts.map(x=>`<li><i>${x[0]}</i><span><b>${x[1]}</b>${x[2]}</span></li>`).join("")}</ol><p class="pgs">Tap any card in your binder to flip it. The back explains everything special about that exact card.</p></section>
    <h3 class="sec">Rarity <span>rarest is last</span></h3><div class="cgrow">${["C","R","A","S","L"].map(r=>`<div>${tcard({u:"r"+r,id:one(r).id,par:"base",auto:false,sn:"",at:""})}<b style="color:${RAR[r][1]}">${RAR[r][0]}</b><small>${RARX[r]}</small></div>`).join("")}</div>
@@ -5604,9 +5604,9 @@ function bpCardA(d,back){
    <p class="aBf">Basepaths Cards ${d.setn}. Original art. Not affiliated with any league or team.</p></div></div>`;
   return `<div class="${cls}" style="${sty}"><div class="bpk"><div class="aWin"><div class="aBg"></div><div class="aBok"></div><div class="aHolo"></div>${bpFig(d,"comic")}</div>
    <div class="aTeam ${d.city.length>9?"sm":""}">${bpEsc(d.city)}</div>
-   <div class="aSet"><b>DUGOUT</b><small>${d.setn}</small></div>
+   <div class="aSet"><b>BASEPATHS</b><small>${d.setn}</small></div>
    <div class="aRar"><small>${d.leg?"LEGEND":d.r==="S"?"SUPER":d.r==="A"?"ALL":"OVR"}</small><b>${d.leg?"★":d.r==="A"?"STAR":d.ovr}</b></div>
-   ${d.auto?`<div class="aAuto"><i></i>${bpSig(d.n,d.seed)}<small>DUGOUT CERTIFIED AUTOGRAPH ISSUE</small></div>`:""}
+   ${d.auto?`<div class="aAuto"><i></i>${bpSig(d.n,d.seed)}<small>BASEPATHS CERTIFIED AUTOGRAPH ISSUE</small></div>`:""}
    <div class="aPlate"><div class="aBadge"><svg viewBox="0 0 60 60"><path d="M30 4 L56 22 L50 56 L10 56 L4 22 Z"/></svg><b>${d.tm}</b></div>
      <div class="aName"><small>${bpEsc(d.first)}</small><b class="${d.last.length>8?"sm":""}">${bpEsc(d.last)}</b><span>${bpEsc(d.city)}</span></div><div class="aPos">${d.pos}</div></div>
    ${d.sn?`<div class="aSn">${d.sn}</div>`:""}</div></div>`}
@@ -5625,7 +5625,7 @@ function bpCardB(d,back){
        <div class="bBr"><small>RATING</small><div class="bBrule">${[90,80,70,60].map(x=>`<i style="top:${(99-x)/40*100}%"><em>${x}</em></i>`).join("")}<b style="top:${(99-ft)/40*100}%">${ft}</b></div><div class="bBguy">${bpArt({pose:"bat",c1:"#1a1a1a",c2:"#fff",num:"",skin:"#f2a38a",style:"vintage"})}</div></div></div>
      <p class="bBf">© 2026 Basepaths · Basepaths Cards. Original art. Not affiliated with any league or team.</p></div></div>`}
   return `<div class="${cls}" style="${sty}"><div class="bpk"><div class="bWin"><div class="bBg"></div>${bpFig(d,"vintage")}<div class="bTone"></div></div>
-   <div class="bSeal"><b>DUGOUT</b><i>'26</i><small>${d.leg?"LEGENDS":"SERIES 1"}</small></div>
+   <div class="bSeal"><b>BASEPATHS</b><i>'26</i><small>${d.leg?"LEGENDS":"SERIES 1"}</small></div>
    ${d.auto?`<div class="bAuto">${bpSig(d.n,d.seed)}</div>`:""}
    <div class="bPlate"><div class="bName"><small>${bpEsc(d.first)}</small><b class="${d.last.length>9?"sm":""}">${bpEsc(d.last)}</b></div><div class="bTeam"><small>${bpEsc(d.city).toUpperCase()}</small><b>${d.pos}</b></div></div>
    ${d.sn?`<div class="bSn">${d.sn}</div>`:""}</div></div>`}
@@ -5640,9 +5640,9 @@ function bpCardC(d,back){
     <table><tr><th>TOOL</th><th>RTG</th><th>20-80</th><th>TIER</th></tr>${d.st.map(([k,v])=>`<tr class="${k===bpTop(d)?"top":""}"><td>${BPSN[k].toUpperCase()}</td><td>${v}</td><td>${BPG(v)}</td><td>${(BPGW[BPG(v)]||"Average").toUpperCase()}</td></tr>`).join("")}
     <tr class="tot"><td>CARD OVR</td><td>${d.ovr}</td><td>${BPG(d.ovr)}</td><td>${d.rar.toUpperCase()}</td></tr></table>
     <div class="cFact">${bpEsc(d.scout)} ${d.par!=="base"?bpEsc(d.parName)+" parallel"+(d.sn?", numbered "+d.sn+".":"."):"Base card from the "+(d.leg?"Legends":"2026")+" set."}</div>
-    <p>© 2026 BASEPATHS · DUGOUT CARDS. ORIGINAL ART. NOT AFFILIATED WITH ANY LEAGUE OR TEAM.</p></div></div></div>`;
+    <p>© 2026 BASEPATHS CARDS. ORIGINAL ART. NOT AFFILIATED WITH ANY LEAGUE OR TEAM.</p></div></div></div>`;
   return `<div class="${cls}" style="${sty}"><div class="bpk"><div class="cBg"></div><div class="cRings"></div><div class="cFig">${bpFig(d,"comic")}</div>
-   <div class="cSet"><small>BASEPATHS</small><b>DUGOUT</b></div><div class="cShield"><small>OVR</small><b>${d.ovr}</b><i>${d.r}</i></div>
+   <div class="cSet"><small>BASEPATHS</small><b>CARDS</b></div><div class="cShield"><small>OVR</small><b>${d.ovr}</b><i>${d.r}</i></div>
    ${d.auto?`<div class="cAuto">${bpSig(d.n,d.seed)}</div>`:""}
    <div class="cIns"><b>${bpEsc(ins[0])}</b>${ins[1]?`<b class="i2">${bpEsc(ins[1])}</b>`:""}</div>
    <div class="cName"><b>${bpEsc(d.n).toUpperCase()}</b><span>${bpEsc(d.city).toUpperCase()}</span></div>
@@ -5774,7 +5774,7 @@ function bpCard3(d,back){
    ${d.st.map(([k,v])=>`<div class="t3row"><span>${BPSN[k]}</span><i style="--w:${(BPG(v)-20)/60*100}%"></i><b>${BPG(v)}</b></div>`).join("")}
    <p class="t3txt">${bpE(d.scout)} This ticket is good for one ${d.rar} card of ${bpE(d.n)}${d.sn?", serial "+d.sn:""}. No refunds, no rain checks, no trades back.</p>
    <div class="t3bar">${Array.from({length:42},(_,i)=>`<i style="width:${1+((d.seed>>i%24)&3)*.5}%"></i>`).join("")}</div><p class="bpfine dark">Basepaths Cards. Original art. Not affiliated with any league or team.</p></div>`,1);
-  return bpWrap("bp3",d,`<div class="t3main"><div class="t3hd"><b>ADMIT ONE</b><span>DUGOUT ${d.leg?"LEGENDS":"SERIES '26"}</span></div>
+  return bpWrap("bp3",d,`<div class="t3main"><div class="t3hd"><b>ADMIT ONE</b><span>BASEPATHS ${d.leg?"LEGENDS":"SERIES '26"}</span></div>
    <div class="t3win"><div class="t3bg"></div>${bpFig(d,"comic")}${d.auto?`<div class="t3auto">${bpSig(d.n,d.seed)}</div>`:""}</div>
    <div class="t3nm"><small>${bpE(d.first).toUpperCase()}</small><b class="${d.last.length>9?"sm":""}">${bpE(d.last).toUpperCase()}</b><span>${bpE(d.team)} · ${bpE(d.posLong)}</span></div></div>
    <div class="t3stub"><div><small>SEC</small><b>${d.pos}</b></div><div><small>ROW</small><b>${d.num}</b></div><div><small>SEAT</small><b>${d.ovr}</b></div><em>${d.sn||d.no}</em></div>`)}
@@ -5827,7 +5827,7 @@ function bpCardRC(d,back){const yr=d.leg?d.yr:2026;
 function bpPatch(d){const st=d.seed%3;return `<div class="jPatch s${st}"><i class="k"></i><i class="pipe a"></i><i class="pipe b"></i><i class="ltr">${bpE((d.num||"").slice(0,2))}</i><i class="th"></i></div>`}
 function bpCardPatch(d,back){
   if(back)return bpWrap("bpJ",d,`<div class="jBh"><b>CONGRATULATIONS!</b><span>PATCH SERIES · ${d.no}</span></div>
-   <p class="jTxt">You pulled a Dugout Patch Series card of <b>${bpE(d.n)}</b>. The jersey patch on the front is a digital relic made for Basepaths Cards. Patch cards get +3 OVR on top of any foil bonus.</p>
+   <p class="jTxt">You pulled a Basepaths Patch Series card of <b>${bpE(d.n)}</b>. The jersey patch on the front is a digital relic made for Basepaths Cards. Patch cards get +3 OVR on top of any foil bonus.</p>
    <div class="jGrid">${d.st.map(([k,v])=>`<div><small>${BPSN[k]}</small><b>${v}</b></div>`).join("")}</div>
    <div class="jRun"><span>PRINT RUN</span><b>${d.sn||"/25"}</b></div><p class="bpfine dark">Patch Series · Basepaths Cards. Digital relic, not a real jersey. Not affiliated with any league or team.</p>`,1);
   return bpWrap("bpJ",d,`<div class="jBg"></div><div class="jFig">${bpFig(d,"comic")}</div><div class="jWin">${bpPatch(d)}</div>
@@ -5961,7 +5961,7 @@ const bpFine=dark=>`<p class="bpfine ${dark?"dark":""}">Basepaths Cards. Origina
 function bpCard7(d,back){
   if(back)return bpWrap("bp7",d,`<div class="g7lace l"></div><div class="g7lace r"></div><div class="g7in"><div class="g7stamp sm"><b>${bpE(d.last).toUpperCase()}</b><small>${d.no} · ${d.rar.toUpperCase()}</small></div>
    <div class="g7tab">${d.st.map(([k,v])=>`<div><span>${BPSN[k]}</span><i>${"●".repeat(Math.max(1,Math.round((BPG(v)-20)/12)))}${"○".repeat(5-Math.max(1,Math.round((BPG(v)-20)/12)))}</i><b>${v}</b></div>`).join("")}</div>
-   <p class="g7t">${bpE(d.scout)}</p><p class="g7mk">GENUINE DUGOUT LEATHER · MODEL ${d.pos}-${d.ovr}${d.sn?" · "+d.sn:""}</p>${bpFine(1)}</div>`,1);
+   <p class="g7t">${bpE(d.scout)}</p><p class="g7mk">GENUINE BASEPATHS LEATHER · MODEL ${d.pos}-${d.ovr}${d.sn?" · "+d.sn:""}</p>${bpFine(1)}</div>`,1);
   return bpWrap("bp7",d,`<div class="g7lace l"></div><div class="g7lace r"></div><div class="g7pocket"><div class="g7bg"></div>${bpFig(d,"comic")}</div>
    <div class="g7tag"><b>${d.ovr}</b><small>${d.pos}</small></div>${d.auto?`<div class="g7auto">${bpSig(d.n,d.seed)}</div>`:""}
    <div class="g7stamp"><small>${bpE(d.first).toUpperCase()}</small><b class="${d.last.length>9?"sm":""}">${bpE(d.last).toUpperCase()}</b><small>${bpE(d.city).toUpperCase()}</small></div>${d.sn?`<div class="g7sn">${d.sn}</div>`:""}`)}
@@ -5977,10 +5977,10 @@ function bpCard8(d,back){
 
 /* 9 · EXTRA EDITION: a newspaper sports page */
 function bpCard9(d,back){const tp=bpTop(d),hl={PWR:"LAUNCHES ONE",CON:"CAN'T MISS",SPD:"STEALS THE SHOW",ARM:"GUNS HIM DOWN",FLD:"ROBS ANOTHER",EYE:"WON'T CHASE",VEL:"BRINGS THE HEAT",CTL:"PAINTS CORNERS",STF:"UNHITTABLE",STA:"GOES THE DISTANCE",K:"STRIKES OUT THE SIDE",CLT:"COMES THROUGH"}[tp];
-  if(back)return bpWrap("bp9",d,`<div class="n9mast sm"><b>THE DUGOUT DAILY</b><span>BOX SCORE · ${d.no}</span></div>
+  if(back)return bpWrap("bp9",d,`<div class="n9mast sm"><b>THE BASEPATHS DAILY</b><span>BOX SCORE · ${d.no}</span></div>
    <table class="n9box"><tr><th>${bpE(d.last).toUpperCase()}</th><th>RTG</th><th>GR</th></tr>${d.st.map(([k,v])=>`<tr><td>${BPSN[k]}</td><td>${v}</td><td>${BPG(v)}</td></tr>`).join("")}<tr class="t"><td>Card OVR</td><td>${d.ovr}</td><td>${BPG(d.ovr)}</td></tr></table>
    <div class="n9cols"><p><b>${bpE(d.city).toUpperCase()} —</b> ${bpE(d.scout)} Scouts call ${bpE(d.first||d.last)} a ${d.rar.toLowerCase()} talent at ${bpE(d.posLong.toLowerCase())}.</p><p>${d.par!=="base"?"This copy is the "+bpE(d.parName)+" edition"+(d.sn?", number "+d.sn+".":"."):"Base edition from the "+(d.leg?"Legends":"2026")+" set."} Continued on your next pack.</p></div>${bpFine(1)}`,1);
-  return bpWrap("bp9",d,`<div class="n9mast"><b>THE DUGOUT DAILY</b><span>${d.leg?"LEGENDS EDITION":"SPORTS · FINAL"} · ${d.sn||"5¢"}</span></div>
+  return bpWrap("bp9",d,`<div class="n9mast"><b>THE BASEPATHS DAILY</b><span>${d.leg?"LEGENDS EDITION":"SPORTS · FINAL"} · ${d.sn||"5¢"}</span></div>
    <h3 class="n9hl">${bpE(d.last).toUpperCase()} ${hl}!</h3>
    <div class="n9ph"><div class="n9bg"></div>${bpFig(d,"vintage")}<div class="n9dot"></div>${d.auto?`<div class="n9auto">${bpSig(d.n,d.seed)}</div>`:""}</div>
    <p class="n9cap"><b>${bpE(d.n)}</b>, ${bpE(d.posLong.toLowerCase())}, ${bpE(d.city)}. OVR ${d.ovr}.</p>
@@ -5994,7 +5994,7 @@ function bpCard10(d,back){
   return bpWrap("bp10",d,`<div class="s10in"><div class="s10art"><div class="s10bg"></div>${bpFig(d,"comic")}${d.auto?`<div class="s10auto">${bpSig(d.n,d.seed)}</div>`:""}</div>
    <div class="s10val"><b>${d.ovr}</b><small>OVR</small></div><div class="s10cty">${bpE(d.city).toUpperCase()}</div>
    <div class="s10nm"><b>${bpE(d.n).toUpperCase()}</b><span>${bpE(d.posLong).toUpperCase()}</span></div></div>
-   <div class="s10pm"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="50" y="47" text-anchor="middle" font-size="10" font-weight="900" fill="currentColor" font-family="Arial">DUGOUT</text><text x="50" y="60" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" font-family="Arial">${d.leg?d.yr:"2026"}</text></svg><i></i><i></i><i></i></div>${d.sn?`<div class="s10sn">${d.sn}</div>`:""}`)}
+   <div class="s10pm"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="50" y="47" text-anchor="middle" font-size="10" font-weight="900" fill="currentColor" font-family="Arial">BASEPATHS</text><text x="50" y="60" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" font-family="Arial">${d.leg?d.yr:"2026"}</text></svg><i></i><i></i><i></i></div>${d.sn?`<div class="s10sn">${d.sn}</div>`:""}`)}
 
 /* 11 · ARCADE: an old arcade screen, PLAYER 1, high score, lives */
 function bpCard11(d,back){const lives=bpLamp(d);
@@ -6101,7 +6101,7 @@ function bpCard13(d,back){const sc=`<i class="tp13s a"></i><i class="tp13s b"></
   if(back)return bpWrap("bp13",d,`${sc}<div class="tp13brass big"><small>AWARDED TO</small><b>${bpE(d.n).toUpperCase()}</b><span>${bpE(d.posLong)} · ${bpE(d.city)}</span></div>
    <div class="tp13list">${d.st.map(([k,v])=>`<div><span>${BPSN[k]}</span><i></i><b>${v}</b></div>`).join("")}</div>
    <div class="tp13brass"><span>"${bpE(d.scout)}"</span></div><p class="tp13f">Card ${d.no} · ${d.rar}${d.sn?" · "+d.sn:""}</p>${bpFine()}`,1);
-  return bpWrap("bp13",d,`${sc}<div class="tp13cap"><b>${d.leg?"HALL OF FAME":"MOST VALUABLE"}</b><small>DUGOUT ${d.leg?"LEGENDS":"SERIES '26"}</small></div>
+  return bpWrap("bp13",d,`${sc}<div class="tp13cap"><b>${d.leg?"HALL OF FAME":"MOST VALUABLE"}</b><small>BASEPATHS ${d.leg?"LEGENDS":"SERIES '26"}</small></div>
    <div class="tp13oval"><div class="tp13bg"></div>${bpFig(d,"comic")}</div>${d.auto?`<div class="tp13auto">${bpSig(d.n,d.seed)}</div>`:""}
    <div class="tp13brass"><b>${bpE(d.n).toUpperCase()}</b><span>${bpE(d.city).toUpperCase()} · ${d.pos} · ${d.ovr} OVR</span></div>${d.sn?`<div class="tp13sn">${d.sn}</div>`:""}`)}
 
@@ -6128,7 +6128,7 @@ function bpCard16(d,back){
   if(back)return bpWrap("bp16",d,`<div class="b16flap"></div><div class="b16bk"><b>COLLECT THEM ALL!</b><small>Figure ${d.no} of the Basepaths ${d.leg?"Legends":"'26"} series</small>
    <div class="b16g">${d.st.map(([k,v])=>`<div><b>${v}</b><small>${BPSN[k]}</small></div>`).join("")}</div><p>${bpE(d.scout)}</p>
    <p class="b16warn">Bobbles when you tilt your phone. Not a toy for real, it's a card.</p><div class="b16bar">${Array.from({length:30},(_,i)=>`<i style="width:${1+((d.seed>>i%24)&3)*.4}%"></i>`).join("")}</div></div>`,1);
-  return bpWrap("bp16",d,`<div class="b16flap"><b>DUGOUT</b><small>BOBBLE SERIES</small></div><div class="b16win"><div class="b16bg"></div><div class="b16fig">${bpFig(d,"comic")}</div><div class="b16base"><b>${bpE(d.last).toUpperCase()}</b></div><div class="b16shine"></div></div>
+  return bpWrap("bp16",d,`<div class="b16flap"><b>BASEPATHS</b><small>BOBBLE SERIES</small></div><div class="b16win"><div class="b16bg"></div><div class="b16fig">${bpFig(d,"comic")}</div><div class="b16base"><b>${bpE(d.last).toUpperCase()}</b></div><div class="b16shine"></div></div>
    ${d.auto?`<div class="b16auto">${bpSig(d.n,d.seed)}</div>`:""}<div class="b16side"><span>${d.pos}</span><span>${d.ovr}</span></div><div class="b16tag">${d.sn?"Limited "+d.sn:"Ages 8+"}</div>`)}
 
 /* 17 · JUMBOTRON: stadium LED board, NOW BATTING, dot-matrix stats */
@@ -6145,7 +6145,7 @@ function bpCard18(d,back){
    <div class="w18spec">${d.st.map(([k,v])=>`<div><span>${BPSN[k]}</span><b>${v}</b></div>`).join("")}</div><p>${bpE(d.scout)}</p>
    <p class="w18ink">INK DOT TESTED · ${d.rar.toUpperCase()} GRADE · ${d.no}${d.sn?" · "+d.sn:""}</p></div>${bpFine(1)}`,1);
   return bpWrap("bp18",d,`<div class="w18grain"></div><div class="w18ring"></div><div class="w18fig">${bpFig(d,"comic")}</div>
-   <div class="w18brand"><small>DUGOUT BAT CO.</small><b>${bpE(d.last).toUpperCase()}</b><span>PRO MODEL · ${d.pos} · ${d.ovr}</span></div>${d.auto?`<div class="w18auto">${bpSig(d.n,d.seed)}</div>`:""}
+   <div class="w18brand"><small>BASEPATHS BAT CO.</small><b>${bpE(d.last).toUpperCase()}</b><span>PRO MODEL · ${d.pos} · ${d.ovr}</span></div>${d.auto?`<div class="w18auto">${bpSig(d.n,d.seed)}</div>`:""}
    <div class="w18tape"></div><div class="w18knob">${d.sn||bpE(d.city).toUpperCase()}</div>`)}
 
 const BP_CARD_CSS4=`
