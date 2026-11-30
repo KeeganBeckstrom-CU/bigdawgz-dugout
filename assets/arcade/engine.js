@@ -1,4 +1,4 @@
-/* Basepaths Arcade: all 18 games from the BigDawgz Dugout app, same rules, levels, timers,
+/* Basepaths Arcade: all 18 games from the Basepaths app, same rules, levels, timers,
    strikes, XP and high scores, drawn in the painted park style.
    Data (every question bank and setting) is in data.js. */
 (function () {
