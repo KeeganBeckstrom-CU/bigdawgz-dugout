@@ -122,7 +122,7 @@
 (function () {
   if (typeof teamHTML !== 'function') return;
   var I = '../assets/img/', prev = teamHTML;
-  var TABS = [['players', 'team-logo', 'Players'], ['cal', 'scoreboard', 'Calendar'], ['watch', 'cat/film', 'Watch time'], ['master', 'binder', 'Masterfile'], ['money', 'coin', 'Money'], ['program', 'cat/path', 'Program'], ['assign', 'cat/goal', 'Assign'], ['settings', 'cat/star', 'Team']];
+  var TABS = [['players', 'team-logo', 'Players'], ['act', 'cat/run', 'Activity'], ['cal', 'scoreboard', 'Calendar'], ['watch', 'cat/film', 'Watch time'], ['master', 'binder', 'Masterfile'], ['money', 'coin', 'Money'], ['program', 'cat/path', 'Program'], ['assign', 'cat/goal', 'Assign'], ['settings', 'cat/star', 'Team']];
   function safe(f) { try { return f(); } catch (e) { return ''; } }
   /* the content of any tab except Players comes from the app's own panels */
   function tabBody(html) {
@@ -161,7 +161,8 @@
             '<span class="zwk7">' + weekDays().map(function (d2) { return '<i class="' + ((p.act || {})[d2] ? 'on' : '') + '"></i>'; }).join('') + '<em>' + wkN(p) + '/7</em></span></span>' +
             '<span class="zside"><span class="' + (p.streak ? '' : 'cold') + '">🔥' + (p.streak || 0) + '</span>' + (r.ok ? '' : '<small class="rest">resting</small>') + '</span></button>';
         }).join(''));
-    } else if (ct === 'cal') body = window.zCalHTML ? zCalHTML() : '';
+    } else if (ct === 'act') body = window.zActHTML ? zActHTML() : '';
+    else if (ct === 'cal') body = window.zCalHTML ? zCalHTML() : '';
     else if (ct === 'watch') body = window.zWatchHTML ? zWatchHTML() : '';
     else body = (ct === 'assign' ? '<button class="rowb zrow" data-a="ct:cal"><img src="' + I + 'scoreboard.png" alt=""><span class="dtx"><b>Plan homework on the calendar</b><small>Pick a day, see the week\'s theme and focus, and send drills that land on that day</small></span><span class="arr">›</span></button>' : '') + tabBody(prev());
     return topbar() + '<main class="zmain zcv">' + hero + tabs + body + '</main>' + nav();
