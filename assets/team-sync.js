@@ -55,6 +55,41 @@
 
   var TS = window.zTeamSync = { merge: merge, cfg: CFG };
 
+
+  /* ---- activity log for Coach's View → Activity: what changed between two copies of a player ---- */
+  function day(t) { var d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function feedDiff(a, b) {
+    if (!a || !b) return [];
+    var ev = [], hk = function (h) { return h.aid || (h.id + '|' + (h.at || '')); };
+    var was = {}; (a.hw || []).forEach(function (h) { if (h.done) was[hk(h)] = 1; });
+    var hwIds = {};
+    (b.hw || []).forEach(function (h) { if (h.done && !was[hk(h)]) { ev.push({ k: 'hw', id: h.id, m: h.mode || '' }); hwIds[h.id] = 1; } });
+    var cnt = {}; (a.log || []).forEach(function (l) { var k = l.id + '|' + l.d; cnt[k] = (cnt[k] || 0) + 1; });
+    (b.log || []).forEach(function (l) { var k = l.id + '|' + l.d; if (cnt[k]) cnt[k]--; else if (l.d === day() && !hwIds[l.id]) ev.push({ k: 'drill', id: l.id }); });
+    var ga = a.gp || {}, gb = b.gp || {};
+    Object.keys(gb).forEach(function (k) { var n = (gb[k] || 0) - (ga[k] || 0); if (n > 0) ev.push({ k: 'game', id: k, n: n, hi: JSON.stringify((a.hs || {})[k]) !== JSON.stringify((b.hs || {})[k]) ? 1 : 0 }); });
+    var la = (a.hist || {}).l || {}, lb = (b.hist || {}).l || {};
+    Object.keys(lb).forEach(function (k) { if (!la[k]) ev.push({ k: 'lesson', id: k.replace(/^r:/, '').split(':')[0] }); });
+    var qa = (a.hist || {}).q || {}, qb = (b.hist || {}).q || {};
+    Object.keys(qb).forEach(function (k) { if (qb[k] !== qa[k]) ev.push({ k: 'quiz', id: k, s: qb[k] }); });
+    var sa = a.seen || {}; Object.keys(b.seen || {}).forEach(function (k) { if (!sa[k]) ev.push({ k: 'film', id: k }); });
+    var xa = {}; (a.xtra || []).forEach(function (x) { xa[JSON.stringify(x)] = 1; });
+    (b.xtra || []).forEach(function (x) { if (!xa[JSON.stringify(x)]) ev.push({ k: 'xtra', n: x.n || x.t || x.id || 'Extra practice' }); });
+    var dx = (b.xp || 0) - (a.xp || 0);
+    if (!ev.length && dx > 0) ev.push({ k: 'xp' });
+    if (!ev.length) return [];
+    var t = new Date().toISOString();
+    ev.forEach(function (e, i) { e.t = t; e.id0 = e.id; e.id = t + '-' + i; });
+    if (dx > 0) ev[0].x = dx;
+    return ev;
+  }
+  /* add what this player just did to their activity log */
+  function stamp(p, prev) {
+    var ev = feedDiff(prev, p); if (!ev.length) return false;
+    p.feed = (p.feed || []).concat(ev).slice(-150); p.at = ev[0].t; return true;
+  }
+  TS.feedDiff = feedDiff; TS.stamp = stamp;
+
   async function rpc(fn, args, keep) {
     var r = await fetch(CFG.url + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: !!keep, headers: { apikey: CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) });
     var t = await r.text(), j = t ? J(t) : null;
@@ -68,6 +103,7 @@
     TS.mirror = function () {
       if (typeof NET === 'undefined' || !NET) return;
       if (!ME || !S || S.peek || S.who === 'pending') return;
+      if (TS.recording && role(S) === 'player' && get(WHO) === ME.id) { var B0 = J(get(BASE)); if (B0) stamp(meOf(S), meOf(B0)); }
       var s = JSON.stringify(S); put(TEAM, s); put(BASE, s); put(WHO, ME.id); if (typeof TOK !== 'undefined' && TOK) put('dz-mirror-tok', TOK); del(STALE);
     };
     /* bring in anything the pages changed but couldn't send yet */
@@ -79,7 +115,7 @@
       if (r === 'player') {
         var me = meOf(S), lp = meOf(L), bp = meOf(B);
         if (me && lp && bp && !same(lp, bp)) {
-          var m = merge(me, bp, lp); S.players[S.players.indexOf(me)] = m; ch = true;
+          var lp2 = JSON.parse(JSON.stringify(lp)); stamp(lp2, bp); var m = merge(me, bp, lp2); S.players[S.players.indexOf(me)] = m; ch = true;
         }
       } else if (r === 'coach' && !same(L.hist, B.hist)) { S.hist = merge(S.hist || null, B.hist, L.hist); ch = true; }
       return ch;
@@ -121,7 +157,7 @@
     busy = true;
     try {
       if (R === 'player') {
-        var lp = meOf(L), bp = meOf(B); if (!lp || !bp || same(lp, bp)) { put(BASE, ls); return; }
+        var lp = meOf(L), bp = meOf(B); if (!lp || !bp || same(lp, bp)) { put(BASE, ls); return; } stamp(lp, bp);
         var r = await rpc('dz_sync', { p_tok: tok });
         var doc = merge(r && r.doc ? r.doc : bp, bp, lp);
         await rpc('dz_sync', { p_tok: tok, p_doc: doc }, keep);
@@ -149,7 +185,7 @@
 /* team app: hook the engine (this file loads after it) */
 (function () {
   var TS = window.zTeamSync; if (!TS || !TS.mirror || typeof save !== 'function') return;
-  var sv = save; save = function () { sv.apply(this, arguments); try { TS.mirror(); } catch (e) {} };
+  var sv = save; save = function () { try { TS.recording = true; TS.mirror(); } catch (e) {} TS.recording = false; sv.apply(this, arguments); };
   var as = applyServer; applyServer = function (r) { var d = as.apply(this, arguments); try { if (TS.adopt()) d = true; TS.mirror(); } catch (e) {} return d; };
   var no = netOut; netOut = async function () { var x = await no.apply(this, arguments); try { TS.forget(); } catch (e) {} return x; };
   /* a page already saved newer data to the server: never send this (older) copy over it, just reload */
