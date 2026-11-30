@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3c1e0c">
+<title>BigDawgz Dugout</title>
+<style>html,body{margin:0;height:100%;background:#3c1e0c}</style>
+<script>
+/* This section lives in the team app now. */
+(function () { var who = null; try { who = (JSON.parse(localStorage.getItem('dugout12u-v3') || 'null') || {}).who; } catch (e) {}
+  location.replace('../app/#' + (who ? 'go=cards' : 'signin')); })();
+</script>
+</head>
+<body><script src="../assets/team-sync.js"></script>
+</body>
+</html>
