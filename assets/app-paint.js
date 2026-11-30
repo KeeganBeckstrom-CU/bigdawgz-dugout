@@ -97,7 +97,7 @@
   var _r2 = render; render = function () { _r2.apply(this, arguments); if (pend) setTimeout(later, 0); };
   function fromHash() {
     var h = decodeURIComponent(location.hash.replace(/^#/, '')); if (!h) return;
-    try { if (NET) { history.replaceState(null, '', location.pathname); if (/^signin$/.test(h)) { if (TOK && ME) { BP.out = true; view = 'bphome'; render(); } return; } if (!ready()) { pend = h; return; } return route(h); } } catch (e) {}
+    try { if (NET) { history.replaceState(null, '', location.pathname); if (/^signin$/.test(h)) { if (window.zLaunch) setTimeout(zLaunch, 0); return; } if (!ready()) { pend = h; return; } return route(h); } } catch (e) {}
     route(h);
   }
   function route(h) {
