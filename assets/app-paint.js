@@ -87,14 +87,29 @@
   render = function () { _r(); try { chrome(); } catch (e) {} };
 
   /* ---------- links from the park: #coach, #parent, #p3, #go=home, #a=drill:t1 ---------- */
+  /* with the team database on, the team loads after sign-in: hold the link until it has */
+  var pend = '';
+  function ready() { try { return !NET || (!!ME && !!S.who && S.who !== 'pending' && !BP.out && view !== 'auth'); } catch (e) { return true; } }
+  function later() {
+    if (!pend) return;
+    if (ready()) { var h = pend; pend = ''; route(h); }
+  }
+  var _r2 = render; render = function () { _r2.apply(this, arguments); if (pend) setTimeout(later, 0); };
   function fromHash() {
     var h = decodeURIComponent(location.hash.replace(/^#/, '')); if (!h) return;
+    try { if (NET) { history.replaceState(null, '', location.pathname); if (/^signin$/.test(h)) { if (TOK && ME) { BP.out = true; view = 'bphome'; render(); } return; } if (!ready()) { pend = h; return; } return route(h); } } catch (e) {}
+    route(h);
+  }
+  function route(h) {
     var parts = h.split('&'), who = '', to = '', act = '';
     parts.forEach(function (x) { if (/^go=/.test(x)) to = x.slice(3); else if (/^a=/.test(x)) act = x.slice(2); else if (x) who = x; });
     history.replaceState(null, '', location.pathname);
-    if (who === 'signin') { S.who = null; view = 'pick'; pickMode = ''; render(); return; }
-    if (who && (who === 'coach' || who === 'parent' || (S.players || []).some(function (p) { return p.id === who; }))) { try { setWho(who); } catch (e) {} }
-    if (!S.who) { view = 'pick'; render(); return; }
+    var net = false; try { net = !!NET; } catch (e) {}
+    if (!net) {   /* on-device test team only: the link can pick who is signed in */
+      if (who === 'signin') { S.who = null; view = 'pick'; pickMode = ''; render(); return; }
+      if (who && (who === 'coach' || who === 'parent' || (S.players || []).some(function (p) { return p.id === who; }))) { try { setWho(who); } catch (e) {} }
+      if (!S.who) { view = 'pick'; render(); return; }
+    }
     if (to) {
       if (isCoach() && ['home', 'me', 'xp', 'fam', 'sched'].indexOf(to) >= 0) to = to === 'sched' ? 'team' : 'team';
       if (isParent() && ['home', 'me', 'xp', 'locker', 'cards', 'cguide', 'team', 'more'].indexOf(to) >= 0) to = 'fam';

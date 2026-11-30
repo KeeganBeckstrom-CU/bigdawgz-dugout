@@ -165,7 +165,9 @@
     else if (ct === 'cal') body = window.zCalHTML ? zCalHTML() : '';
     else if (ct === 'watch') body = window.zWatchHTML ? zWatchHTML() : '';
     else body = (ct === 'assign' ? '<button class="rowb zrow" data-a="ct:cal"><img src="' + I + 'scoreboard.png" alt=""><span class="dtx"><b>Plan homework on the calendar</b><small>Pick a day, see the week\'s theme and focus, and send drills that land on that day</small></span><span class="arr">›</span></button>' : '') + tabBody(prev());
-    return topbar() + '<main class="zmain zcv">' + hero + tabs + body + '</main>' + nav();
+    /* the app adds the Player videos card after the first row of buttons on this screen; keep it on Players only */
+    if (ct !== 'players') body += '<span hidden data-a="bpvopen"></span>';
+    return topbar() + '<main class="zmain zcv">' + hero + (window.zImportCard ? zImportCard() : '') + tabs + body + '</main>' + nav();
   };
 })();
 
