@@ -45,7 +45,7 @@
     var inv = getInv(); if (!inv) return;
     if (safe(function () { return !NET || !ME || isCoach() || isParent(); }, true)) return;
     var p = safe(function () { return me(); }, null); if (!p) return;
-    var org = safe(function () { return BP.org && BP.org.id; }, null);
+    var org = safe(function () { return (BP.org && BP.org.id) || window._zOrg; }, null);
     if (inv.org && org && inv.org !== org) return;
     if (inv.pid && inv.pid === p.id) { setInv(null); return; }   /* the inviting player opened their own link */
     if (!p.sibOf) { p.sibOf = inv.pid || 'yes'; p.sib = 1; setTimeout(function () { try { save(); } catch (e) {} }, 0); }
@@ -109,8 +109,10 @@
       '<p>' + (signedIn ? 'Ask to join as ' + (v.by ? E(v.by) + '\'s' : 'a player\'s') + ' brother or sister. You\'ll get every game and the leaderboards once Coach says yes.' : 'Make your own account (or sign in), then come back here to join as ' + (v.by ? E(v.by) + '\'s' : 'a') + ' brother or sister.') + '</p>' +
       (signedIn ? '<div><button class="cta" data-a="zsib:join">Ask to join</button><button class="ghost" data-a="zsib:forget">Not now</button></div>' : '') + '</section>';
   }
+  window.zSibBanner = function () { return getInv() ? invBanner(!!safe(function () { return TOK || localStorage.getItem('dz-token'); }, null)) : ''; };
   async function join() {
     var v = getInv(); if (!v) return;
+    try { if (!TOK) TOK = localStorage.getItem('dz-token'); } catch (e) {}
     try {
       var r = await rpc('dz_org_join', { p_tok: TOK, p_org: v.org, p_role: 'player' });
       toast(r && r.status === 'active' ? 'You\'re in!' : 'Asked! Coach will let you in.');
@@ -138,7 +140,9 @@
       var net = safe(function () { return !!NET; }, false);
       if (net && getInv() && !app.querySelector('.zsibj')) {
         var signed = safe(function () { return !!TOK; }, false);
-        if (view === 'auth' || (signed && (view === 'bphome' || view === 'bwwho'))) {
+        var tokNow = signed || !!safe(function () { return localStorage.getItem('dz-token'); }, null);
+        if (view === 'zlaunch') { var z = app.querySelector('.zl-brand'); if (z) z.insertAdjacentHTML('afterend', invBanner(tokNow)); }
+        else if (view === 'auth' || (signed && (view === 'bphome' || view === 'bwwho'))) {
           var first = app.querySelector('.pick, .bp, main, div'); if (first) first.insertAdjacentHTML('afterbegin', invBanner(signed && view === 'bphome'));
         }
       }
