@@ -54,11 +54,11 @@
     var row = function (r) {
       var p = r.p, last = r.items[0];
       return '<button class="zact-r" data-zact="' + E(p.id) + '" style="--c:' + E(p.col) + '"><span class="zav" style="--c:' + E(p.col) + '"><b>' + E(p.num) + '</b></span>' +
-        '<span class="zact-m"><b>' + E(p.n) + '</b><small>' + (r.items.length ? E(last.txt) : 'Nothing yet today') + '</small></span>' +
+        '<span class="zact-m"><b>' + E(p.n) + '</b><small>' + (r.items.length ? E(last.txt) : p.last === t ? 'Opened the app today' : 'Nothing yet today') + '</small></span>' +
         '<span class="zact-d">' + (r.items.length ? '<b>' + r.items.length + '</b> today' : '—') + (r.ht ? '<small>HW ' + r.hd + '/' + r.ht + '</small>' : '') + '</span>' +
         '<span class="zact-t">' + (r.at ? E(p.at ? ago(r.at) : (p.last === t ? 'today' : ago(r.at))) : 'never') + '</span></button>';
     };
-    var today = on.filter(function (r) { return r.items.length; }).length;
+    var today = on.filter(function (r) { return r.items.length || r.p.last === t; }).length;
     return '<section class="zact"><div class="zact-h"><h2>Activity</h2><p>' + today + ' of ' + L.length + ' active today · most recent first. Tap a player to see their day.</p></div>' +
       '<div class="zact-l">' + (on.map(row).join('') || '<p class="zact-e">Nobody has been active yet.</p>') + '</div>' +
       (quiet.length ? '<details class="zact-q"' + (on.length ? '' : ' open') + '><summary>' + quiet.length + ' with no activity yet</summary><div class="zact-l">' + quiet.map(row).join('') + '</div></details>' : '') + '</section>';
