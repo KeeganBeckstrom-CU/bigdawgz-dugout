@@ -1,4 +1,4 @@
-/* Bullpen: the drill library from the BigDawgz Dugout app, redrawn in the painted park style.
+/* Bullpen: the drill library from the Basepaths app, redrawn in the painted park style.
    Same drills, videos, goals, skill paths and Cleary Throwing Program. Progress saves in Profile. */
 (function () {
   var X = window.DRL, P = window.Profile, S = window.Sound, p = P.data;
@@ -222,7 +222,7 @@
   function finShare() {
     var Pl = finPlan(finPool().filter(function (r) { return finOK(r.x); })), gl = fin.goals.map(goalOf).filter(Boolean), L = (Pl.warm ? [Pl.warm] : []).concat(Pl.L), gear = finGear(L);
     var txt = 'BigDawgz drill plan (' + (Pl.tot + (Pl.warm ? Pl.warm.t : 0)) + ' min)\nWorking on: ' + gl.map(function (g) { return g[2]; }).join(', ') + '\n\n' +
-      L.map(function (x, i) { return (Pl.warm && i === 0 ? 'Warm-up' : Pl.warm ? i : i + 1) + '. ' + x.n + ' (' + x.t + ' min)'; }).join('\n') + (gear.length ? '\n\nYou\'ll need: ' + gear.join(', ') : '') + '\n\nOpen the Dugout for how-to steps and videos: ' + location.origin + location.pathname;
+      L.map(function (x, i) { return (Pl.warm && i === 0 ? 'Warm-up' : Pl.warm ? i : i + 1) + '. ' + x.n + ' (' + x.t + ' min)'; }).join('\n') + (gear.length ? '\n\nYou\'ll need: ' + gear.join(', ') : '') + '\n\nOpen Basepaths for how-to steps and videos: ' + location.origin + location.pathname;
     if (navigator.share) { navigator.share({ title: 'Drill plan', text: txt }).catch(function () {}); return; }
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('Plan copied. Paste it in a text.'); }, function () { toast('Couldn\'t copy on this device'); });
   }
@@ -268,7 +268,7 @@
     if (view !== curView || force) {
       var y = view === curView ? scrollY : 0;
       app.innerHTML = page(view); curView = view;
-      document.title = (view === 'finder' ? 'What do you want to work on?' : view === 'program' ? 'Cleary Throwing Program' : view.indexOf('path/') === 0 ? 'Skill Path' : 'Bullpen') + ' · BigDawgz Dugout';
+      document.title = (view === 'finder' ? 'What do you want to work on?' : view === 'program' ? 'Cleary Throwing Program' : view.indexOf('path/') === 0 ? 'Skill Path' : 'Bullpen') + ' · Basepaths';
       scrollTo(0, y);
     }
     if (m && DR[m[1]]) { if (!sheetEl.classList.contains('on') || sheetEl.dataset.id !== m[1]) { sheetEl.innerHTML = sheetHTML(m[1]); sheetEl.dataset.id = m[1]; sheetEl.className = 'on'; sheetEl.scrollTop = 0; } document.body.classList.add('lock'); }

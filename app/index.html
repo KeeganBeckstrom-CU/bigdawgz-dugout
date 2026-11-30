@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="paint" lang="en"><head><meta name="bp-build" content="20261129223339"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html class="paint" lang="en"><head><meta name="bp-build" content="20261130174106"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Basepaths</title><meta name="theme-color" content="#0C0F16">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100,500..700;1,100..125,700..800&family=Inter:wght@400;500;600;700&family=Bungee&family=Press+Start+2P&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -326,7 +326,7 @@ input.big{font-size:26px!important;font-weight:900!important;padding:12px 14px!i
 .seg.six{grid-template-columns:repeat(3,1fr)}.seg.six button{flex-direction:row;display:flex;justify-content:center;gap:6px;padding:9px 4px}.seg.six button span{font-size:17px}
 .fhero .rowb small{text-transform:none;letter-spacing:0;font-size:13px;font-weight:700}.fhero .rowb b{font-weight:900}
 
-/* ===== v4: video sheet, cards, shop, squad, Dugout Live ===== */
+/* ===== v4: video sheet, cards, shop, squad, Basepaths Live ===== */
 .vsheet{gap:10px}.vframe{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--blk);border:1.5px solid var(--trim)}.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vsheet a{color:var(--amber);font-weight:800}
 .coinbar{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--blk);border:2px solid var(--trim);border-radius:18px;padding:12px 14px}
 .coinbar small{display:block;color:var(--amber);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.coinbar b{font:400 28px/1.1 var(--fd);color:#fff}.cbr{text-align:right}.cbr span{font-size:12px;font-weight:700;color:var(--mute)}
@@ -1295,7 +1295,7 @@ function homeHTML(){const p=me(),L=level(p.xp),w=WEEK[dayIdx()],dt=DAYTYPES[w[1]
    <div class="dd"><button class="ddc" data-a="drill:${dd.id}" style="--c:${CAT[dd.c].c}"><small>Drill of the day</small><b>${esc(dd.n)}</b><span>${CAT[dd.c].e} ${dd.t} min</span></button>
     <button class="ddc" data-a="game:trivia:${tq}" style="--c:#4EE1C1"><small>Question of the day</small><b>${esc(TRIVIA[tq][0])}</b><span>🧠 Tap to answer</span></button></div>
    <button class="rowb" data-a="go:finder"><span>🎯</span><span class="dtx"><b>What do you want to work on?</b><small>Pick a goal and get the drills for it.</small></span><span class="arr">›</span></button>
-   <div class="tip"><small>Dugout wisdom</small>${esc(TIPS[hash(t)%TIPS.length])}</div>
+   <div class="tip"><small>Basepaths wisdom</small>${esc(TIPS[hash(t)%TIPS.length])}</div>
    <p class="safe">If your arm hurts, stop and tell your coach or a parent. Sore is okay. Pain is not.</p></main>`+nav()}
 /* ===== LIBRARY ===== */
 function libList(){const q=libQ.trim().toLowerCase();return DV().filter(x=>(!libCat||x.c===libCat)&&(!q||(x.n+" "+(x.aka||"")+" "+x.why+" "+CAT[x.c].n).toLowerCase().includes(q))&&(!libF.solo||whosOf(x).includes("solo"))&&(!libF.in||x.where==="inside")&&(!libF.quick||x.t<=5)&&(!libF.vid||vid(x))&&(!libF.cl||x.cl))}
@@ -1384,7 +1384,7 @@ function finderHTML(){const par=isParent(),P=finPool(),R=P.filter(r=>finOK(r.x))
    ${isCoach()?`<button class="cta" data-a="fasg">Add these ${L.length} to an assignment</button>`:""}`;
   return topbar("What do you want to work on?",gl.map(g=>g[2]).join(" · "))+h+`</main>`+nav()}
 async function finShare(){const P=finPlan(finRes()),gl=fin.goals.map(goalOf).filter(Boolean),L=(P.warm?[P.warm]:[]).concat(P.L),gear=finGear(L);
-  const txt=`⚾ ${S.team||"BigDawgz"} drill plan (${P.tot+(P.warm?P.warm.t:0)} min)\nWorking on: ${gl.map(g=>g[2]).join(", ")}\n\n`+L.map((x,i)=>`${P.warm&&i===0?"Warm-up":P.warm?i:i+1}. ${x.n} (${x.t} min)`).join("\n")+(gear.length?`\n\nYou'll need: ${gear.join(", ")}`:"")+`\n\nOpen the Dugout for how-to steps and videos: ${location.origin+location.pathname}`;
+  const txt=`⚾ ${S.team||"BigDawgz"} drill plan (${P.tot+(P.warm?P.warm.t:0)} min)\nWorking on: ${gl.map(g=>g[2]).join(", ")}\n\n`+L.map((x,i)=>`${P.warm&&i===0?"Warm-up":P.warm?i:i+1}. ${x.n} (${x.t} min)`).join("\n")+(gear.length?`\n\nYou'll need: ${gear.join(", ")}`:"")+`\n\nOpen Basepaths for how-to steps and videos: ${location.origin+location.pathname}`;
   try{if(navigator.share){await navigator.share({title:"Drill plan",text:txt});return}}catch(e){if(e&&e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(txt);toast("Plan copied. Paste it in a text.")}catch(e){toast("Couldn't copy on this device")}}
 /* ===== FILM ROOM ===== */
@@ -1879,7 +1879,7 @@ function pitcherSVG(f){const pal={h:"#5C2B89",s:"#F2C39B",w:"#F4F4FA",g:"#8A4B1F
    step:["...hhh......","...hhhhh....","...sss......","....s.......","..wwwww.....",".wwwwwwwg...",".ww.wwwgg...",".ww.www.....","..wwwww.....","..bbbbb.....",".pp...pp....","pp....pp....","pp....pp....","pp....pp....","kk...kkk...."]};
   return `<svg class="psvg ${f}" viewBox="0 0 120 104" shape-rendering="crispEdges" role="img" aria-label="${f==="lift"?"Pitcher lifts his leg toward home":f==="step"?"Pitcher steps off the back of the rubber":"Pitcher in the set position"}"><rect width="120" height="104" fill="#3FA548"/><ellipse cx="60" cy="96" rx="58" ry="16" fill="#C98B4B"/><rect x="45" y="90" width="30" height="4" fill="#fff"/><text x="116" y="12" text-anchor="end" font-size="7" font-family="monospace" fill="#fff">HOME ›</text><text x="4" y="12" font-size="7" font-family="monospace" fill="#fff">‹ 1B (you)</text><g class="pfig">${spr(F[f],pal,30,15,5)}</g></svg>`}
 
-/* ===== Dugout Cards: 2026 set (teams as of the 2026 season) + Legends ===== */
+/* ===== Basepaths Cards: 2026 set (teams as of the 2026 season) + Legends ===== */
 const TEAMS={ARI:["Arizona","#A71930","#E3D4AD"],ATH:["Athletics","#003831","#EFB21E"],ATL:["Atlanta","#13274F","#CE1141"],BAL:["Baltimore","#DF4601","#1B1B1B"],BOS:["Boston","#BD3039","#0C2340"],CHC:["Chicago (N)","#0E3386","#CC3433"],CHW:["Chicago (A)","#27251F","#C4CED4"],CIN:["Cincinnati","#C6011F","#1B1B1B"],CLE:["Cleveland","#00385D","#E50022"],COL:["Colorado","#33006F","#C4CED4"],DET:["Detroit","#0C2340","#FA4616"],HOU:["Houston","#002D62","#EB6E1F"],KC:["Kansas City","#004687","#BD9B60"],LAA:["Los Angeles (A)","#BA0021","#003263"],LAD:["Los Angeles (N)","#005A9C","#EF3E42"],MIA:["Miami","#00A3E0","#EF3340"],MIL:["Milwaukee","#12284B","#FFC52F"],MIN:["Minnesota","#002B5C","#D31145"],NYM:["New York (N)","#002D72","#FF5910"],NYY:["New York (A)","#0C2340","#C4CED4"],PHI:["Philadelphia","#E81828","#002D72"],PIT:["Pittsburgh","#27251F","#FDB827"],SD:["San Diego","#2F241D","#FFC425"],SEA:["Seattle","#0C2C56","#005C5C"],SF:["San Francisco","#FD5A1E","#27251F"],STL:["St. Louis","#C41E3A","#0C2340"],TB:["Tampa Bay","#092C5C","#8FBCE6"],TEX:["Texas","#003278","#C0111F"],TOR:["Toronto","#134A8E","#E8291C"],WSH:["Washington","#AB0003","#14225A"],
   BKN:["Brooklyn","#005A9C","#C4CED4"],OAK:["Oakland","#003831","#EFB21E"],MON:["Montreal","#003087","#E4002B"],KCM:["K.C. Monarchs","#1D3A8A","#E8B10E"],HG:["Homestead Grays","#3B3B3B","#B5121B"]};
 // [name, pos, team, overall, legendYear (0 = 2026 card), twoWay]
@@ -1906,7 +1906,7 @@ const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[
 const CARDS=CPL.map((x,i)=>{const L=!!x[4];return{id:slug(x[0]),n:x[0],pos:x[1],tm:x[2],ovr:x[3],yr:x[4]||2026,leg:L,tw:!!x[5],no:i+1,r:L?"L":x[3]>=92?"S":x[3]>=87?"A":x[3]>=80?"R":"C"}});
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 
-/* ===== v4: in-app videos, XP shop, Dugout Cards, Dugout Live ===== */
+/* ===== v4: in-app videos, XP shop, Basepaths Cards, Basepaths Live ===== */
 
 /* --- videos play inside the app --- */
 document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a)return;const id=ytId(a.getAttribute("href"));if(!id)return;e.preventDefault();e.stopPropagation();
@@ -2029,7 +2029,7 @@ function cardsHTML(){const p=cardOwner();if(!p)return homeHTML();const tab=windo
   let body="";
   if(tab==="shop"){const dailyOk=unl()||p.daily!==today()&&(p.act||{})[today()],fp=p.freePacks||0;
    body=`${fp?`<button class="freepk" data-a="xfree"><span>🎁</span><span class="dtx"><b>${fp} free Rookie Rush pack${fp>1?"s":""}!</b><small>For finishing your day's work. Tap to open.</small></span><i>OPEN</i></button>`:unl()?"":`<div class="freehint">🎁 Finish everything on today's To-do list to earn a free Rookie Rush pack.</div>`}
-   <button class="daily ${dailyOk?"":"off"}" data-a="xdaily" ${dailyOk?"":"disabled"}><span>🎴</span><span class="dtx"><b>Daily Dugout Pull</b><small>${!unl()&&p.daily===today()?"Collected today. Come back tomorrow.":dailyOk?"1 free card. Tap to pull!":"Do one drill or game today to unlock 1 free card."}</small></span></button>
+   <button class="daily ${dailyOk?"":"off"}" data-a="xdaily" ${dailyOk?"":"disabled"}><span>🎴</span><span class="dtx"><b>Daily Basepaths Pull</b><small>${!unl()&&p.daily===today()?"Collected today. Come back tomorrow.":dailyOk?"1 free card. Tap to pull!":"Do one drill or game today to unlock 1 free card."}</small></span></button>
    <div class="pkshop">${PACKS.map(pk=>`<div class="pkcard" style="--a:${pk.c}">${packArt(pk)}<div class="dtx"><b>${pk.n}</b><small>${pk.sub}</small><span class="pkc">⚡ ${pk.cost.toLocaleString("en-US")} XP</span></div><button class="cta sm" data-a="xbuy:${pk.k}" ${bank>=pk.cost?"":"disabled"}>${bank>=pk.cost?"Open":xpfmt(pk.cost-bank)+" XP to go"}</button></div>`).join("")}</div>
    <button class="ghost" data-a="xodds">📊 Pack odds and how XP works</button>`}
   else if(tab==="binder"){const f=window._bf||"all",L=(p.cards||[]).filter(c=>CARD[c.id]&&(f==="all"||(f==="par"?c.par!=="base"||c.auto:CARD[c.id].r===f))).sort((a,b)=>covr(b)-covr(a)||(a.at<b.at?1:-1));
@@ -2041,7 +2041,7 @@ function cardsHTML(){const p=cardOwner();if(!p)return homeHTML();const tab=windo
     <h4 class="sqt">Starting lineup</h4><div class="sqg">${SLOTS.map(s=>slotH(s[0],s[0])).join("")}</div>
     <h4 class="sqt">Bench <span>4 players · any position</span></h4><div class="sqg bench">${BENCH.map((s,i)=>slotH(s,"BN "+(i+1))).join("")}</div>
     <p class="pgs">Your starting 11 make your squad rating. Empty slots count as 40. Parallels add up to +5 and autos +2. Each player can only be in your squad once.</p>`}
-  return topbar("Dugout Cards","Earn XP, open packs, build your squad")+`<main>${head}${body}</main>`+nav()}
+  return topbar("Basepaths Cards","Earn XP, open packs, build your squad")+`<main>${head}${body}</main>`+nav()}
 function cardSheet(u){const p=cardOwner(),c=(p.cards||[]).find(x=>x.u===u);if(!c)return"";const b=CARD[c.id],dup=(p.cards||[]).filter(x=>x.id===c.id).length,inSq=Object.values(p.squad||{}).includes(u);
   return `<div class="sheet csheet"><button class="x" data-a="close" aria-label="Close">✕</button><div class="cbig"><button class="cbtn" data-a="xcflip:${u}" aria-label="Flip the card">${tcard(c,1,window._cf===u)}</button></div><p class="pgs ctr" style="margin:-2px 0 4px">Tap the card to flip it · drag to tilt</p>
    <p class="pgs ctr">${RAR[b.r][0]} · ${RAR[b.r][2]}${c.par!=="base"?" · "+PAR[c.par][0]+" parallel":""}${c.auto?" · Autograph":""}${c.sn?" · #"+c.sn:""} · pulled ${nice(c.at)}${dup>1?` · you have ${dup}`:""}</p>
@@ -2053,7 +2053,7 @@ function slotSheet(slot){const p=cardOwner(),sq=p.squad||{},cs=p.cards||[],curU=
    ${cur?`<button class="ghost" data-a="xput:${slot}:">Empty this slot</button>`:""}</div>`}
 function oddsSheet(){return `<div class="sheet"><button class="x" data-a="close" aria-label="Close">✕</button><h2 class="pvh">📊 Odds and XP</h2>
   <p class="pgs">Every XP you earn goes to your level and also into your XP to spend. Opening packs only uses XP to spend, so your level never goes down.</p>
-  <div class="note2"><b>XP to spend comes from:</b><ul><li>Homework from Coach: always</li><li>Free drills: your first ${ECON.freeDrills} each day</li><li>Arcade games: your first ${ECON.freeGames} each day</li><li>Film Room, Coach bonuses and Dugout Live</li><li>🎁 Finish all of today's work: a free Rookie Rush pack</li></ul></div>
+  <div class="note2"><b>XP to spend comes from:</b><ul><li>Homework from Coach: always</li><li>Free drills: your first ${ECON.freeDrills} each day</li><li>Arcade games: your first ${ECON.freeGames} each day</li><li>Film Room, Coach bonuses and Basepaths Live</li><li>🎁 Finish all of today's work: a free Rookie Rush pack</li></ul></div>
   <h4>Chance per pack</h4><div class="otab"><div><span></span>${PACKS.map(p=>`<b>${p.n.split(" ")[0]}</b>`).join("")}</div>${Object.keys(RAR).map(r=>`<div><span style="color:${RAR[r][1]}">${RAR[r][0]}</span>${PACKS.map(p=>`<em>${fmtOdds(packOdds(p)[r])}</em>`).join("")}</div>`).join("")}
   <div><span>Autograph</span>${PACKS.map(p=>`<em>${fmtOdds(1-Math.pow(1-p.auto,p.cards))}</em>`).join("")}</div><div><span>Black 1/1</span>${PACKS.map(p=>`<em>${fmtOdds(1-Math.pow(1-oddsPct(Object.assign({},PARW,{purple:PARW.purple*p.pm,gold:PARW.gold*p.pm,orange:PARW.orange*p.pm,red:PARW.red*p.pm,black:PARW.black*p.pm}),"black"),p.cards))}</em>`).join("")}</div></div>
   <h4>Card frames</h4><div class="cues">${Object.keys(RAR).map(r=>`<span style="border-left:4px solid ${RAR[r][1]}">${RAR[r][0]} · ${RAR[r][2]}</span>`).join("")}</div>
@@ -2081,14 +2081,14 @@ function pkCount(n){let v=Math.max(40,n-30);const e=()=>$("#wovr");const t=setIn
 function giveCoinsHTML(pid){const p=P(pid);if(!p||!isCoach())return"";return `<h4>⚡ Give bonus XP</h4><div class="shq">${[50,100,250,500].map(n=>`<button data-a="xgive:${pid}:${n}">+${n} XP</button>`).join("")}</div><p class="pgs">Adds to ${esc(p.n)}'s level and XP to spend.${p.bank!=null?" "+esc(p.n)+" has ⚡ "+(p.bank||0).toLocaleString("en-US")+" XP to spend.":""}</p>`}
 async function giveCoins(pid,n){const p=P(pid);if(!p)return;const it={aid:nid(),kind:"coins",n,t:"Coach bonus",at:today()};
   if(NET){try{await rpc("dz_push",{p_tok:TOK,p_uids:[pid],p_items:[it]});toast("Sent "+n+" XP to "+p.n)}catch(e){toast(nmsg(e))}}else{mergeInbox(p,[it]);save();toast("Sent "+n+" XP to "+p.n);render()}}
-function coachCardsBtn(){return `<button class="cardsbtn" data-a="go:cards"><span>🃏</span><span class="dtx"><b>Dugout Cards</b><small>Open unlimited packs and see what the kids are chasing</small></span><span class="arr">›</span></button>`}
+function coachCardsBtn(){return `<button class="cardsbtn" data-a="go:cards"><span>🃏</span><span class="dtx"><b>Basepaths Cards</b><small>Open unlimited packs and see what the kids are chasing</small></span><span class="arr">›</span></button>`}
 
 /* --- program: 2 off days a week --- */
 const DNAME=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],offDays=()=>Array.isArray(S.off)&&S.off.length===2?S.off:[2,6];
 function planItems(t){const off=offDays(),tp=(S.tprac&&S.tprac.days)||[];return t.d.map((d,i)=>off.includes(i)?[]:d.split(" ").map(s=>{const[id,lv]=s.split("@");return{id,lv:+lv||0,x:DR[id]}}).filter(it=>it.x&&!(tp.includes(i)&&isPhys(it.x))))}
 function offPanel(){const off=offDays(),sel=window._off||off;return `<h3 class="sec">😴 Off days <span>${off.map(i=>DNAME[i]).join(" + ")}</span></h3><div class="form"><p class="pgs">Every weekly plan skips these two days. Nothing is assigned, so players get real rest. Pick two.</p>
   <div class="wkpick">${DNAME.map((d,i)=>`<button class="${sel.includes(i)?"on":""}" data-a="xoff:${i}">${d}</button>`).join("")}</div>${sel.length===2&&sel.join()!==off.join()?`<button class="cta" data-a="xoffsave">Save off days</button>`:""}<p class="pgs">Applies to weeks you send from now on.</p></div>`}
-/* --- Dugout Live: team trivia, coach hosts, players join on their phones --- */
+/* --- Basepaths Live: team trivia, coach hosts, players join on their phones --- */
 var LV={pin:"",st:null,poll:0,tick:0,dl:0,busy:false,found:null,err:""};
 const LVC=[["⚾","#F0484B"],["🧢","#3B8FD9"],["🧤","#C9A440"],["👟","#8E5BD6"]];
 function lvStop(){clearInterval(LV.poll);clearInterval(LV.tick);LV.poll=0}
@@ -2097,23 +2097,23 @@ async function lvPoll(){if(!NET||!LV.pin||LV.busy)return;if(view!=="live"){lvSto
   if(r.host&&r.phase==="question"&&(r.left_ms<=0||(r.count>0&&r.answered>=r.count))){await rpc("dz_live_ctl",{p_tok:TOK,p_pin:LV.pin,p_action:"reveal"})}
   if(ch&&view==="live"&&!sheet)render();if(r.phase==="done"&&!r.host)lvStop()}catch(e){if(e.message==="no_game"){LV.pin="";lvStop();render()}}finally{LV.busy=false}}
 async function lvCtl(a){try{await rpc("dz_live_ctl",{p_tok:TOK,p_pin:LV.pin,p_action:a});await lvPoll();render()}catch(e){toast(nmsg(e))}}
-function liveHTML(){if(!NET)return topbar("Dugout Live")+`<main><div class="empty">Dugout Live needs team accounts. It works on the live app when everyone is signed in.</div></main>`+nav();
+function liveHTML(){if(!NET)return topbar("Basepaths Live")+`<main><div class="empty">Basepaths Live needs team accounts. It works on the live app when everyone is signed in.</div></main>`+nav();
   const S_=LV.st,host=isCoach();
   if(!LV.pin){if(host){const k=window._lk||"mix",n=window._ln||10,s=window._ls||20,cats=["mix",...new Set(TRIVIA.map(t=>t[4]))];
-    return topbar("Dugout Live","Team trivia on everyone's phone")+`<main><section class="lvhero"><b>🔴 Host a live game</b><p>Put this screen where everyone can see it. Players join on their own phones from the Play tab. Faster right answers score more. Top 3 win bonus XP.</p></section>
+    return topbar("Basepaths Live","Team trivia on everyone's phone")+`<main><section class="lvhero"><b>🔴 Host a live game</b><p>Put this screen where everyone can see it. Players join on their own phones from the Play tab. Faster right answers score more. Top 3 win bonus XP.</p></section>
      <div class="form"><p class="pgs">Questions</p><div class="fr">${cats.map(c=>`<button class="fchip ${k===c?"on":""}" data-a="xlk:${c}">${c==="mix"?"Mix of everything":c}</button>`).join("")}</div>
      <p class="pgs">How many</p><div class="fr">${[5,10,15].map(x=>`<button class="fchip ${n===x?"on":""}" data-a="xln:${x}">${x}</button>`).join("")}</div>
      <p class="pgs">Seconds per question</p><div class="fr">${[10,20,30].map(x=>`<button class="fchip ${s===x?"on":""}" data-a="xls:${x}">${x}s</button>`).join("")}</div>
      <button class="cta" data-a="xlhost">Create game</button></div><p class="fine">Bonus XP: 1st place 150, 2nd 100, 3rd 75, everyone else who plays 25.</p></main>`+nav()}
-   return topbar("Dugout Live","Join Coach's game")+`<main>${LV.found&&LV.found.pin?`<button class="lvjoin" data-a="xlj:${LV.found.pin}"><b>🔴 Coach is live now!</b><small>Tap to join · PIN ${LV.found.pin}</small></button>`:""}
+   return topbar("Basepaths Live","Join Coach's game")+`<main>${LV.found&&LV.found.pin?`<button class="lvjoin" data-a="xlj:${LV.found.pin}"><b>🔴 Coach is live now!</b><small>Tap to join · PIN ${LV.found.pin}</small></button>`:""}
     <div class="form"><label>Game PIN<input id="lvpin" inputmode="numeric" maxlength="6" placeholder="123456" class="big" autocomplete="off"></label>${LV.err?`<p class="amsg">${esc(LV.err)}</p>`:""}<button class="cta" data-a="xlj:">Join</button></div>
     <button class="ghost" data-a="xlfind">↻ Check if Coach is live</button></main>`+nav()}
-  if(!S_)return topbar("Dugout Live")+`<main><div class="empty">Connecting…</div></main>`+nav();
+  if(!S_)return topbar("Basepaths Live")+`<main><div class="empty">Connecting…</div></main>`+nav();
   const q=S_.q,ph=S_.phase,top=`<div class="lvtop"><span>PIN <b>${S_.pin}</b></span><span>${ph==="lobby"?S_.count+" in":ph==="done"?"Final":"Q "+(S_.idx+1)+" of "+S_.total}</span>${host?`<button class="lnk" data-a="xlend">${window._le?"Tap again to end":"End"}</button>`:""}</div>`;
   const opts=(show)=>`<div class="lvopts">${q.o.map((o,i)=>`<${host?"div":"button"} class="lvo ${show&&S_.a===i?"ok":show?"no":""} ${!host&&S_.me&&S_.me.choice===i?"mine":""}" style="--oc:${LVC[i][1]}" ${host?"":`data-a="xlans:${i}" ${S_.me&&S_.me.answered||ph!=="question"?"disabled":""}`}><span>${LVC[i][0]}</span><b>${esc(o)}</b>${show&&S_.dist?`<em>${S_.dist[i]}</em>`:""}</${host?"div":"button"}>`).join("")}</div>`;
   const board=()=>`<div class="lvb">${(S_.board||[]).map((b,i)=>`<div class="lvbr ${i===0?"first":""}"><i>${b.rank}</i><b>${esc(b.name)}</b>${b.up>0?`<small>▲${b.up}</small>`:""}<span>${b.score.toLocaleString("en-US")}</span></div>`).join("")||`<p class="pgs">No scores yet.</p>`}</div>`;
   let h="";
-  if(ph==="lobby")h=host?`<section class="lvpin"><small>Join on your phone: Play → Dugout Live</small><b>${S_.pin}</b></section><div class="lvppl">${(S_.players||[]).map(n=>`<span>${esc(n)}</span>`).join("")||`<p class="pgs">Waiting for players…</p>`}</div><button class="cta" data-a="xlctl:start" ${S_.count?"":"disabled"}>Start (${S_.count} player${S_.count===1?"":"s"})</button>`
+  if(ph==="lobby")h=host?`<section class="lvpin"><small>Join on your phone: Play → Basepaths Live</small><b>${S_.pin}</b></section><div class="lvppl">${(S_.players||[]).map(n=>`<span>${esc(n)}</span>`).join("")||`<p class="pgs">Waiting for players…</p>`}</div><button class="cta" data-a="xlctl:start" ${S_.count?"":"disabled"}>Start (${S_.count} player${S_.count===1?"":"s"})</button>`
     :`<section class="lvwait"><b>You're in, ${esc(S_.me?S_.me.name:"")}!</b><p>Look for your name on Coach's screen. The game starts soon.</p></section>`;
   else if(ph==="question")h=`<section class="lvq"><div class="lvtimer"><i id="lvr" style="width:${S_.left_ms/(S_.secs*10)}%"></i></div><div class="lvqh"><b id="lvt">${Math.ceil(S_.left_ms/1000)}</b>${q.cat?`<small>${esc(q.cat)}</small>`:""}</div><h2>${esc(q.q)}</h2></section>${opts(false)}
     ${host?`<p class="lvans">${S_.answered} of ${S_.count} answered</p><button class="ghost" data-a="xlctl:reveal">Skip the timer</button>`:S_.me&&S_.me.answered?`<p class="lvans">Locked in! Waiting for everyone…</p>`:""}`;
@@ -2122,9 +2122,9 @@ function liveHTML(){if(!NET)return topbar("Dugout Live")+`<main><div class="empt
   else if(ph==="board")h=`<h3 class="sec">🏆 Leaderboard <span>after ${S_.idx+1} of ${S_.total}</span></h3>${board()}${host?`<button class="cta" data-a="xlctl:next">${S_.idx+1>=S_.total?"Final results":"Next question"}</button>`:S_.me?`<p class="lvans">You're in ${ordinal(S_.me.rank)} with ${S_.me.score.toLocaleString("en-US")} points</p>`:""}`;
   else h=`<section class="podium">${[1,0,2].map(i=>{const b=(S_.board||[])[i];return b?`<div class="pod p${i+1}"><b>${esc(b.name)}</b><small>${b.score.toLocaleString("en-US")}</small><i>${["🥇","🥈","🥉"][i]}</i></div>`:`<div class="pod p${i+1} empty"></div>`}).join("")}</section>
     ${host?`<p class="pgs ctr">Bonus XP is on its way: 150 / 100 / 75, and 25 for everyone else.</p><button class="cta" data-a="xlnew">New game</button>`:S_.me?`<section class="lvres ok"><b>You finished ${ordinal(S_.me.rank)}!</b><small>${S_.me.score.toLocaleString("en-US")} points · bonus XP lands in your app</small></section><button class="ghost" data-a="xlnew">Done</button>`:""}`;
-  return topbar("Dugout Live")+`<main class="lvm">${top}${h}</main>`+(ph==="question"||ph==="reveal"?"":nav())}
+  return topbar("Basepaths Live")+`<main class="lvm">${top}${h}</main>`+(ph==="question"||ph==="reveal"?"":nav())}
 const ordinal=n=>n+(["th","st","nd","rd"][(n%100-20)%10]||["th","st","nd","rd"][n%100]||"th");
-function liveCard(){return isParent()?"":(isCoach()?`<button class="rowb" data-a="go:cards"><span>🃏</span><span class="dtx"><b>Dugout Cards</b><small>Coach mode: open unlimited packs</small></span><span class="arr">›</span></button>`:"")+`<button class="lvcard" data-a="xlive"><span>🔴</span><span class="dtx"><b>Dugout Live</b><small>${isCoach()?"Host team trivia. Everyone plays on their phone.":"Join Coach's live trivia game"}</small></span><span class="arr">›</span></button><button class="lvcard ducard" data-a="go:duel"><span>⚔️</span><span class="dtx"><b>Head-to-Head</b><small>${isCoach()?"Turn duels on or off and see who's battling":"Challenge a teammate live. Same game, same time."}</small></span><span class="arr">›</span></button>`}
+function liveCard(){return isParent()?"":(isCoach()?`<button class="rowb" data-a="go:cards"><span>🃏</span><span class="dtx"><b>Basepaths Cards</b><small>Coach mode: open unlimited packs</small></span><span class="arr">›</span></button>`:"")+`<button class="lvcard" data-a="xlive"><span>🔴</span><span class="dtx"><b>Basepaths Live</b><small>${isCoach()?"Host team trivia. Everyone plays on their phone.":"Join Coach's live trivia game"}</small></span><span class="arr">›</span></button><button class="lvcard ducard" data-a="go:duel"><span>⚔️</span><span class="dtx"><b>Head-to-Head</b><small>${isCoach()?"Turn duels on or off and see who's battling":"Challenge a teammate live. Same game, same time."}</small></span><span class="arr">›</span></button>`}
 
 /* --- taps --- */
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t||e.target.closest("a"))return;const a=t.dataset.a.split(":"),k=a[0],v=a[1];if(k[0]!=="x")return;const p=cardOwner();if(isCoach()&&/^x(buy|daily|free|flip|pdone|sell|add|put|best|walk)/.test(k))setTimeout(saveCoachCards,0);
@@ -2133,7 +2133,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t
   if(k==="xodds"){sheet=["odds"];render();return}
   if(k==="xbuy"){const pk=PACKS.find(x=>x.k===v);if(!p||!pk||(!unl()&&(p.bank||0)<pk.cost))return;if(!unl())p.bank-=pk.cost;p.opened=(p.opened||0)+1;const cs=openPack(p,pk);(p.cards=p.cards||[]).push(...cs);save();pkStart(pk.n,pk,cs);return}
   if(k==="xfree"){if(!p||!(p.freePacks>0))return;p.freePacks--;const pk=PACKS[0],cs=openPack(p,pk);(p.cards=p.cards||[]).push(...cs);save();pkStart("Free "+pk.n,pk,cs);return}
-  if(k==="xdaily"){if(!p||!unl()&&(p.daily===today()||!(p.act||{})[today()]))return;if(!unl())p.daily=today();const c=makeCard(p,wpick(SLOTW.n),rollPar(1.2),Math.random()<.015);(p.cards=p.cards||[]).push(c);save();pkStart("Daily Dugout Pull",{k:"rookie",n:"Daily Pull",cards:1,c:"#3DDC84",c2:"#0E5A31"},[c]);return}
+  if(k==="xdaily"){if(!p||!unl()&&(p.daily===today()||!(p.act||{})[today()]))return;if(!unl())p.daily=today();const c=makeCard(p,wpick(SLOTW.n),rollPar(1.2),Math.random()<.015);(p.cards=p.cards||[]).push(c);save();pkStart("Daily Basepaths Pull",{k:"rookie",n:"Daily Pull",cards:1,c:"#3DDC84",c2:"#0E5A31"},[c]);return}
   if(k==="xrip"){if(!PK||PK.phase!=="pack")return;PK.phase="rip";pkRender();setTimeout(()=>{if(PK){PK.phase="deal";pkRender()}},1100);return}
   if(k==="xflip"){pkFlip(+v);return}
   if(k==="xwalk"){if(!PK||PK.phase!=="walk")return;if(PK.st<4){PK.st=4;pkRender();burst();return}PK.open[PK.wo]=true;PK.phase="deal";pkRender();return}
@@ -2434,8 +2434,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t
   if(k==="xmk"){window._mk=!!v;window._mkv={};window._cl="";render();scrollTo(0,0);return}
   if(k==="xmkok"){const g=id=>(($(id)||{}).value||"").trim(),m=window._mkv={n:g("#mkn"),m:g("#mkm"),p:g("#mkp")};
     if(!m.n){toast("Add your name.");return}if(m.m&&!/^\d{1,2}$/.test(m.m)){toast("Numbers are 0 to 99.");return}
-    m.busy=true;render();(async()=>{try{await rpc("dz_selfadd",{p_tok:TOK,p_name:m.n,p_num:m.m,p_pos:m.p});window._mk=false;window._mkv={};const dirty=applyServer(await rpc("dz_sync",{p_tok:TOK}));view=homeView();render();if(dirty)netSave();toast("Welcome to the Dugout!")}catch(err){m.busy=false;toast(nmsg(err));if(err.message==="on_roster"){window._mk=false;try{applyServer(await rpc("dz_sync",{p_tok:TOK}))}catch(x){}}render()}})();return}
-  if(k==="xclaimok"){(async()=>{try{await rpc("dz_claim",{p_tok:TOK,p_player:v});window._cl="";const dirty=applyServer(await rpc("dz_sync",{p_tok:TOK}));view=homeView();render();if(dirty)netSave();toast("Welcome to the Dugout!")}catch(err){window._cl="";toast(nmsg(err));try{applyServer(await rpc("dz_sync",{p_tok:TOK}))}catch(x){}render()}})();return}
+    m.busy=true;render();(async()=>{try{await rpc("dz_selfadd",{p_tok:TOK,p_name:m.n,p_num:m.m,p_pos:m.p});window._mk=false;window._mkv={};const dirty=applyServer(await rpc("dz_sync",{p_tok:TOK}));view=homeView();render();if(dirty)netSave();toast("Welcome to Basepaths!")}catch(err){m.busy=false;toast(nmsg(err));if(err.message==="on_roster"){window._mk=false;try{applyServer(await rpc("dz_sync",{p_tok:TOK}))}catch(x){}}render()}})();return}
+  if(k==="xclaimok"){(async()=>{try{await rpc("dz_claim",{p_tok:TOK,p_player:v});window._cl="";const dirty=applyServer(await rpc("dz_sync",{p_tok:TOK}));view=homeView();render();if(dirty)netSave();toast("Welcome to Basepaths!")}catch(err){window._cl="";toast(nmsg(err));try{applyServer(await rpc("dz_sync",{p_tok:TOK}))}catch(x){}render()}})();return}
   if(k==="xpk"){const s=window._pk=window._pk||[],i=s.indexOf(v);i<0?s.push(v):s.splice(i,1);render();return}
   if(k==="xpksend"){const s=window._pk||[];if(!s.length)return;(async()=>{if(NET){for(const id of s){try{await rpc("dz_parent",{p_tok:TOK,p_action:"pick",p_kid:id,p_val:null})}catch(err){toast(nmsg(err));return}}window._pk=[];await netPull(false);view="fam";render();toast("Sent. Coach will confirm.")}else{s.forEach(id=>demoApply("dz_parent",{p_action:"pick",p_kid:id}));window._pk=[];save();go("fam");toast("Sent. Coach will confirm.")}})();return}
   if(k==="xgoal"){fin.goals=[v];fin.open=false;finSave();libQ="";go("finder");return}
@@ -3157,7 +3157,7 @@ function tutMark(k){if(isCoach()||(S.peek&&!isParent()))return;const t=tutGet();
   if(tutSteps().every(s=>t.done.includes(s[0]))){t.fin=1;const p=me();if(p&&!isParent()&&!t.paid){t.paid=1;award(p,50,"Tutorial done!")}setTimeout(()=>toast("🎉 Tutorial done! You know the Dugout."),400)}
   else setTimeout(()=>toast(st[1]+" Tutorial: "+st[2]+" ✓"),200);tutPut(t)}
 function tutCard(){if(!tutOn())return"";const t=tutGet(),L=tutSteps(),n=L.filter(s=>t.done.includes(s[0])).length,nx=L.find(s=>!t.done.includes(s[0]));
-  return `<div class="tutc"><div class="tuth"><span>👋</span><div><small>To do · new here?</small><b>Learn the Dugout</b></div><em>${n} of ${L.length}</em></div><div class="tutbar"><i style="width:${Math.round(n/L.length*100)}%"></i></div>
+  return `<div class="tutc"><div class="tuth"><span>👋</span><div><small>To do · new here?</small><b>Learn Basepaths</b></div><em>${n} of ${L.length}</em></div><div class="tutbar"><i style="width:${Math.round(n/L.length*100)}%"></i></div>
    ${L.map(s=>{const d=t.done.includes(s[0]);return `<div class="tutr ${d?"dn":""} ${nx&&nx[0]===s[0]?"nx":""}"><span class="tuti">${d?"✅":s[1]}</span><span class="dtx"><b>${esc(s[2])}</b>${!d&&nx&&nx[0]===s[0]?`<small>${esc(s[3])}</small>`:""}</span>${d?"":`<button class="cta sm" data-a="ztgo:${s[0]}">Show me</button>`}</div>`}).join("")}
    <div class="tutf">${nx&&nx[0]==="osp"?`<button class="ghost sm" data-a="ztskip1:osp">No other sports · skip this one</button>`:""}<button class="lnk" data-a="ztoff">Skip the tutorial</button></div></div>`}
 function tutTip(){const k=window._tutTip;if(!k)return"";const s=tutSteps().find(x=>x[0]===k);if(!s)return"";return `<div class="tuttip"><span>${s[1]}</span><span class="dtx"><b>Tutorial ✓ ${esc(s[2])}</b><small>${esc(s[3])}</small></span><button class="x2" data-a="zttipx" aria-label="Got it">Got it</button></div>`}
@@ -3173,7 +3173,7 @@ function tutGo(k){if(k==="drill"){const p=isParent()?(kidsOf()[0]):me(),h=p&&hwO
 /* where it shows: player Home, parent My Player; replay from My Card and Account */
 {const _h=homeHTML;homeHTML=function(){const h=_h();return h.replace(/(<button class="card reelc")/,tutCard()+"$1")}}
 {const _f=famHTML;famHTML=function(){const h=_f();return h.replace("<main>","<main>"+tutCard())}}
-const tutReplayBtn=()=>`<button class="rowb osbtn" data-a="ztreplay"><span>🎓</span><span class="dtx"><b>App tutorial</b><small>Walk through the Dugout again, step by step</small></span><span class="arr">›</span></button>`;
+const tutReplayBtn=()=>`<button class="rowb osbtn" data-a="ztreplay"><span>🎓</span><span class="dtx"><b>App tutorial</b><small>Walk through Basepaths again, step by step</small></span><span class="arr">›</span></button>`;
 {const _m=meHTML;meHTML=function(){const h=_m();if(isParent()||!me())return h;return h.replace('<h3 class="sec">Badges',tutReplayBtn()+'<h3 class="sec">Badges')}}
 {const _a=parentAcctHTML;parentAcctHTML=function(){const h=_a();return h.replace('<h3 class="sec">My players</h3>',tutReplayBtn()+'<h3 class="sec">My players</h3>')}}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t||e.target.closest("a"))return;const a=t.dataset.a.split(":"),k=a[0],v=a[1];if(!/^zt(go|skip1|off|replay|tipx)$/.test(k))return;e.stopPropagation();
@@ -3336,7 +3336,7 @@ function lqHostHTML(){const k=window._lk||"mix",n=window._ln||10,sec=window._ls|
      <div class="form"><div class="lqh"><b>Question bank</b><span>${B.length}</span><button class="lnk" data-a="xlqadd">${LQ.add?"Close":"✏️ Write your own"}</button></div>
      ${LQ.add?`<div class="lqw"><label>Question<input id="lqq" maxlength="160" placeholder="What base is the hot corner?"></label><label>Right answer<input id="lqa0" maxlength="60" placeholder="Third base"></label><div class="two"><label>Wrong answer<input id="lqa1" maxlength="60"></label><label>Wrong answer<input id="lqa2" maxlength="60"></label></div><label>Wrong answer (optional)<input id="lqa3" maxlength="60"></label><label>Fun fact after (optional)<input id="lqy" maxlength="140"></label><button class="cta alt" data-a="xlqsave">Save and add to my game</button></div>`:""}
      <input id="lqs" class="lqsrch" placeholder="🔎 Search questions" value="${esc(LQ.q)}" autocomplete="off"><div class="fr lqc">${lqCats().map(c=>`<button class="fchip ${LQ.cat===c?"on":""}" data-a="xlqc:${c}">${c==="all"?"All":esc(c)}</button>`).join("")}</div><div id="lqlist" class="lql">${lqListHTML()}</div></div>`;
-  return topbar("Dugout Live","Team trivia on everyone's phone")+`<main><section class="lvhero"><b>🔴 Host a live game</b><p>Put this screen where everyone can see it. Players join on their own phones from the Play tab. Faster right answers score more. Top 3 win bonus XP.</p></section>
+  return topbar("Basepaths Live","Team trivia on everyone's phone")+`<main><section class="lvhero"><b>🔴 Host a live game</b><p>Put this screen where everyone can see it. Players join on their own phones from the Play tab. Faster right answers score more. Top 3 win bonus XP.</p></section>
    <div class="seg two lqm"><button class="${LQ.mode==="rand"?"on":""}" data-a="xlqm:rand">🎲 Random questions</button><button class="${LQ.mode==="pick"?"on":""}" data-a="xlqm:pick">✋ I'll pick them</button></div>
    ${LQ.mode==="pick"?pick:rand}<p class="fine">Bonus XP: 1st place 150, 2nd 100, 3rd 75, everyone else who plays 25.</p></main>`+nav()}
 {const _l=liveHTML;liveHTML=function(){if(NET&&isCoach()&&!LV.pin)return lqHostHTML();return _l()}}
@@ -3698,7 +3698,7 @@ function xpHero(p){const L=level(p.xp||0),toNext=L.hi!=null?L.hi-(p.xp||0):0;
   return `<button class="xphero" data-a="go:xp"><div class="xph1">${xpRing(L.pct,64)}<b class="xplv">${L.i+1}</b></div><div class="xph2"><small>Level ${L.i+1}</small><b>${esc(L.n)}</b><div class="xpbar"><i style="width:${L.pct}%"></i></div><span>${(p.xp||0).toLocaleString("en-US")} XP · ${toNext.toLocaleString("en-US")} to ${esc(L.next)}</span></div><div class="xph3"><small>To spend</small><b>⚡${(p.bank||0).toLocaleString("en-US")}</b><small>🔥 ${p.streak||0} day${p.streak===1?"":"s"}</small></div></button>`}
 function xpHTML(){const p=econ(me());if(!p)return homeHTML();const L=level(p.xp||0),lv=[];
   LEVELS.forEach((l,i)=>lv.push([l[0],l[1],i]));const last=LEVELS[LEVELS.length-1];for(let n=1;n<=4;n++)lv.push([last[0]+n*2500,"Immortal ★"+(n+1),LEVELS.length-1+n]);
-  const ways=[["📋","Homework from Coach","Drill XP + 15 bonus"],["⚾","Any drill","10 XP per level of the drill"],["🎮","Arcade games","Up to 40+ per game. Hard ×1.5, Expert ×2"],["⚔️","Win a challenge","+30 (tie +20, play +10)"],["🥊","Head-to-Head win","+30"],["🔴","Dugout Live","Top 3: 150 / 100 / 75. Everyone else 25"],["🎬","Film Room","Watch a full video"],["🎁","Finish all of today's work","A free Rookie Rush pack"]];
+  const ways=[["📋","Homework from Coach","Drill XP + 15 bonus"],["⚾","Any drill","10 XP per level of the drill"],["🎮","Arcade games","Up to 40+ per game. Hard ×1.5, Expert ×2"],["⚔️","Win a challenge","+30 (tie +20, play +10)"],["🥊","Head-to-Head win","+30"],["🔴","Basepaths Live","Top 3: 150 / 100 / 75. Everyone else 25"],["🎬","Film Room","Watch a full video"],["🎁","Finish all of today's work","A free Rookie Rush pack"]];
   return topbar("My XP","Level up and spend it on packs")+`<main>${xpHero(p)}
    <div class="note2">Every XP you earn counts toward your level <b>and</b> goes into XP to spend. Opening packs only spends XP to spend. Your level never goes down.</div>
    <h3 class="sec">How to earn XP</h3><div class="xpways">${ways.map(w=>`<div><span>${w[0]}</span><b>${w[1]}</b><small>${w[2]}</small></div>`).join("")}</div>
@@ -3719,7 +3719,7 @@ function xpHTML(){const p=econ(me());if(!p)return homeHTML();const L=level(p.xp|
 /* ===== SEARCH: one box that finds every drill, game, video, question, card, player and page ===== */
 var SR={q:"",ix:null,open:false,ans:{}};
 function srIndex(){const L=[],add=(ty,ic,title,sub,act,txt,extra)=>L.push(Object.assign({ty,ic,title,sub,act,t:(title+" "+(sub||"")+" "+(txt||"")).toLowerCase()},extra||{}));
-  const pages=[["Home","🏠","go:home"],["Library","📚","go:lib"],["Drill Reels","🎬","go:reels"],["Team Clubhouse","🏟️","go:club"],["Arcade","🎮","go:play"],["Dugout Cards","🃏","go:cards"],["Card guide","📘","go:cguide"],["Trades","🔁","go:trade"],["Challenges","⚔️","go:chal"],["Leaderboards","🏆","go:boards"],["My high scores","⭐","hsp:me"],["Head-to-Head","🥊","go:duel"],["Dugout Live","🔴","xlive"],["Film Room","🎬","go:film"],["My Card","⭐","go:me"],["My XP","⚡","go:xp"],["Arm Care","💪","go:arm"]];
+  const pages=[["Home","🏠","go:home"],["Library","📚","go:lib"],["Drill Reels","🎬","go:reels"],["Team Clubhouse","🏟️","go:club"],["Arcade","🎮","go:play"],["Basepaths Cards","🃏","go:cards"],["Card guide","📘","go:cguide"],["Trades","🔁","go:trade"],["Challenges","⚔️","go:chal"],["Leaderboards","🏆","go:boards"],["My high scores","⭐","hsp:me"],["Head-to-Head","🥊","go:duel"],["Basepaths Live","🔴","xlive"],["Film Room","🎬","go:film"],["My Card","⭐","go:me"],["My XP","⚡","go:xp"],["Arm Care","💪","go:arm"]];
   if(isCoach())pages.push(["Coach's View","🧢","go:team"],["Player high scores table","📊","go:hstab"],["Assign homework","📝","go:assign"]);
   pages.forEach(x=>add("Page",x[1],x[0],"",x[2],"tab screen"));
   GAMES.forEach(g=>add("Game",g[1],g[2],g[3],"game:"+g[0],"arcade play"));
@@ -4247,7 +4247,7 @@ function scrTabHTML(p){const s=window._scrEd&&window._scrEd.id===p.id?window._sc
    <h3 class="sec">App bedtime</h3><div class="fr">${SCR_BED.map(o=>`<button class="fchip ${s.bed===o[0]?"on":""}" data-a="scrd:${o[0].replace(":","")}">${o[1]}</button>`).join("")}</div><p class="fine">After bedtime the same parts lock until 5 AM.</p>
    <button class="cta" data-a="scrsave" ${changed?"":"disabled"}>${changed?"Save for "+esc(p.n):"Saved"}</button>
    ${cur.lim?`<button class="ghost" data-a="scrbonus">⏱️ Give 15 more minutes today${p.scrb&&p.scrb.d===t?" (+"+p.scrb.min+" so far)":""}</button>`:""}
-   <p class="fine">Time counts only while the Dugout is open on ${esc(p.n)}'s screen. Changes take effect next time their app syncs, usually within a minute.</p>`}
+   <p class="fine">Time counts only while Basepaths is open on ${esc(p.n)}'s screen. Changes take effect next time their app syncs, usually within a minute.</p>`}
 famHTML=function(){const K=kidsOf(),cur=K.find(p=>p.id===window._kid)||K[0];
   if(!K.length)return topbar("My Player")+`<main>${WAIT.length?`<div class="empty">⏳ Waiting for Coach to confirm you're ${esc(WAIT.join(" and "))}'s parent. Check back soon.</div>`:`<div class="empty">No player linked yet.</div><button class="cta" data-a="go:pkids">Pick your player</button>`}${newsHTML()}</main>`+nav();
   const p=cur,t=today(),wk=weekDays(),inWk=d=>d>=wk[0]&&d<=wk[6],L=level(p.xp),a=p.act||{},r=restInfo(p),tab=PTABS.some(x=>x[0]===window._ptab)?window._ptab:"today";
@@ -5227,7 +5227,7 @@ function lcHTML(){const pool=lcPool(),cats=lcCats(),B=lqBank(),sel=LQ.sel.map(id
      <div class="lcchk">${cats.map(c=>{const on=!LC.cats.length||LC.cats.includes(c),cnt=B.filter(x=>x.cat===c).length;return `<label class="${on?"on":""}"><input type="checkbox" data-lc="cat" value="${esc(c)}" ${on?"checked":""}><span>${esc(c)}</span><small>${cnt}</small></label>`}).join("")}</div>`;
   const prizes=Array.from({length:LC.places},(_,i)=>`<div class="lcrow"><span><b>${ORD[i]} place</b></span>${lcPrizeSel(i)}</div>`).join("");
   const hasWheel=LC.places>0&&LC.prizes[0]==="wheel";
-  return topbar("Dugout Live","Set up your game")+`<main class="lcm">
+  return topbar("Basepaths Live","Set up your game")+`<main class="lcm">
    <section class="lvhero"><b>Host a live game</b><p>Put this screen where the team can see it. Players join on their phones from Play. Parents can watch from their own app. Faster right answers score more.</p></section>
    <div class="lccard"><h3>Questions</h3>
     <div class="lcseg"><button class="${pick?"":"on"}" data-a="xlc:src:rand">Random</button><button class="${pick?"on":""}" data-a="xlc:src:pick">I'll pick them</button></div>
@@ -5288,7 +5288,7 @@ function lvGame(){const S_=LV.st,host=!!S_.host,me=S_.me,watch=!host&&!me,q=S_.q
   const opts=show=>`<div class="lvopts">${q.o.map((o,i)=>{if(!show&&hid.includes(i))return `<div class="lvo gone"><span>✂️</span><b>Gone</b></div>`;const tag=!host&&!watch&&ph==="question"?"button":"div";return `<${tag} class="lvo ${show&&S_.a===i?"ok":show?"no":""} ${me&&me.choice===i?"mine":""}" style="--oc:${LVC[i%4][1]}" ${tag==="button"?`data-a="xlans:${i}" ${me&&me.answered?"disabled":""}`:""}><span>${LVC[i%4][0]}</span><b>${esc(o)}</b>${show&&S_.dist?`<em>${S_.dist[i]}</em>`:""}</${tag}>`}).join("")}</div>`;
   const board=()=>`<div class="lvb">${(S_.board||[]).map((b,i)=>`<div class="lvbr ${i===0?"first":""}"><i>${b.rank}</i><b>${esc(b.name)}</b>${b.up>0?`<small>▲${b.up}</small>`:""}<span>${b.score.toLocaleString("en-US")}</span></div>`).join("")||`<p class="pgs">No scores yet.</p>`}</div>`;
   let h="";
-  if(ph==="lobby")h=lvBeltHTML(S_.belt)+(host?`<section class="lvpin"><small>Join on your phone: Play → Dugout Live</small><b>${S_.pin}</b></section><div class="lvppl">${(S_.players||[]).map(n=>`<span>${esc(n)}</span>`).join("")||`<p class="pgs">Waiting for players…</p>`}</div><button class="cta" data-a="xlctl:start" ${S_.count?"":"disabled"}>Start (${S_.count} player${S_.count===1?"":"s"})</button>`
+  if(ph==="lobby")h=lvBeltHTML(S_.belt)+(host?`<section class="lvpin"><small>Join on your phone: Play → Basepaths Live</small><b>${S_.pin}</b></section><div class="lvppl">${(S_.players||[]).map(n=>`<span>${esc(n)}</span>`).join("")||`<p class="pgs">Waiting for players…</p>`}</div><button class="cta" data-a="xlctl:start" ${S_.count?"":"disabled"}>Start (${S_.count} player${S_.count===1?"":"s"})</button>`
     :watch?`<section class="lvwait"><b>You're watching Coach's game</b><p>${S_.count} player${S_.count===1?"":"s"} in. It starts soon.</p></section><div class="lvppl">${(S_.players||[]).map(n=>`<span>${esc(n)}</span>`).join("")}</div>`
     :`<section class="lvwait"><b>You're in, ${esc(me?me.name:"")}!</b><p>Look for your name on Coach's screen. The game starts soon.</p></section>`)+(cfg&&cfg.teams?`<p class="pgs ctr">Team battle: ${esc(cfg.tnames[0])} vs ${esc(cfg.tnames[1])}. Teams are picked when Coach hits Start.</p>`:"");
   else if(ph==="question")h=lvTeams(S_)+(q.vid?`<p class="lvvtag">🎬 Video play: answer first, then watch what really happened</p>`:"")+lvPowers(S_)+`<section class="lvq"><div class="lvtimer"><i id="lvr" style="width:${S_.left_ms/(S_.secs*10)}%"></i></div><div class="lvqh"><b id="lvt">${Math.ceil(S_.left_ms/1000)}</b>${q.cat?`<small>${esc(q.cat)}</small>`:""}</div><h2>${esc(q.q)}</h2></section>${opts(false)}
@@ -5303,22 +5303,22 @@ function lvGame(){const S_=LV.st,host=!!S_.host,me=S_.me,watch=!host&&!me,q=S_.q
      ${lvTeamResult(S_)}${lvBeltDone(S_)}${wheelHTML(S_)}
      ${B.length>3?`<details class="lvall"><summary>Full results</summary>${board()}</details>`:""}
      ${host?`<button class="${S_.spin&&S_.spin.i!=null&&!S_.spin.at?"ghost":"cta"}" data-a="xlnew">New game</button>`:me?`<section class="lvres ok"><b>You finished ${ordinal(me.rank)}!</b><small>${me.score.toLocaleString("en-US")} points · prizes land in your app</small></section><button class="ghost" data-a="xlnew">Done</button>`:`<button class="ghost" data-a="xlnew">Done watching</button>`}`}
-  return topbar("Dugout Live")+`<main class="lvm">${top}${h}</main>`+(ph==="question"||ph==="reveal"?"":nav())}
+  return topbar("Basepaths Live")+`<main class="lvm">${top}${h}</main>`+(ph==="question"||ph==="reveal"?"":nav())}
 
 function lvTeamResult(S_){const T=S_.teams,cfg=S_.cfg;if(!T||T.length<2||!cfg||!cfg.tnames)return"";const a=T.find(t=>t.t===0),b=T.find(t=>t.t===1);if(!a||!b)return"";
   if(a.avg===b.avg)return lvTeams(S_)+`<p class="lvtres">It's a tie! ${a.avg.toLocaleString("en-US")} each.</p>`;const w=a.avg>b.avg?0:1;
   return lvTeams(S_)+`<p class="lvtres"><b>${esc(cfg.tnames[w])} win the team battle!</b>${cfg.teamxp?` Everyone on ${esc(cfg.tnames[w])} gets +${cfg.teamxp} XP.`:""}</p>`}
 function lvBeltDone(S_){const b=S_.spin&&S_.spin.belt;if(!b)return"";const t=b.kind==="defend"?`${esc(b.name)} defends the belt!`:b.kind==="take"?`${esc(b.name)} takes the belt from ${esc(b.from)}!`:`${esc(b.name)} is the first champion!`;
-  return `<section class="lvbeltw">${LV_BELT_SVG}<b>${t}</b><small>${b.kind==="defend"?b.n+" title defense"+(b.n>1?"s":""):"New Dugout Live champion"}</small></section>`}
+  return `<section class="lvbeltw">${LV_BELT_SVG}<b>${t}</b><small>${b.kind==="defend"?b.n+" title defense"+(b.n>1?"s":""):"New Basepaths Live champion"}</small></section>`}
 /* --- join screen (players) and watch screen (parents) --- */
 function lvJoinHTML(){const par=isParent(),f=LV.found&&LV.found.pin?LV.found:null;
-  return topbar("Dugout Live",par?"Watch Coach's game":"Join Coach's game")+`<main>${lvBeltHTML(LV.found&&LV.found.belt,true)}${f?`<button class="lvjoin" data-a="${par?"xlw":"xlj"}:${f.pin}"><b>🔴 Coach is live now!</b><small>Tap to ${par?"watch":"join"} · PIN ${f.pin}</small></button>`:par?`<div class="empty">Coach isn't running a game right now. When Coach starts one, it shows up here and on My Player.</div>`:""}
+  return topbar("Basepaths Live",par?"Watch Coach's game":"Join Coach's game")+`<main>${lvBeltHTML(LV.found&&LV.found.belt,true)}${f?`<button class="lvjoin" data-a="${par?"xlw":"xlj"}:${f.pin}"><b>🔴 Coach is live now!</b><small>Tap to ${par?"watch":"join"} · PIN ${f.pin}</small></button>`:par?`<div class="empty">Coach isn't running a game right now. When Coach starts one, it shows up here and on My Player.</div>`:""}
    <div class="form"><label>Game PIN<input id="lvpin" inputmode="numeric" maxlength="6" placeholder="123456" class="big" autocomplete="off"></label>${LV.err?`<p class="amsg">${esc(LV.err)}</p>`:""}<button class="cta" data-a="${par?"xlw":"xlj"}:">${par?"Watch":"Join"}</button></div>
    <button class="ghost" data-a="xlfind">↻ Check if Coach is live</button></main>`+nav()}
 
-liveHTML=function(){if(!NET)return topbar("Dugout Live")+`<main><div class="empty">Dugout Live needs team accounts. It works on the live app when everyone is signed in.</div></main>`+nav();
+liveHTML=function(){if(!NET)return topbar("Basepaths Live")+`<main><div class="empty">Basepaths Live needs team accounts. It works on the live app when everyone is signed in.</div></main>`+nav();
   if(!LV.pin)return isCoach()?lcHTML():lvJoinHTML();
-  if(!LV.st)return topbar("Dugout Live")+`<main><div class="empty">Connecting…</div></main>`+nav();
+  if(!LV.st)return topbar("Basepaths Live")+`<main><div class="empty">Connecting…</div></main>`+nav();
   return lvGame()};
 
 /* poll: also redraw when the wheel spins or someone starts watching */
@@ -5369,7 +5369,7 @@ function giftHTML(p){const G=(p&&p.gifts)||[];if(!G.length||isCoach()||isParent(
 var lvFindAt=0;
 {const _r=render;render=function(){_r();if(!NET||!isParent()||view!=="fam")return;if(Date.now()-lvFindAt>20000){lvFindAt=Date.now();lvFind().then(()=>{if(view==="fam"&&LV.found&&LV.found.pin&&!document.querySelector(".lvparb"))render()})}
   const m=document.querySelector("#app main");if(!m||m.querySelector(".lvparb"))return;const f=LV.found&&LV.found.pin;
-  m.insertAdjacentHTML("afterbegin",`<button class="lvparb ${f?"live":""}" data-a="xlive"><span class="dot"></span><span class="dtx"><b>${f?"Dugout Live is on now":"Dugout Live"}</b><small>${f?"Tap to watch the team play":"Watch the team's live trivia when Coach runs a game"}</small></span><span class="arr">›</span></button>`)}}
+  m.insertAdjacentHTML("afterbegin",`<button class="lvparb ${f?"live":""}" data-a="xlive"><span class="dot"></span><span class="dtx"><b>${f?"Basepaths Live is on now":"Basepaths Live"}</b><small>${f?"Tap to watch the team play":"Watch the team's live trivia when Coach runs a game"}</small></span><span class="arr">›</span></button>`)}}
 {const _o=lvFind;lvFind=async function(){await _o();if(view==="fam"||view==="live")render()}}
 
 {const st=document.createElement("style");st.textContent=`
@@ -5601,7 +5601,7 @@ function bpCardA(d,back){
    ${d.st.map(([k,v])=>`<tr><td>${BPSN[k]}</td><td>${v}</td><td><b>${BPG(v)}</b></td><td><s><i style="width:${(BPG(v)-20)/60*100}%"></i></s></td></tr>`).join("")}</tbody></table>
    <div class="aBx"><b>Scout's take</b>${bpEsc(d.scout)}</div>
    ${d.par!=="base"||d.auto||d.sn?`<div class="aBpar">${d.par!=="base"?`<span style="--pc:${d.pc}">${bpEsc(d.parName)}</span>`:""}${d.auto?`<span>Certified autograph</span>`:""}${d.sn?`<span>Serial ${d.sn}</span>`:""}</div>`:""}
-   <p class="aBf">Dugout Cards ${d.setn} · Basepaths. Original art. Not affiliated with any league or team.</p></div></div>`;
+   <p class="aBf">Basepaths Cards ${d.setn}. Original art. Not affiliated with any league or team.</p></div></div>`;
   return `<div class="${cls}" style="${sty}"><div class="bpk"><div class="aWin"><div class="aBg"></div><div class="aBok"></div><div class="aHolo"></div>${bpFig(d,"comic")}</div>
    <div class="aTeam ${d.city.length>9?"sm":""}">${bpEsc(d.city)}</div>
    <div class="aSet"><b>DUGOUT</b><small>${d.setn}</small></div>
@@ -5619,11 +5619,11 @@ function bpCardB(d,back){
      <div class="bBh"><div class="bBno"><b>${String(d.num0).padStart(3," ")}</b><svg viewBox="0 0 60 40"><path d="M30 4 L54 22 L30 38 L6 22 Z" fill="none" stroke="#1a1a1a" stroke-width="2"/><path d="M30 38 L30 30" stroke="#1a1a1a" stroke-width="2"/><circle cx="30" cy="22" r="3" fill="#c8102e"/></svg></div>
        <div class="bBn"><small>${bpEsc(d.first)}</small><b class="${d.last.length>7?"sm":""}">${bpEsc(d.last)}</b><span>${bpEsc(d.team).toUpperCase()}</span></div></div>
      <div class="bBbody"><div class="bBl">
-       <p class="bBbio"><b>POS:</b> ${bpEsc(d.posLong)} &nbsp;<b>OVR:</b> ${d.ovr}<br><b>SET:</b> Dugout ${d.leg?"Legends":"'26"} &nbsp;<b>RARITY:</b> ${d.rar}</p>
+       <p class="bBbio"><b>POS:</b> ${bpEsc(d.posLong)} &nbsp;<b>OVR:</b> ${d.ovr}<br><b>SET:</b> Basepaths ${d.leg?"Legends":"'26"} &nbsp;<b>RARITY:</b> ${d.rar}</p>
        <p class="bBtxt">${bpEsc(d.first||d.last)} is the real deal. ${bpEsc(d.scout)} ${d.leg?"A Hall of Fame legend from "+d.yr+".":"One of the top names in the 2026 set."}</p>
        <table class="bBtab"><tr><th></th><th>GRADE</th><th>RATING</th></tr>${d.st.slice(0,4).map(([k,v])=>`<tr><td>${BPSN[k].toUpperCase()}</td><td>${BPG(v)}</td><td>${v}</td></tr>`).join("")}</table></div>
        <div class="bBr"><small>RATING</small><div class="bBrule">${[90,80,70,60].map(x=>`<i style="top:${(99-x)/40*100}%"><em>${x}</em></i>`).join("")}<b style="top:${(99-ft)/40*100}%">${ft}</b></div><div class="bBguy">${bpArt({pose:"bat",c1:"#1a1a1a",c2:"#fff",num:"",skin:"#f2a38a",style:"vintage"})}</div></div></div>
-     <p class="bBf">© 2026 Basepaths · Dugout Cards. Original art. Not affiliated with any league or team.</p></div></div>`}
+     <p class="bBf">© 2026 Basepaths · Basepaths Cards. Original art. Not affiliated with any league or team.</p></div></div>`}
   return `<div class="${cls}" style="${sty}"><div class="bpk"><div class="bWin"><div class="bBg"></div>${bpFig(d,"vintage")}<div class="bTone"></div></div>
    <div class="bSeal"><b>DUGOUT</b><i>'26</i><small>${d.leg?"LEGENDS":"SERIES 1"}</small></div>
    ${d.auto?`<div class="bAuto">${bpSig(d.n,d.seed)}</div>`:""}
@@ -5750,7 +5750,7 @@ function bpCard1(d,back){
   if(back)return bpWrap("bp1",d,`<div class="s1h"><b>${bpE(d.city).toUpperCase()}</b><span>CARD ${d.no}</span></div>
    <div class="s1grid"><div class="s1r hd"><i>TOOL</i><i>RTG</i><i>20-80</i></div>${d.st.map(([k,v])=>`<div class="s1r"><i>${BPSN[k].toUpperCase()}</i><b>${v}</b><b class="y">${BPG(v)}</b></div>`).join("")}<div class="s1r tot"><i>OVR</i><b>${d.ovr}</b><b class="y">${BPG(d.ovr)}</b></div></div>
    <div class="s1lamps"><span>RARITY</span>${[1,2,3,4,5].map(i=>`<i class="${i<=bpLamp(d)?"on":""}"></i>`).join("")}<em>${d.rar.toUpperCase()}</em></div>
-   <p class="s1note">${bpE(d.scout)}</p><p class="bpfine">Dugout Cards ${d.setn} · Basepaths. Original art. Not affiliated with any league or team.</p>`,1);
+   <p class="s1note">${bpE(d.scout)}</p><p class="bpfine">Basepaths Cards ${d.setn}. Original art. Not affiliated with any league or team.</p>`,1);
   return bpWrap("bp1",d,`<div class="s1top"><b>${bpE(d.city).toUpperCase()}</b><span>${d.setn}</span></div>
    <div class="s1win"><div class="s1sky"></div>${bpFig(d,"comic")}</div>
    ${d.auto?`<div class="s1auto">${bpSig(d.n,d.seed)}</div>`:""}
@@ -5773,7 +5773,7 @@ function bpCard3(d,back){
   if(back)return bpWrap("bp3",d,`<div class="t3b"><div class="t3bh"><b>TICKET HOLDER'S SCOUTING REPORT</b><span>${d.no}</span></div>
    ${d.st.map(([k,v])=>`<div class="t3row"><span>${BPSN[k]}</span><i style="--w:${(BPG(v)-20)/60*100}%"></i><b>${BPG(v)}</b></div>`).join("")}
    <p class="t3txt">${bpE(d.scout)} This ticket is good for one ${d.rar} card of ${bpE(d.n)}${d.sn?", serial "+d.sn:""}. No refunds, no rain checks, no trades back.</p>
-   <div class="t3bar">${Array.from({length:42},(_,i)=>`<i style="width:${1+((d.seed>>i%24)&3)*.5}%"></i>`).join("")}</div><p class="bpfine dark">Dugout Cards · Basepaths. Original art. Not affiliated with any league or team.</p></div>`,1);
+   <div class="t3bar">${Array.from({length:42},(_,i)=>`<i style="width:${1+((d.seed>>i%24)&3)*.5}%"></i>`).join("")}</div><p class="bpfine dark">Basepaths Cards. Original art. Not affiliated with any league or team.</p></div>`,1);
   return bpWrap("bp3",d,`<div class="t3main"><div class="t3hd"><b>ADMIT ONE</b><span>DUGOUT ${d.leg?"LEGENDS":"SERIES '26"}</span></div>
    <div class="t3win"><div class="t3bg"></div>${bpFig(d,"comic")}${d.auto?`<div class="t3auto">${bpSig(d.n,d.seed)}</div>`:""}</div>
    <div class="t3nm"><small>${bpE(d.first).toUpperCase()}</small><b class="${d.last.length>9?"sm":""}">${bpE(d.last).toUpperCase()}</b><span>${bpE(d.team)} · ${bpE(d.posLong)}</span></div></div>
@@ -5797,14 +5797,14 @@ function bpField(d){const xy=POSXY[d.pos]||[50,50];return `<div class="d5f"><svg
   <circle cx="${xy[0]}" cy="${xy[1]}" r="6" fill="${d.c2}" opacity=".35"><animate attributeName="r" values="4;8;4" dur="2s" repeatCount="indefinite"/></circle><circle cx="${xy[0]}" cy="${xy[1]}" r="2.4" fill="${d.c2}" stroke="#fff" stroke-width=".8"/></svg></div>`}
 function bpCard5(d,back){
   if(back)return bpWrap("bp5",d,`<div class="d5bh"><b>${bpE(d.n).toUpperCase()}</b><span>${d.pos} · ${bpE(d.city).toUpperCase()} · ${d.no}</span></div>${bpField(d)}
-   <div class="d5g">${d.st.map(([k,v])=>`<div><small>${BPSN[k]}</small><b>${BPG(v)}</b><i>${v}</i></div>`).join("")}</div><p class="d5t">${bpE(d.scout)}</p><p class="bpfine">Dugout Cards · Basepaths. Original art. Not affiliated with any league or team.</p>`,1);
+   <div class="d5g">${d.st.map(([k,v])=>`<div><small>${BPSN[k]}</small><b>${BPG(v)}</b><i>${v}</i></div>`).join("")}</div><p class="d5t">${bpE(d.scout)}</p><p class="bpfine">Basepaths Cards. Original art. Not affiliated with any league or team.</p>`,1);
   return bpWrap("bp5",d,`${bpField(d)}<div class="d5fig">${bpFig(d,"comic")}</div><div class="d5tag"><small>PLAYS</small><b>${d.pos}</b></div><div class="d5ovr"><b>${d.ovr}</b><small>OVR</small></div>
    ${d.auto?`<div class="d5auto">${bpSig(d.n,d.seed)}</div>`:""}<div class="d5nm"><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5 H100" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 2"/></svg><b>${bpE(d.n).toUpperCase()}</b><span>${bpE(d.team).toUpperCase()}</span></div>${d.sn?`<div class="d5sn">${d.sn}</div>`:""}`)}
 
 /* 6 · FELT PENNANT: wool felt, a pennant and chain-stitch lettering */
 function bpCard6(d,back){
   if(back)return bpWrap("bp6",d,`<div class="f6patch"><b>${d.pos}</b><small>${bpE(d.city).toUpperCase()}</small></div><div class="f6bh"><b>${bpE(d.n)}</b><span>${d.no} · ${d.rar}${d.sn?" · "+d.sn:""}</span></div>
-   <div class="f6tab">${d.st.map(([k,v])=>`<div><span>${BPSN[k]}</span><b>${v}</b><i>${"★".repeat(Math.max(1,Math.round((BPG(v)-20)/12)))}</i></div>`).join("")}</div><p class="f6t">${bpE(d.scout)}</p><p class="bpfine">Dugout Cards · Basepaths. Original art. Not affiliated with any league or team.</p>`,1);
+   <div class="f6tab">${d.st.map(([k,v])=>`<div><span>${BPSN[k]}</span><b>${v}</b><i>${"★".repeat(Math.max(1,Math.round((BPG(v)-20)/12)))}</i></div>`).join("")}</div><p class="f6t">${bpE(d.scout)}</p><p class="bpfine">Basepaths Cards. Original art. Not affiliated with any league or team.</p>`,1);
   return bpWrap("bp6",d,`<div class="f6pen"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 2 L100 20 L0 38 Z" fill="var(--c2)"/><path d="M2 5 L92 20 L2 35" fill="none" stroke="#fff" stroke-width=".6" stroke-dasharray="1.6 1.2"/></svg><b>${bpE(d.city).toUpperCase()}</b></div>
    <div class="f6fig">${bpFig(d,"comic")}</div>${d.auto?`<div class="f6auto">${bpSig(d.n,d.seed)}</div>`:""}
    <div class="f6nm"><b>${bpE(d.n)}</b><span>${d.pos} · ${d.ovr} OVR</span></div><div class="f6st"></div>${d.sn?`<div class="f6sn">${d.sn}</div>`:""}`)}
@@ -5817,7 +5817,7 @@ function bpCardRC(d,back){const yr=d.leg?d.yr:2026;
   if(back)return bpWrap("bpR",d,`<div class="rBh"><div class="rShield sm"><b>RC</b></div><div><b>${bpE(d.n).toUpperCase()}</b><span>ROOKIE CARD SERIES · ${d.no}</span></div></div>
    <div class="rFirst"><small>FIRST LOOK, ${yr}</small><p>${bpE(d.scout)} ${d.leg?"This is the card that started a Hall of Fame story.":"A 99 from day one."}</p></div>
    <div class="rTools">${d.st.map(([k,v])=>`<div><b>${v}</b><small>${k}</small></div>`).join("")}</div>
-   <div class="rRun"><b>${d.sn||"1/5"}</b><span>Only 5 of this card exist in the whole game.</span></div><p class="bpfine dark">Rookie Card Series · Dugout Cards · Basepaths. Original art. Not affiliated with any league or team.</p>`,1);
+   <div class="rRun"><b>${d.sn||"1/5"}</b><span>Only 5 of this card exist in the whole game.</span></div><p class="bpfine dark">Rookie Card Series · Basepaths Cards. Original art. Not affiliated with any league or team.</p>`,1);
   return bpWrap("bpR",d,`<div class="rBg"></div><div class="rWord">ROOKIE</div><div class="rSpot"></div><div class="rFig">${bpFig(d,"comic")}</div>
    <div class="rShield"><b>RC</b><small>ROOKIE CARD</small></div><div class="rRib"><span>ROOKIE CARD SERIES</span></div>
    ${d.auto?`<div class="rAuto">${bpSig(d.n,d.seed)}</div>`:""}
@@ -5827,9 +5827,9 @@ function bpCardRC(d,back){const yr=d.leg?d.yr:2026;
 function bpPatch(d){const st=d.seed%3;return `<div class="jPatch s${st}"><i class="k"></i><i class="pipe a"></i><i class="pipe b"></i><i class="ltr">${bpE((d.num||"").slice(0,2))}</i><i class="th"></i></div>`}
 function bpCardPatch(d,back){
   if(back)return bpWrap("bpJ",d,`<div class="jBh"><b>CONGRATULATIONS!</b><span>PATCH SERIES · ${d.no}</span></div>
-   <p class="jTxt">You pulled a Dugout Patch Series card of <b>${bpE(d.n)}</b>. The jersey patch on the front is a digital relic made for Dugout Cards. Patch cards get +3 OVR on top of any foil bonus.</p>
+   <p class="jTxt">You pulled a Dugout Patch Series card of <b>${bpE(d.n)}</b>. The jersey patch on the front is a digital relic made for Basepaths Cards. Patch cards get +3 OVR on top of any foil bonus.</p>
    <div class="jGrid">${d.st.map(([k,v])=>`<div><small>${BPSN[k]}</small><b>${v}</b></div>`).join("")}</div>
-   <div class="jRun"><span>PRINT RUN</span><b>${d.sn||"/25"}</b></div><p class="bpfine dark">Patch Series · Dugout Cards · Basepaths. Digital relic, not a real jersey. Not affiliated with any league or team.</p>`,1);
+   <div class="jRun"><span>PRINT RUN</span><b>${d.sn||"/25"}</b></div><p class="bpfine dark">Patch Series · Basepaths Cards. Digital relic, not a real jersey. Not affiliated with any league or team.</p>`,1);
   return bpWrap("bpJ",d,`<div class="jBg"></div><div class="jFig">${bpFig(d,"comic")}</div><div class="jWin">${bpPatch(d)}</div>
    <div class="jTop"><b>PATCH SERIES</b><small>DIGITAL JERSEY RELIC</small></div>${d.auto?`<div class="jAuto">${bpSig(d.n,d.seed)}</div>`:""}
    <div class="jNm"><b>${bpE(d.n).toUpperCase()}</b><span>${bpE(d.team).toUpperCase()} · ${d.pos}</span></div><div class="jSn">${d.sn||"/25"}</div>`)}
@@ -5955,7 +5955,7 @@ const BP_CARD_CSS2=`
 `;
 
 /* ===== CARD DESIGNS round 3: Leather Glove, Locker Room, Extra Edition, Postage Stamp, Arcade, Whiteboard ===== */
-const bpFine=dark=>`<p class="bpfine ${dark?"dark":""}">Dugout Cards · Basepaths. Original art. Not affiliated with any league or team.</p>`;
+const bpFine=dark=>`<p class="bpfine ${dark?"dark":""}">Basepaths Cards. Original art. Not affiliated with any league or team.</p>`;
 
 /* 7 · LEATHER GLOVE: stitched glove leather, laced edges, name stamped in */
 function bpCard7(d,back){
@@ -5990,7 +5990,7 @@ function bpCard9(d,back){const tp=bpTop(d),hl={PWR:"LAUNCHES ONE",CON:"CAN'T MIS
 function bpCard10(d,back){
   if(back)return bpWrap("bp10",d,`<div class="s10in back"><div class="s10h"><b>FIRST CLASS SCOUTING</b><span>${d.no}</span></div>
    <div class="s10grid">${d.st.map(([k,v])=>`<div><small>${BPSN[k]}</small><b>${v}</b><i>${BPG(v)} grade</i></div>`).join("")}</div>
-   <p class="s10t">${bpE(d.scout)}</p><div class="s10addr"><small>DELIVER TO</small><b>Your binder</b><span>Dugout Cards · ${d.leg?"Legends":"Series '26"}${d.sn?" · "+d.sn:""}</span></div>${bpFine(1)}</div>`,1);
+   <p class="s10t">${bpE(d.scout)}</p><div class="s10addr"><small>DELIVER TO</small><b>Your binder</b><span>Basepaths Cards · ${d.leg?"Legends":"Series '26"}${d.sn?" · "+d.sn:""}</span></div>${bpFine(1)}</div>`,1);
   return bpWrap("bp10",d,`<div class="s10in"><div class="s10art"><div class="s10bg"></div>${bpFig(d,"comic")}${d.auto?`<div class="s10auto">${bpSig(d.n,d.seed)}</div>`:""}</div>
    <div class="s10val"><b>${d.ovr}</b><small>OVR</small></div><div class="s10cty">${bpE(d.city).toUpperCase()}</div>
    <div class="s10nm"><b>${bpE(d.n).toUpperCase()}</b><span>${bpE(d.posLong).toUpperCase()}</span></div></div>
@@ -6125,7 +6125,7 @@ function bpCard15(d,back){
 
 /* 16 · BOBBLEHEAD BOX: collector box with a window, big-head figure on a base */
 function bpCard16(d,back){
-  if(back)return bpWrap("bp16",d,`<div class="b16flap"></div><div class="b16bk"><b>COLLECT THEM ALL!</b><small>Figure ${d.no} of the Dugout ${d.leg?"Legends":"'26"} series</small>
+  if(back)return bpWrap("bp16",d,`<div class="b16flap"></div><div class="b16bk"><b>COLLECT THEM ALL!</b><small>Figure ${d.no} of the Basepaths ${d.leg?"Legends":"'26"} series</small>
    <div class="b16g">${d.st.map(([k,v])=>`<div><b>${v}</b><small>${BPSN[k]}</small></div>`).join("")}</div><p>${bpE(d.scout)}</p>
    <p class="b16warn">Bobbles when you tilt your phone. Not a toy for real, it's a card.</p><div class="b16bar">${Array.from({length:30},(_,i)=>`<i style="width:${1+((d.seed>>i%24)&3)*.4}%"></i>`).join("")}</div></div>`,1);
   return bpWrap("bp16",d,`<div class="b16flap"><b>DUGOUT</b><small>BOBBLE SERIES</small></div><div class="b16win"><div class="b16bg"></div><div class="b16fig">${bpFig(d,"comic")}</div><div class="b16base"><b>${bpE(d.last).toUpperCase()}</b></div><div class="b16shine"></div></div>
@@ -6223,7 +6223,7 @@ const BP_CARD_CSS4=`
 `;
 
 
-/* --- the final Dugout Cards set: 9 base designs + Insert Burst, Rookie Card Series (/5) and Patch Series (/25) --- */
+/* --- the final Basepaths Cards set: 9 base designs + Insert Burst, Rookie Card Series (/5) and Patch Series (/25) --- */
 const DSETS=[["ticket","Ticket Stub",bpCard3],["comic","Comic Panels",bpCard4],["glove","Leather Glove",bpCard7],["locker","Locker Room",bpCard8],["paper","Extra Edition",bpCard9],["stamp","Postage Stamp",bpCard10],["arcade","Arcade",bpCard11],["bobble","Bobblehead Box",bpCard16],["pin","Trading Pin",bpCard15]];
 const BURSTBG=["speed","lights","shards"];
 function cDesign(c){if(c.ds&&DSETS.some(x=>x[0]===c.ds))return c.ds;return DSETS[hsh(String(c.u||c.id))%DSETS.length][0]}
@@ -6472,6 +6472,6 @@ body.bpvon{overflow:hidden}#bpvov{position:fixed;inset:0;z-index:80;background:r
 .bpvlab{display:block;margin:12px 0;font-weight:700;font-size:14px}.bpvlab small{font-weight:500;opacity:.65}.bpvlab input{display:block;width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#120a1f;color:#f3eefc;font-size:16px}`;document.head.appendChild(st)}
 </script><script src="../assets/pack-open.js"></script><script src="../assets/moments.js"></script>
 <script src="../assets/history-plan.js"></script>
-<script src="../assets/app-screens.js"></script><script src="../assets/film-list.js"></script><script src="../assets/coach-cal.js"></script><script src="../assets/film-hw.js"></script><script src="../assets/date-pick.js"></script><script src="../assets/team-sync.js"></script><script src="../assets/activity.js"></script><script src="../assets/test-import.js"></script><script src="../assets/watch-time.js"></script><script src="../assets/qrcode.js"></script><script src="../assets/siblings.js"></script><script src="../assets/launch.js"></script><script src="../assets/app-paint.js"></script><script src="../assets/test-clean.js"></script><script src="../assets/search.js"></script>
+<script src="../assets/app-screens.js"></script><script src="../assets/film-list.js"></script><script src="../assets/coach-cal.js"></script><script src="../assets/film-hw.js"></script><script src="../assets/date-pick.js"></script><script src="../assets/team-sync.js"></script><script src="../assets/activity.js"></script><script src="../assets/coach-extra.js"></script><script src="../assets/test-import.js"></script><script src="../assets/watch-time.js"></script><script src="../assets/qrcode.js"></script><script src="../assets/siblings.js"></script><script src="../assets/launch.js"></script><script src="../assets/app-paint.js"></script><script src="../assets/test-clean.js"></script><script src="../assets/search.js"></script>
 <script src="../assets/auto-update.js"></script>
 </body></html>

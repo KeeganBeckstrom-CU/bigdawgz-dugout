@@ -1,6 +1,6 @@
-# bigdawgz-dugout-next
+# Basepaths
 
-Basepaths, the new BigDawgz Dugout app, built from scratch.
+Basepaths, the BigDawgz team app.
 
 **Live test site:** https://keeganbeckstrom-cu.github.io/bigdawgz-dugout-next/
 

@@ -84,7 +84,7 @@
     var sports = (p.sports || []).length;
     var tail = '<button class="rowb zrow" data-a="go:finder"><img src="' + I + 'cat/goal.png" alt=""><span class="dtx"><b>What do you want to work on?</b><small>Pick a goal and get the drills for it.</small></span><span class="arr">›</span></button>' +
       '<button class="rowb osbtn zrow" data-a="go:osp"><img src="' + I + 'cat/ath.png" alt=""><span class="dtx"><b>My other sports' + (sports ? ' · ' + sports : '') + '</b><small>' + (sports ? esc(p.sports.map(function (s) { return s.e; }).join(' ')) + ' On those days, baseball workouts come off' : 'Play another sport? Add it so your baseball work fits around it') + '</small></span><span class="arr">›</span></button>' +
-      '<div class="tip ztip"><small>Dugout wisdom</small>' + esc(TIPS[hash(t) % TIPS.length]) + '</div>' +
+      '<div class="tip ztip"><small>Basepaths wisdom</small>' + esc(TIPS[hash(t) % TIPS.length]) + '</div>' +
       '<p class="safe">If your arm hurts, stop and tell your coach or a parent. Sore is okay. Pain is not.</p>';
 
     return topbar() + '<main class="zmain" data-tidy="1">' + hero + safe(function () { return qsHTML(p); }) + safe(function () { return busyBanner(p, t); }) +
@@ -122,7 +122,7 @@
 (function () {
   if (typeof teamHTML !== 'function') return;
   var I = '../assets/img/', prev = teamHTML;
-  var TABS = [['players', 'team-logo', 'Players'], ['act', 'cat/run', 'Activity'], ['cal', 'scoreboard', 'Calendar'], ['watch', 'cat/film', 'Watch time'], ['master', 'binder', 'Masterfile'], ['money', 'coin', 'Money'], ['program', 'cat/path', 'Program'], ['assign', 'cat/goal', 'Assign'], ['settings', 'cat/star', 'Team']];
+  var TABS = [['players', 'team-logo', 'Players'], ['act', 'cat/run', 'Activity'], ['cal', 'scoreboard', 'Calendar'], ['watch', 'cat/film', 'Watch time'], ['master', 'binder', 'Masterfile'], ['money', 'coin', 'Money'], ['meet', 'cat/iq', 'Meetings'], ['book', 'museum', 'Playbook'], ['program', 'cat/path', 'Program'], ['assign', 'cat/goal', 'Assign'], ['settings', 'cat/star', 'Team']];
   function safe(f) { try { return f(); } catch (e) { return ''; } }
   /* the content of any tab except Players comes from the app's own panels */
   function tabBody(html) {
@@ -164,6 +164,8 @@
     } else if (ct === 'act') body = window.zActHTML ? zActHTML() : '';
     else if (ct === 'cal') body = window.zCalHTML ? zCalHTML() : '';
     else if (ct === 'watch') body = window.zWatchHTML ? zWatchHTML() : '';
+    else if (ct === 'meet') body = window.zMeetHTML ? zMeetHTML() : '';
+    else if (ct === 'book') body = window.zBookHTML ? zBookHTML() : '';
     else body = (ct === 'assign' ? '<button class="rowb zrow" data-a="ct:cal"><img src="' + I + 'scoreboard.png" alt=""><span class="dtx"><b>Plan homework on the calendar</b><small>Pick a day, see the week\'s theme and focus, and send drills that land on that day</small></span><span class="arr">›</span></button>' : '') + tabBody(prev());
     /* the app adds the Player videos card after the first row of buttons on this screen; keep it on Players only */
     if (ct !== 'players') body += '<span hidden data-a="bpvopen"></span>';

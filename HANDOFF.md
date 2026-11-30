@@ -1,4 +1,4 @@
-# Basepaths / BigDawgz Dugout — new design: handoff (Nov 24, 2026)
+# Basepaths — new design: handoff (Nov 24, 2026)
 
 ## What this is
 - **New app (test copy):** repo `KeeganBeckstrom-CU/bigdawgz-dugout-next` → https://keeganbeckstrom-cu.github.io/bigdawgz-dugout-next/
