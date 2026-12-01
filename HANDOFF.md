@@ -13,7 +13,7 @@
 - Commit as Keegan Beckstrom <KeeganBeckstrom-CU@users.noreply.github.com>, push with `git -c push.negotiate=true push -q origin main`.
 
 ## How the app is built
-- **Park (home screen):** `index.html` + `assets/park.js/.css`. Painted field with signs: Scoreboard, Bullpen, Clubhouse, **Museum** (new), Daily chest; dock: Locker, Cards, PLAY, Packs, Museum.
+- **Park (home screen):** `index.html` + `assets/park.js/.css`. Painted field with signs: Scoreboard, Bullpen, Clubhouse, Homework (center), Museum, Film Room. No bottom bar (removed Nov 30; Locker, Cards, Arcade and Packs are in the Clubhouse).
 - **Team app:** `app/index.html` is the old app's whole code (the "engine"), unchanged except `DZ_NET=null` and boot `setTimeout(render,0)` (fixed a crash that broke Coach's View buttons). New look is layered on top by overriding its globals:
   - `assets/app-screens.js/.css` — new Home (today's homework + history lessons), My Card, Coach's View tabs, drill Watch/Do/Send steps, due-date picker (`zDates`).
   - `assets/app-paint.js` — painted icons, sign-in screen, sends lib/finder/prog/play/club/film to the new pages, hash routing (`app/#coach`, `#p3`, `#go=view`, `#a=action`, `#signin`).
