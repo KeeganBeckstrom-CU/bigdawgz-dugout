@@ -64,7 +64,7 @@
 /* Who's signed in (from the team app) decides where each sign goes */
 (function () {
   var who = Profile.who, T = Profile.team, coach = who === 'coach', parent = who === 'parent', player = !!who && !coach && !parent;
-  var tok = false; try { tok = !!localStorage.getItem('dz-token'); } catch (e) {}
+  var tok = false; try { tok = !!localStorage.getItem('dz-token') || (JSON.parse(localStorage.getItem('bp-accts') || '[]') || []).length > 0; } catch (e) {}
   /* signed in on this phone: every link goes straight to that spot (the app opens your team), never back to "Who's here?" */
   var A = 'app/#', R = function (to) { return who || tok ? A + 'go=' + to : A + 'signin'; };
   function set(sel, href) { var e = document.querySelector(sel); if (e) e.setAttribute('href', href); }

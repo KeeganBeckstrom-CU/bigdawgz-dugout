@@ -62,12 +62,19 @@
   var BOOTHASH = decodeURIComponent(location.hash.replace(/^#/, ''));   /* read before app-paint.js clears it */
   var fromLink = /(^|&)(go|a)=/.test(BOOTHASH) || /^(coach|parent|p\w+)$/.test(BOOTHASH);
   var wantTeams = /^(signin|teams)$/.test(BOOTHASH);
-  function tokFor(uid) {
-    var a = safe(function () { return bwAccts(); }, []).filter(function (x) { return x.id === uid; })[0];
-    return (a && a.tok) || safe(function () { return localStorage.getItem('dz-token'); }, null);
+  /* every sign-in saved on this phone, best first: the last account used, the current token, then the rest (newest first) */
+  function toks(uid) {
+    var A = safe(function () { return bwAccts(); }, []), out = [];
+    function add(t) { if (t && out.indexOf(t) < 0) out.push(t); }
+    if (uid) A.filter(function (x) { return x.id === uid; }).forEach(function (a) { add(a.tok); });
+    add(safe(function () { return localStorage.getItem('dz-token'); }, null));
+    A.slice().reverse().forEach(function (a) { add(a.tok); });
+    return out;
   }
+  function tokFor(uid) { return toks(uid)[0] || null; }
   async function enterPick(pick) {
-    var tok = tokFor(pick.uid); if (!tok) return false;
+    var tok = toks(pick.uid).filter(function (t) { var a = safe(function () { return bwAccts(); }, []).filter(function (x) { return x.tok === t; })[0]; return !a || a.id === pick.uid; })[0];
+    if (!tok) return false;
     try {
       TOK = tok; localStorage.setItem('dz-token', tok); auth.busy = true; auth.msg = 'Loading your team…'; render();
       var h = await bpLoadHome(); auth.busy = false; auth.msg = '';
@@ -75,23 +82,62 @@
     } catch (e) { auth.busy = false; auth.msg = ''; }
     return false;
   }
-  /* sign in the last account on this phone and show My teams (no team picked for you) */
+  /* sign in an account saved on this phone and show My teams (no team picked for you).
+     Tries each saved sign-in until one still works; expired ones are forgotten. */
   async function autoAccount() {
-    var last = lsGet('bp-last'), tok = last ? tokFor(last.uid) : safe(function () { return localStorage.getItem('dz-token'); }, null);
-    if (!tok) return false;
-    try {
-      TOK = tok; localStorage.setItem('dz-token', tok); auth.busy = true; auth.msg = 'Signing you in…'; render();
-      var h = await bpLoadHome(); auth.busy = false; auth.msg = '';
-      if (!h || !h.user) return false;
-      ssSet('bp-want', { uid: h.user.id, org: null, park: true });
-      BP.out = true; ME = null; view = 'bphome'; render(); scrollTo(0, 0);
-      return true;
-    } catch (e) {
-      auth.busy = false; auth.msg = '';
-      if (e && e.message === 'signed_out') { try { localStorage.removeItem('dz-token'); } catch (x) {} }
-      return false;
+    var last = lsGet('bp-last'), list = toks(last && last.uid);
+    for (var i = 0; i < list.length; i++) {
+      var tok = list[i];
+      try {
+        TOK = tok; localStorage.setItem('dz-token', tok); auth.busy = true; auth.msg = 'Signing you in…'; render();
+        var h = await bpLoadHome(); auth.busy = false; auth.msg = '';
+        if (!h || !h.user) continue;
+        try { bwRemember(tok, h.user); } catch (x) {}
+        ssSet('bp-want', { uid: h.user.id, org: null, park: true });
+        BP.out = true; ME = null; view = 'bphome'; render(); scrollTo(0, 0);
+        return true;
+      } catch (e) {
+        auth.busy = false; auth.msg = '';
+        if (e && e.message === 'signed_out') {
+          try { if (localStorage.getItem('dz-token') === tok) localStorage.removeItem('dz-token'); } catch (x) {}
+          safe(function () { bwAccts().filter(function (a) { return a.tok === tok; }).forEach(function (a) { bwForget(a.id); }); });
+        } else break;   /* offline or the server is down: don't throw away good sign-ins */
+      }
     }
+    TOK = null; try { localStorage.removeItem('dz-token'); } catch (x) {}
+    return false;
   }
+  /* nobody signed in on this phone: the sign-in screen (the role is only asked there) */
+  function signInScreen() {
+    ssSet('bp-want', { uid: null, org: null, park: true, any: true });
+    TOK = null; BP.home = null; view = 'auth';
+    auth = { mode: 'in', msg: '', busy: false, pw: '', role: null, keep: {} }; render(); scrollTo(0, 0);
+  }
+  window.zSignIn = signInScreen;
+
+  /* Sign in first, no role question: email (or a player's username) + password. The account already knows if
+     it's a coach, parent or player. "Who are you?" is only asked when creating a new account. */
+  var ah = authHTML;
+  authHTML = function () {
+    try {
+      if (net() && !auth.role && auth.mode !== 'up' && !(TOK && auth.busy)) {
+        var k = auth.keep || {}, profiles = safe(function () { return bwAccts().length; }, 0);
+        return '<div class="bp bpc">' + (profiles ? '<button class="bpback" data-a="bwbackwho">‹ Back to profiles</button>' : '') +
+          '<div class="bpbrand">' + safe(function () { return BPMARK(64) + BPWM; }, '') + '<p>Run practice. Teach the game.</p></div>' +
+          '<h2 class="bpt2">Sign in</h2><div class="form">' +
+          '<label>Email or username<input id="ae" value="' + E(k.ae) + '" placeholder="you@email.com" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"></label>' +
+          '<label>Password<input id="ap" type="password" value="' + E(auth.pw) + '" placeholder="Your password" autocomplete="current-password"></label>' +
+          (auth.msg ? '<p class="amsg" role="status">' + E(auth.msg) + '</p>' : '') +
+          '<button class="cta" data-a="auin" ' + (auth.busy ? 'disabled' : '') + '>Sign in</button></div>' +
+          '<button class="zl-new" data-zl="newacct">New to Basepaths? <b>Create an account</b></button>' +
+          '<p class="fine">Forgot your password? Ask your coach to reset it. Players: a parent can reset yours.</p></div>';
+      }
+      if (net() && !auth.role && auth.mode === 'up') {
+        return ah.apply(this, arguments).replace(/(<div class="bp bpc">)/, '$1<button class="bpback" data-zl="backsignin">‹ Back to sign in</button>').replace("Who's signing in?", 'Create an account: who are you?');
+      }
+    } catch (e) {}
+    return ah.apply(this, arguments);
+  };
   var nb = netBoot;
   netBoot = async function () {
     if (!net() || safe(function () { return BW.test || BP.legacy; }, false)) return nb.apply(this, arguments);
@@ -101,7 +147,7 @@
       ssSet('bp-pick', null);
     }
     if (await autoAccount()) return;
-    L = { step: 'role' }; view = 'zlaunch'; render();
+    signInScreen();
   };
 
   /* ---- the launch screen ---- */
@@ -170,7 +216,7 @@
         (L.busy ? '<div class="zl-spin" aria-label="Loading"></div>' : '<div class="zl-roles">' + list.map(function (c, i) {
           return '<button class="zl-r" data-zl="apick:' + i + '"><span class="zl-av">' + E(safe(function () { return bpInit(c.row.name); }, (c.row.name || '?')[0])) + '</span><span><b>' + E(c.row.name) + '</b><small>' + E(c.team) + '</small></span><i>›</i></button>';
         }).join('') + '</div>') +
-        '<div class="zl-acts"><button class="cta" data-zl="signin">Sign in with a different email</button><button class="ghost" data-zl="back">‹ Who\'s here?</button></div></div>';
+        '<div class="zl-acts"><button class="cta" data-zl="signin">Sign in with a different email</button>' + (safe(function () { return TOK && BP.home; }, false) ? '<button class="ghost" data-zl="teams">‹ My teams</button>' : '') + '</div></div>';
     }
     return '<div class="zl">' + head + '<h2 class="zl-h">' + E(roleName(L.role)) + '</h2>' +
       (L.busy ? '<div class="zl-spin" aria-label="Loading"></div>' :
@@ -195,6 +241,9 @@
     var a = b.dataset.zl.split(':');
     if (a[0] === 'role') chooseRole(a[1]);
     else if (a[0] === 'accts') showAccts();
+    else if (a[0] === 'newacct') { try { keepAuth(); } catch (x) {} auth.mode = 'up'; auth.role = null; auth.msg = ''; render(); scrollTo(0, 0); }
+    else if (a[0] === 'backsignin') { auth.mode = 'in'; auth.role = null; auth.msg = ''; render(); scrollTo(0, 0); }
+    else if (a[0] === 'teams') { view = 'bphome'; BP.out = true; render(); scrollTo(0, 0); }
     else if (a[0] === 'apick') { var c0 = (L.list || [])[+a[1]]; if (c0) go(c0); }
     else if (a[0] === 'pick') { var c = (L.list || [])[+a[1]]; if (c) go(c); }
     else if (a[0] === 'back') { L = { step: 'role' }; render(); }
@@ -237,7 +286,7 @@
   };
 
   /* "switch who's signed in" (the park's crest): back to the launch screen */
-  window.zLaunch = function () { ssSet('bp-pick', null); ssSet('bp-want', null); L = { step: 'role' }; view = 'zlaunch'; render(); scrollTo(0, 0); };
+  window.zLaunch = function () { ssSet('bp-pick', null); ssSet('bp-want', null); if (TOK && typeof bpGoHome === 'function') bpGoHome(false); else signInScreen(); };
 
   var st = document.createElement('style');
   st.textContent =
@@ -253,6 +302,7 @@
     '.zl-none{font:500 15px Fredoka,sans-serif;color:#f3e2c0;text-align:center;margin:18px 0}.zl-tip{font:500 13.5px Fredoka,sans-serif;color:#f3d9ae;text-align:center;margin-top:12px}' +
     '.zl-acts{display:flex;flex-direction:column;gap:8px;margin-top:16px}' +
     '.zl-spin{width:42px;height:42px;margin:30px auto;border-radius:50%;border:4px solid rgba(255,227,168,.25);border-top-color:#ffd35a;animation:zlsp 1s linear infinite}@keyframes zlsp{to{transform:rotate(360deg)}}';
+  st.textContent += '.zl-new{display:block;width:100%;margin:14px 0 4px;padding:12px;border:0;border-radius:14px;background:rgba(0,0,0,.25);color:inherit;font:500 15px inherit;cursor:pointer;text-align:center}.zl-new b{color:#ffd35a}';
   st.textContent += '.zl-other{display:grid;grid-template-columns:28px 1fr 16px;align-items:center;gap:10px;width:100%;margin:4px 0 12px;padding:12px 14px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffd35a,#e8a21c);color:#3a1d06;font:600 16px Fredoka,sans-serif;text-align:left;cursor:pointer;box-shadow:0 3px 0 #9a5a10}.zl-other span{font-size:20px;text-align:center}.zl-other b{font-weight:700}.zl-other i{font-style:normal;font-weight:700;font-size:20px}';
   document.head.appendChild(st);
 })();
