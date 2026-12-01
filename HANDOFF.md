@@ -40,6 +40,16 @@
 
 - **Film Room library (102 videos):** `assets/film-list.js` is the one list for the app (`FILMS` is refilled from it), the Film Room page, the Bullpen and search. Each film: `[id, title, source, link, why, section, length, flag]`. Added the 50 newest Foolish Baseball and 50 newest Jolly Olive videos (pulled Nov 29, 2026; 4 were already there). Sections: Learn the game, Legends and history, Today's stars, Great teams and wild seasons, Playoffs and World Series, Baseball around the world, Building a team, Rankings and awards, plus **Coach review: grown-up topics** (gambling, the Astros scandal, steroids, a player who got caught), which players never see; the coach can assign them. `clubhouse/film.html` now has search, section chips, Not watched yet, 4 per section with Show all, lengths and inline play. To add videos later: add a line to `film-list.js`.
 
+## Nov 30, 2026 changes (live app)
+- **Opening the app** (`assets/launch.js`): the last account on the phone signs in by itself, then **My teams** opens and you pick the team (never auto-picked). Top of My teams: **Sign in with a different account** (accounts on this phone + "Sign in with a different email"). Park links (`#go=…`) and the same visit go straight into the last team (`localStorage['bp-last']`, `sessionStorage['bp-pick']`), never back to "Who's here?". Park crest → `app/#teams` (My teams).
+- **Player view everywhere** (`assets/peek.js` loaded first on every page + `assets/nov30.js`): the coach's Player view is kept for the visit (`sessionStorage['bp-peek']`, `['bp-peek-doc']`), restored when a park link reloads the app, and every page reads the player's copy. Nothing is saved. Gold "Back to Coach" bar on every page.
+- **Venmo tracker** (`assets/nov30.js`): Coach's View → Money, top card. "Add a Venmo payment by hand" (player, amount, date, Dues/Fundraising, payer, note). "Update from Venmo" reads a Venmo statement CSV (venmo.com → Statements → Download CSV), incoming money only; coach checks each (player + Dues/Fundraising) before it's added with `dz_money_add`. Payer→player matches and handled Venmo IDs remembered on the phone (`localStorage['bp-venmo']`).
+- **Program** tab removed from Coach's View (`assets/app-screens.js`, engine tab list). Bullpen's Cleary Throwing Program is still there.
+- Bottom bars: Library/Drills → **Bullpen**, Home → **Homework** (app + museum).
+- **Park**: Homework (Player Improvement Plan) is the big chest sign in the middle with a "N to do / All done" badge; Museum and Film Room signs at the bottom corners; the Daily Task timer is gone.
+- **Clubhouse**: the whole room fits the screen, no swiping.
+- **Museum**: pop-ups (exhibit case, video) open above a story instead of behind it; players no longer see the coach "preview" collection.
+
 ## Done in this chat (all pushed, last commit 44a2bef)
 Assign uses a due-date picker (no "due in N days"); tap-to-open packs with spread-out cards; Museum on the field + in the app design; museum numbers cleaned up; Space bar pages stories; history lessons + weekly quiz; drill library field map; Clubhouse room.
 
