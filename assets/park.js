@@ -7,7 +7,7 @@
   /* Fit the park to the phone. Home plate (the daily chest) always sits just above the
      bottom bar, and the Scoreboard sign always sits just below the top bar, so nothing overlaps. */
   var IMG_RATIO = 1456 / 814;
-  var CHEST_Y = .734, CHEST_BELOW = 30;   // chest sign hangs ~30px below home plate
+  var CHEST_Y = .77, CHEST_BELOW = 14;    // lowest signs (Museum, Film Room) sit just above the bottom bar
   var SCORE_Y = .265, SIGN_H = 104;       // scoreboard sign height above its post
   function layout() {
     var w = app.clientWidth, h = app.clientHeight;
@@ -24,15 +24,13 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   layout();
 
-  /* Countdown to the next daily task (local midnight) */
-  var timer = document.getElementById('timer');
-  function tick() {
-    var now = new Date(), mid = new Date(now); mid.setHours(24, 0, 0, 0);
-    var s = Math.max(0, Math.floor((mid - now) / 1000));
-    var hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
-    timer.textContent = hh + ':' + String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
-  }
-  tick(); setInterval(tick, 1000);
+  /* Homework count on the center sign (players: their own open homework for today and before) */
+  try {
+    var hw = (Profile.linked && Profile.data.hw) || [], t0 = Profile.today();
+    var open = hw.filter(function (h) { return h && !h.done && (!h.on || h.on <= t0); }).length;
+    var hn = document.getElementById('hwn');
+    if (Profile.linked) { hn.hidden = false; hn.textContent = open ? open + ' to do' : 'All done ✓'; hn.classList.toggle('done', !open); }
+  } catch (e) {}
 
   /* XP and level from this device's saved progress */
   var L = Profile.level();
@@ -66,10 +64,13 @@
 /* Who's signed in (from the team app) decides where each sign goes */
 (function () {
   var who = Profile.who, T = Profile.team, coach = who === 'coach', parent = who === 'parent', player = !!who && !coach && !parent;
-  var A = 'app/#', R = function (to) { return who ? A + 'go=' + to : A + 'signin'; };
+  var tok = false; try { tok = !!localStorage.getItem('dz-token'); } catch (e) {}
+  /* signed in on this phone: every link goes straight to that spot (the app opens your team), never back to "Who's here?" */
+  var A = 'app/#', R = function (to) { return who || tok ? A + 'go=' + to : A + 'signin'; };
   function set(sel, href) { var e = document.querySelector(sel); if (e) e.setAttribute('href', href); }
   set('a.sign[href="app/"]', coach ? R('team') : R('sched'));
-  set('a.daily', coach ? R('team') : parent ? R('fam') : R('home'));
+  set('a.daily', coach ? A + 'go=team&a=ct:cal' : parent ? R('fam') : R('home'));
+  var hs = document.getElementById('hwsub'); if (hs && coach) hs.textContent = 'Plan + assign'; else if (hs && parent) hs.textContent = 'Your player\'s plan';
   set('.dock a[href="locker/"]', parent ? R('fam') : R('locker'));
   set('.dock a[href="cards/"]', R('cards'));
   set('.dock a[href="packs/"]', R('cards'));
@@ -81,8 +82,8 @@
   if (nm) nm.textContent = player && Profile.data.n ? Profile.data.n : (T && T.team) || 'BigDawgz 12U';
   var crest = document.querySelector('.crest');
   if (crest) {
-    var b = document.createElement('a'); b.href = 'app/#signin'; b.className = 'crestb'; b.setAttribute('aria-label', who ? 'Switch who is signed in' : 'Sign in');
+    var b = document.createElement('a'); b.href = who || tok ? 'app/#teams' : 'app/#signin'; b.className = 'crestb'; b.setAttribute('aria-label', who || tok ? 'My teams and switch account' : 'Sign in');
     crest.parentNode.insertBefore(b, crest); b.appendChild(crest);
-    if (!who) { var s = document.createElement('a'); s.href = 'app/#signin'; s.className = 'signin'; s.textContent = 'Sign in'; document.querySelector('.hud').appendChild(s); }
+    if (!who && !tok) { var s = document.createElement('a'); s.href = 'app/#signin'; s.className = 'signin'; s.textContent = 'Sign in'; document.querySelector('.hud').appendChild(s); }
   }
 })();

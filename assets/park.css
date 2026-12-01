@@ -89,3 +89,17 @@ img{user-select:none;-webkit-user-drag:none}
 .crestb{flex:none;display:block;border-radius:50%}
 .signin{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 66px);transform:translateX(-50%);padding:8px 18px;border-radius:999px;background:linear-gradient(180deg,#ffd35a,#e8a21c);color:#4a2a14;font-weight:700;font-size:15px;text-decoration:none;box-shadow:0 4px 0 #9a5a10,0 8px 14px rgba(40,20,8,.35);z-index:5}
 @media (max-width:400px){.hud{gap:6px}.hud .mute,.hud .zs-btn{width:40px!important;height:40px!important}.coins{padding:0 10px 0 2px}}
+
+/* Nov 30: Homework (Player Improvement Plan) is the big thing in the middle of the field */
+.daily.hw{transform:translate(-50%,-70%)}
+.daily.hw .chest{width:92px;height:92px}
+.daily.hw .board{width:178px;height:70px}
+.daily.hw .board b{font-size:22px}
+.daily.hw .board small{font-size:12.5px;color:#ffe9a8}
+.hwn{position:absolute;z-index:2;top:2px;right:16px;padding:3px 9px;border-radius:999px;background:linear-gradient(180deg,#ff6a4a,#d8361c);color:#fff;font-weight:700;font-size:13px;box-shadow:0 3px 0 #8a1e0c,0 4px 8px rgba(40,20,8,.4);white-space:nowrap}
+.hwn.done{background:linear-gradient(180deg,#5fd37a,#2f9c4c);box-shadow:0 3px 0 #1d6a32,0 4px 8px rgba(40,20,8,.4)}
+.hwn[hidden]{display:none}
+.sign.low .board{width:108px;height:58px}.sign.low .board b{font-size:15px}.sign.low .board small{font-size:11px}
+.app.short .daily.hw .board{width:170px;height:62px}.app.short .daily.hw .board b{font-size:20px}.app.short .daily.hw .board small{font-size:11.5px}.app.short .daily.hw .chest{width:72px;height:72px}
+.daily.hw .board small{white-space:nowrap}
+.board b,.board small{white-space:nowrap}
