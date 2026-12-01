@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta name="bp-build" content="20261130235000">
+<head><meta name="bp-build" content="20261130200900">
 <meta charset="utf-8">
+<script src="../assets/peek.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Basepaths Moments · The Road to Cooperstown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,6 +97,7 @@ svg.map{display:block;width:100%;height:auto;margin-top:-18px}
 /* modal */
 .modal{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(30,14,4,.82);backdrop-filter:blur(6px);padding:16px}
 .modal.on{display:flex;animation:fadeIn .25s}
+.modal.ontop{z-index:80}/* the exhibit case and video open over a story, not behind it */
 .mclose{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:19px;background:var(--panel2);border:1px solid var(--line);font-size:18px;font-weight:900;z-index:2}
 .mrow{display:flex;gap:10px;margin-top:16px}
 .btn{height:46px;padding:0 18px;border-radius:23px;background:var(--gold);color:#1a1204;font-weight:900;font-size:14px;letter-spacing:.02em;box-shadow:0 6px 18px rgba(242,193,78,.3)}
@@ -1038,7 +1040,7 @@ function tilt(el){const f=el.querySelector(".mc-f");let idle=0,raf;const set=(x,
  el.addEventListener("pointerleave",()=>{idle=0});
  el.addEventListener("click",()=>{el.classList.toggle("flip");tone(330,0,.08,"triangle");el.querySelector(".mc-in").style.transform=el.classList.contains("flip")?"rotateY(180deg)":""});
  let t0=performance.now();(function loop(t){if(!el.isConnected)return;if(!idle&&!el.classList.contains("flip")){const k=(t-t0)/1000;set(.5+Math.sin(k*.9)*.18,.45+Math.cos(k*.7)*.12)}raf=requestAnimationFrame(loop)})(t0)}
-function openModal(html){const m=$("#modal");m.innerHTML=`<button class="mclose" aria-label="Close">✕</button>`+html;m.classList.add("on");m.querySelector(".mclose").onclick=closeModal;m.onclick=e=>{if(e.target===m)closeModal()}}
+function openModal(html){const m=$("#modal");m.classList.toggle("ontop",!!document.querySelector(".story:not(.out)"));m.innerHTML=`<button class="mclose" aria-label="Close">✕</button>`+html;m.classList.add("on");m.querySelector(".mclose").onclick=closeModal;m.onclick=e=>{if(e.target===m)closeModal()}}
 function closeModal(){$("#modal").classList.remove("on");$("#modal").innerHTML=""}
 function showMoment(id){const m=BY[id];if(!owned(id)){const L=LANDS[m.land];openModal(`<div style="text-align:center;max-width:300px"><div style="font-family:'Bebas Neue';font-size:60px;color:${L.col};line-height:1">${m.yr}</div><div class="h1" style="font-size:26px">A Moment hides here</div><p class="sub" style="font-size:14px;margin-top:8px">Somewhere in ${L.name} (${L.era}). Open Time Capsules to find it. Capsules come from homework and Museum seals.</p><div class="mrow" style="justify-content:center"><button class="btn" id="goCaps">Go to Capsules</button></div></div>`);$("#goCaps").onclick=()=>{closeModal();go("caps")};return}
  openModal(cardHTML(m)+`<div class="hint">Tap the card to flip it · tilt to see the shine</div><div class="mrow"><button class="btn ghost" id="toEx">${S.sealed[id]?"↻ Replay the story":"Read the story"}</button><button class="btn" id="vidM">▶ Watch it</button></div>`);$("#vidM").onclick=()=>watchReal(id);tilt($("#modal .mc"));$("#toEx").onclick=()=>{closeModal();wingOpen=m.land;go("mus");setTimeout(()=>openStory(id),200)}}
