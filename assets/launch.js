@@ -77,9 +77,11 @@
     var tok = toks(pick.uid).filter(function (t) { var a = safe(function () { return bwAccts(); }, []).filter(function (x) { return x.tok === t; })[0]; return !a || a.id === pick.uid; })[0];
     if (!tok) return false;
     try {
-      TOK = tok; localStorage.setItem('dz-token', tok); auth.busy = true; auth.msg = 'Loading your team…'; render();
-      var h = await bpLoadHome(); auth.busy = false; auth.msg = '';
-      if (h && h.user && h.user.id === pick.uid && (h.orgs || []).some(function (o) { return o.id === pick.org && o.status !== 'pending'; })) { await bpEnter(pick.org); return true; }
+      TOK = tok; localStorage.setItem('dz-token', tok); auth.busy = true; render();
+      var hp = bpLoadHome().catch(function () { return null; });   /* in parallel: My teams info (head coach etc.) */
+      await bpEnter(pick.org);
+      await hp; auth.busy = false; auth.msg = '';
+      if (!BP.out && ME && ME.id === pick.uid) return true;
     } catch (e) { auth.busy = false; auth.msg = ''; }
     return false;
   }
@@ -113,6 +115,7 @@
   }
   /* nobody signed in on this phone: the sign-in screen (the role is only asked there) */
   function signInScreen() {
+    booting = false;
     ssSet('bp-want', { uid: null, org: null, park: true, any: true });
     TOK = null; BP.home = null; L = { step: 'role', login: true }; view = 'zlaunch'; render(); scrollTo(0, 0);
   }
@@ -129,8 +132,17 @@
     e.preventDefault(); e.stopImmediatePropagation(); signInScreen();
   }, true);
 
+  var booting = true;
+  var ahb = authHTML;
+  authHTML = function () {
+    if (booting && net()) return '<div class="bp bpc"><div class="bpbrand">' + safe(function () { return BPMARK(64) + BPWM; }, '') + '</div><div class="bpspin" role="status" aria-label="Loading"></div></div>';
+    return ahb.apply(this, arguments);
+  };
   var nb = netBoot;
   netBoot = async function () {
+    try { return await netBoot2.apply(this, arguments); } finally { booting = false; if (view === 'auth') render(); }
+  };
+  var netBoot2 = async function () {
     if (!net() || safe(function () { return BW.test || BP.legacy; }, false)) return nb.apply(this, arguments);
     if (!wantTeams) {
       var pick = ssGet('bp-pick') || (fromLink ? lsGet('bp-last') : null);
