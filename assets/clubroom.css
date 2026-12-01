@@ -62,3 +62,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .pan{top:auto;bottom:14px;transform:none;width:44px;height:44px;font-size:28px;border-radius:22px!important}
 .pan.l{left:8px}.pan.r{right:8px}
 .look{top:10px;bottom:auto}
+
+/* Nov 30: the whole room fits on screen — no swiping around */
+.room{overflow:hidden;cursor:default;touch-action:auto}
+.stage{width:100%;height:auto;min-width:0;aspect-ratio:1376/767}
+.pan,.look{display:none!important}
+.hs{flex-direction:column;gap:3px}
+.hs i{width:22px;height:22px;box-shadow:0 0 0 2px #fff4dc,0 2px 6px rgba(0,0,0,.5)}
+.hs i::before{width:8px;height:8px}
+.hs span{padding:2px 7px;border-radius:10px;font-size:11px}
+.hs.play i{width:34px;height:34px;font-size:14px;box-shadow:0 0 0 3px #fff4dc,0 0 16px rgba(255,211,90,.8)}
+.hs.play span{font-size:12px}
+@media (min-width:700px){.hs i{width:30px;height:30px}.hs span{font-size:14px;padding:4px 10px}.hs.play i{width:46px;height:46px;font-size:18px}.hs.play span{font-size:16px}}

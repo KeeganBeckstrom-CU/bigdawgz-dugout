@@ -1,4 +1,4 @@
-/* Clubhouse room: your player card up top, a painted room you swipe around, tap a spot to go there. */
+/* Clubhouse room: your player card up top, the whole painted room on screen (no swiping), tap a spot to go there. */
 (function () {
   var room = document.getElementById('room'), look = document.getElementById('look');
   /* player card */
@@ -18,9 +18,6 @@
   } catch (e) {}
 
   /* start looking at the middle of the room (couch + whiteboard) */
-  function center() { room.scrollLeft = (room.scrollWidth - room.clientWidth) * .45; }
-  if (document.readyState === 'complete') center(); else addEventListener('load', center);
-  setTimeout(center, 50);
 
   /* drag to look around with a mouse too */
   var down = null;

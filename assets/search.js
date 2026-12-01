@@ -40,7 +40,6 @@
     ['Masterfile', 'Roster, logins, parents', 'binder', A('coach&go=team&a=ct:master'), 'roster add player logins parents approve', 'c'],
     ['Money', 'Season fees and payments', 'coin', A('coach&go=team&a=ct:money'), 'payments dues fees venmo money owed', 'c'],
     ['Cooperstown fundraiser', 'Money raised for the trip', 'coin', A('coach&go=team&a=ct:money'), 'fundraiser cooperstown trip raised goal', 'cf'],
-    ['20-week program', 'Weekly at-home plans', 'cat/path', A('coach&go=team&a=ct:program'), 'program plans weeks off days practice days', 'c'],
     ['Weekly plans', 'Every week, pick players, focus weeks', 'cat/path', A('coach&go=plans'), 'plans weeks focus', 'c'],
     ['Assign homework', 'Pick players, drills and the day', 'cat/goal', A('coach&go=assign'), 'assign homework send drills due date', 'c'],
     ['Team settings', 'Announcements, schedule, team name', 'cat/star', A('coach&go=team&a=ct:settings'), 'settings announcements schedule team name throwing lock', 'c'],

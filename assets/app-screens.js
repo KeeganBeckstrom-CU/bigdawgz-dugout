@@ -122,7 +122,7 @@
 (function () {
   if (typeof teamHTML !== 'function') return;
   var I = '../assets/img/', prev = teamHTML;
-  var TABS = [['players', 'team-logo', 'Players'], ['act', 'cat/run', 'Activity'], ['cal', 'scoreboard', 'Calendar'], ['watch', 'cat/film', 'Watch time'], ['master', 'binder', 'Masterfile'], ['money', 'coin', 'Money'], ['meet', 'cat/iq', 'Meetings'], ['book', 'museum', 'Playbook'], ['program', 'cat/path', 'Program'], ['assign', 'cat/goal', 'Assign'], ['settings', 'cat/star', 'Team']];
+  var TABS = [['players', 'team-logo', 'Players'], ['act', 'cat/run', 'Activity'], ['cal', 'scoreboard', 'Calendar'], ['watch', 'cat/film', 'Watch time'], ['master', 'binder', 'Masterfile'], ['money', 'coin', 'Money'], ['meet', 'cat/iq', 'Meetings'], ['book', 'museum', 'Playbook'], ['assign', 'cat/goal', 'Assign'], ['settings', 'cat/star', 'Team']];
   function safe(f) { try { return f(); } catch (e) { return ''; } }
   /* the content of any tab except Players comes from the app's own panels */
   function tabBody(html) {
@@ -137,7 +137,7 @@
     var ct = window._ct || 'players', t = today(), L = S.players.filter(function (p) { return !p.tmp; });
     var act = L.filter(function (p) { return p.last === t; }).length,
       open = L.reduce(function (a, p) { return a + hwOpen(p).length; }, 0), dn = L.reduce(function (a, p) { return a + hwDone(p).length; }, 0);
-    var hero = '<section class="zcoach"><img src="' + I + 'team-logo.png" alt=""><div><small>' + esc(nice(t)) + '</small><h1>' + esc(S.team) + '</h1><p>Players, calendar, program, assigning and settings</p></div></section>';
+    var hero = '<section class="zcoach"><img src="' + I + 'team-logo.png" alt=""><div><small>' + esc(nice(t)) + '</small><h1>' + esc(S.team) + '</h1><p>Players, calendar, money, assigning and settings</p></div></section>';
     var tabs = '<nav class="ztabs seg six" aria-label="Coach sections">' + TABS.map(function (x) {
       return '<button class="' + (ct === x[0] ? 'on' : '') + '" data-a="ct:' + x[0] + '"><img src="' + I + x[1] + '.png" alt="">' + x[2] + '</button>';
     }).join('') + '</nav>';

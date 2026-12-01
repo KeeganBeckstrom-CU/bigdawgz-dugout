@@ -1,4 +1,10 @@
-/* Opening the app (team database on):
+/* Opening the app (team database on) — Nov 30, 2026:
+   - The last account used on this phone signs in by itself, then "My teams" opens so you pick the team
+     (the app never picks the team for you). "Sign in with a different account" sits at the top of My teams.
+   - Inside one visit (sessionStorage 'bp-pick'), and whenever the app is opened from a park link (#go=…),
+     it goes straight into your team: tapping things never drops you back on "Who's here?".
+   - "Who's here?" only shows when no account is saved on this phone, or when you ask to switch account.
+   Older notes:
    1. "Who's here?"  Player · Coach · Parent / Family · Sibling
    2. the profiles on this phone that fit, each with its team (a kid can be a player on one team and a
       sibling on another); one match goes straight in. Profiles with a PIN still ask for it.
@@ -44,6 +50,7 @@
       if (!BP.out && ME) {
         window._zOrg = (BP.org && BP.org.id) || id;
         ssSet('bp-pick', { uid: ME.id, org: window._zOrg });
+        lsSet('bp-last', { uid: ME.id, org: window._zOrg });
         var w = ssGet('bp-want');
         if (w && w.park) { ssSet('bp-want', null); try { if (window.zTeamSync && zTeamSync.mirror) zTeamSync.mirror(); } catch (e) {} setTimeout(function () { location.href = '../'; }, 150); }
       }
@@ -52,22 +59,48 @@
   };
 
   /* ---- boot ---- */
+  var BOOTHASH = decodeURIComponent(location.hash.replace(/^#/, ''));   /* read before app-paint.js clears it */
+  var fromLink = /(^|&)(go|a)=/.test(BOOTHASH) || /^(coach|parent|p\w+)$/.test(BOOTHASH);
+  var wantTeams = /^(signin|teams)$/.test(BOOTHASH);
+  function tokFor(uid) {
+    var a = safe(function () { return bwAccts(); }, []).filter(function (x) { return x.id === uid; })[0];
+    return (a && a.tok) || safe(function () { return localStorage.getItem('dz-token'); }, null);
+  }
+  async function enterPick(pick) {
+    var tok = tokFor(pick.uid); if (!tok) return false;
+    try {
+      TOK = tok; localStorage.setItem('dz-token', tok); auth.busy = true; auth.msg = 'Loading your team…'; render();
+      var h = await bpLoadHome(); auth.busy = false; auth.msg = '';
+      if (h && h.user && h.user.id === pick.uid && (h.orgs || []).some(function (o) { return o.id === pick.org && o.status !== 'pending'; })) { await bpEnter(pick.org); return true; }
+    } catch (e) { auth.busy = false; auth.msg = ''; }
+    return false;
+  }
+  /* sign in the last account on this phone and show My teams (no team picked for you) */
+  async function autoAccount() {
+    var last = lsGet('bp-last'), tok = last ? tokFor(last.uid) : safe(function () { return localStorage.getItem('dz-token'); }, null);
+    if (!tok) return false;
+    try {
+      TOK = tok; localStorage.setItem('dz-token', tok); auth.busy = true; auth.msg = 'Signing you in…'; render();
+      var h = await bpLoadHome(); auth.busy = false; auth.msg = '';
+      if (!h || !h.user) return false;
+      ssSet('bp-want', { uid: h.user.id, org: null, park: true });
+      BP.out = true; ME = null; view = 'bphome'; render(); scrollTo(0, 0);
+      return true;
+    } catch (e) {
+      auth.busy = false; auth.msg = '';
+      if (e && e.message === 'signed_out') { try { localStorage.removeItem('dz-token'); } catch (x) {} }
+      return false;
+    }
+  }
   var nb = netBoot;
   netBoot = async function () {
     if (!net() || safe(function () { return BW.test || BP.legacy; }, false)) return nb.apply(this, arguments);
-    var pick = ssGet('bp-pick');
-    if (pick) {                                   /* same session: straight into that team */
-      var a = safe(function () { return bwAccts(); }, []).filter(function (x) { return x.id === pick.uid; })[0];
-      var tok = (a && a.tok) || safe(function () { return localStorage.getItem('dz-token'); }, null);
-      if (tok) {
-        try {
-          TOK = tok; localStorage.setItem('dz-token', tok); auth.busy = true; auth.msg = 'Loading your team…'; render();
-          var h = await bpLoadHome(); auth.busy = false; auth.msg = '';
-          if (h && h.user && h.user.id === pick.uid && (h.orgs || []).some(function (o) { return o.id === pick.org; })) { await bpEnter(pick.org); return; }
-        } catch (e) { auth.busy = false; auth.msg = ''; }
-      }
+    if (!wantTeams) {
+      var pick = ssGet('bp-pick') || (fromLink ? lsGet('bp-last') : null);
+      if (pick && await enterPick(pick)) return;
       ssSet('bp-pick', null);
     }
+    if (await autoAccount()) return;
     L = { step: 'role' }; view = 'zlaunch'; render();
   };
 
@@ -102,7 +135,6 @@
     L = { step: 'list', role: role, busy: true }; render();
     var c = await candidates(role);
     L.list = c; L.busy = false;
-    if (c.length === 1) return go(c[0]);
     render();
   }
   function go(c) {
@@ -118,8 +150,8 @@
     var w = ssGet('bp-want'); if (!w || busy || view !== 'bphome' || !BP.home || !BP.home.user) return;
     if (BP.home.user.id !== w.uid) return;
     var orgs = (BP.home.orgs || []).filter(function (o) { return o.status !== 'pending'; });
-    var id = w.org && orgs.some(function (o) { return o.id === w.org; }) ? w.org : (orgs.length === 1 ? orgs[0].id : null);
-    if (!id) return;                                  /* more than one team: they pick on My teams, then it goes to the park */
+    var id = w.org && orgs.some(function (o) { return o.id === w.org; }) ? w.org : null;
+    if (!id) return;                                  /* no team picked yet: they pick it on My teams, then it goes to the park */
     busy = true; bpEnter(id).then(function () { busy = false; }, function () { busy = false; });
   }
 
@@ -133,6 +165,13 @@
       }).join('') + '</div></div>';
     }
     var list = L.list || [];
+    if (L.step === 'accts') {
+      return '<div class="zl">' + head.replace("<h1>Who\'s here?</h1><p>Pick one and we\'ll take you to your team.</p>", '<h1>Switch account</h1><p>Pick an account on this phone, or sign in with a different email.</p>') +
+        (L.busy ? '<div class="zl-spin" aria-label="Loading"></div>' : '<div class="zl-roles">' + list.map(function (c, i) {
+          return '<button class="zl-r" data-zl="apick:' + i + '"><span class="zl-av">' + E(safe(function () { return bpInit(c.row.name); }, (c.row.name || '?')[0])) + '</span><span><b>' + E(c.row.name) + '</b><small>' + E(c.team) + '</small></span><i>›</i></button>';
+        }).join('') + '</div>') +
+        '<div class="zl-acts"><button class="cta" data-zl="signin">Sign in with a different email</button><button class="ghost" data-zl="back">‹ Who\'s here?</button></div></div>';
+    }
     return '<div class="zl">' + head + '<h2 class="zl-h">' + E(roleName(L.role)) + '</h2>' +
       (L.busy ? '<div class="zl-spin" aria-label="Loading"></div>' :
         list.length ? '<div class="zl-roles">' + list.map(function (c, i) {
@@ -155,10 +194,12 @@
     e.preventDefault(); e.stopImmediatePropagation();
     var a = b.dataset.zl.split(':');
     if (a[0] === 'role') chooseRole(a[1]);
+    else if (a[0] === 'accts') showAccts();
+    else if (a[0] === 'apick') { var c0 = (L.list || [])[+a[1]]; if (c0) go(c0); }
     else if (a[0] === 'pick') { var c = (L.list || [])[+a[1]]; if (c) go(c); }
     else if (a[0] === 'back') { L = { step: 'role' }; render(); }
     else if (a[0] === 'signin') {
-      var role = L.role === 'sib' ? 'player' : L.role;
+      var role = L.step === 'accts' ? null : L.role === 'sib' ? 'player' : (L.role || 'player');
       ssSet('bp-want', { uid: null, org: null, park: true, any: true });
       TOK = null; BP.home = null; view = 'auth';
       auth = { mode: 'in', msg: '', busy: false, pw: '', role: role, keep: {} }; render(); scrollTo(0, 0);
@@ -170,6 +211,29 @@
   render = function () {
     r1.apply(this, arguments);
     try { var w = ssGet('bp-want'); if (w && w.any && view === 'bphome' && BP.home && BP.home.user) { w.uid = BP.home.user.id; delete w.any; ssSet('bp-want', w); setTimeout(follow, 0); } } catch (e) {}
+  };
+
+  /* ---- "Sign in with a different account": every account on this phone, plus a new email ---- */
+  async function showAccts() {
+    try { if (ME && !BP.out) await netFlush(); } catch (e) {}
+    ssSet('bp-pick', null); ssSet('bp-want', null);
+    L = { step: 'accts', busy: true }; view = 'zlaunch'; render(); scrollTo(0, 0);
+    var rows = []; try { rows = await bwDevLoad(); } catch (e) { rows = safe(function () { return bwAccts(); }, []); }
+    var cur = safe(function () { return BP.home && BP.home.user ? BP.home.user.id : (ME ? ME.id : null); }, null);
+    L.list = rows.map(function (r) { return { row: r, org: null, team: (r.id === cur ? 'Signed in now · ' : '') + (r.email || (r.kid ? 'Player profile' : r.role === 'coach' ? 'Coach' : r.role === 'parent' ? 'Parent' : 'Player')) }; });
+    L.busy = false; render();
+  }
+  window.zAccts = showAccts;
+  /* My teams: a "Sign in with a different account" button at the top */
+  var r2 = render;
+  render = function () {
+    r2.apply(this, arguments);
+    try {
+      if (net() && view === 'bphome') {
+        var bp = document.querySelector('#app .bp'), hd = bp && bp.querySelector('.bph');
+        if (hd && !bp.querySelector('.zl-other')) hd.insertAdjacentHTML('afterend', '<button class="zl-other" data-zl="accts"><span>⇄</span><b>Sign in with a different account</b><i>›</i></button>');
+      }
+    } catch (e) {}
   };
 
   /* "switch who's signed in" (the park's crest): back to the launch screen */
@@ -189,5 +253,6 @@
     '.zl-none{font:500 15px Fredoka,sans-serif;color:#f3e2c0;text-align:center;margin:18px 0}.zl-tip{font:500 13.5px Fredoka,sans-serif;color:#f3d9ae;text-align:center;margin-top:12px}' +
     '.zl-acts{display:flex;flex-direction:column;gap:8px;margin-top:16px}' +
     '.zl-spin{width:42px;height:42px;margin:30px auto;border-radius:50%;border:4px solid rgba(255,227,168,.25);border-top-color:#ffd35a;animation:zlsp 1s linear infinite}@keyframes zlsp{to{transform:rotate(360deg)}}';
+  st.textContent += '.zl-other{display:grid;grid-template-columns:28px 1fr 16px;align-items:center;gap:10px;width:100%;margin:4px 0 12px;padding:12px 14px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffd35a,#e8a21c);color:#3a1d06;font:600 16px Fredoka,sans-serif;text-align:left;cursor:pointer;box-shadow:0 3px 0 #9a5a10}.zl-other span{font-size:20px;text-align:center}.zl-other b{font-weight:700}.zl-other i{font-style:normal;font-weight:700;font-size:20px}';
   document.head.appendChild(st);
 })();

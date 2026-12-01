@@ -97,7 +97,15 @@
   var _r2 = render; render = function () { _r2.apply(this, arguments); if (pend) setTimeout(later, 0); };
   function fromHash() {
     var h = decodeURIComponent(location.hash.replace(/^#/, '')); if (!h) return;
-    try { if (NET) { history.replaceState(null, '', location.pathname); if (/^signin$/.test(h)) { if (window.zLaunch) setTimeout(zLaunch, 0); return; } if (!ready()) { pend = h; return; } return route(h); } } catch (e) {}
+    try {
+      if (NET) {
+        history.replaceState(null, '', location.pathname);
+        /* #signin / #teams (the park's crest): opening the app shows My teams for the signed-in account (launch.js);
+           while the app is already open, go to My teams */
+        if (/^(signin|teams)$/.test(h)) { if (booted && typeof bpGoHome === 'function' && TOK) bpGoHome(false); else if (booted && window.zLaunch) zLaunch(); return; }
+        if (!ready()) { pend = h; return; } return route(h);
+      }
+    } catch (e) {}
     route(h);
   }
   function route(h) {
@@ -117,7 +125,9 @@
     }
     if (act) { var b = document.createElement('button'); b.dataset.a = act; b.style.display = 'none'; document.body.appendChild(b); b.click(); b.remove(); }
   }
+  var booted = false;
   window.addEventListener('hashchange', fromHash);
   if (location.hash.length > 1) fromHash(); else render();
+  booted = true;
   swap(); keepLast();
 })();
