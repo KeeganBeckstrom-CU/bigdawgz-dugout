@@ -12,7 +12,7 @@
   function layout() {
     var w = app.clientWidth, h = app.clientHeight;
     var hud = document.querySelector('.hud').offsetHeight;
-    var dock = document.querySelector('.dock').offsetHeight;
+    var dk = document.querySelector('.dock'), dock = dk ? dk.offsetHeight : 24;   /* no bottom bar on the park (Nov 30) */
     var wh = w * IMG_RATIO;
     var maxTop = (h - dock - 12) - (CHEST_Y * wh + CHEST_BELOW);   // keep the chest above the dock
     var minTop = (hud + 8) - (SCORE_Y * wh - SIGN_H);              // keep the scoreboard sign under the top bar
