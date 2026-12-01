@@ -1,6 +1,7 @@
 /* Opening the app (team database on) — Nov 30, 2026:
-   - The last account used on this phone signs in by itself, then "My teams" opens so you pick the team
-     (the app never picks the team for you). "Sign in with a different account" sits at the top of My teams.
+   - Opening the app: the account(s) saved on this phone sign in by themselves, then "Who's here?"
+     (Player / Coach / Parent / Sibling), then you pick the profile + team (never picked for you).
+     Nothing saved on the phone: the Sign in screen asks the role, then email + password, then My teams.
    - Inside one visit (sessionStorage 'bp-pick'), and whenever the app is opened from a park link (#go=…),
      it goes straight into your team: tapping things never drops you back on "Who's here?".
    - "Who's here?" only shows when no account is saved on this phone, or when you ask to switch account.
@@ -84,7 +85,7 @@
   }
   /* sign in an account saved on this phone and show My teams (no team picked for you).
      Tries each saved sign-in until one still works; expired ones are forgotten. */
-  async function autoAccount() {
+  async function autoAccount(then) {
     var last = lsGet('bp-last'), list = toks(last && last.uid);
     for (var i = 0; i < list.length; i++) {
       var tok = list[i];
@@ -94,7 +95,10 @@
         if (!h || !h.user) continue;
         try { bwRemember(tok, h.user); } catch (x) {}
         ssSet('bp-want', { uid: h.user.id, org: null, park: true });
-        BP.out = true; ME = null; view = 'bphome'; render(); scrollTo(0, 0);
+        BP.out = true; ME = null;
+        if (then === 'teams') view = 'bphome';
+        else { L = { step: 'role' }; view = 'zlaunch'; }   /* signed in: now "Who's here?", then the team */
+        render(); scrollTo(0, 0);
         return true;
       } catch (e) {
         auth.busy = false; auth.msg = '';
@@ -133,7 +137,7 @@
       if (pick && await enterPick(pick)) return;
       ssSet('bp-pick', null);
     }
-    if (await autoAccount()) return;
+    if (await autoAccount(wantTeams ? 'teams' : 'role')) return;
     signInScreen();
   };
 
