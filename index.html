@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="bp-build" content="20261130235000">
+<head><meta name="bp-build" content="20261130200900">
 <meta charset="utf-8">
+<script src="assets/peek.js"></script>
 <script>/* opening the app starts at the team app's load-in screen (sign-in, then your team); the park is one tap away */
 try { if (!sessionStorage.getItem('bp-in') && !/[?&]park\b/.test(location.search)) { sessionStorage.setItem('bp-in', '1'); location.replace('app/' + location.hash); } } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -42,14 +43,6 @@ try { if (!sessionStorage.getItem('bp-in') && !/[?&]park\b/.test(location.search
       <i class="cloud" style="top:13%;animation-duration:74s;animation-delay:-46s;opacity:.5"></i>
       <i class="glint" style="left:26.5%;top:29.8%"></i>
       <i class="glint" style="left:86%;top:33%;animation-delay:-1.6s"></i>
-      <a class="sign museum" href="museum/" data-go style="left:50%;top:50%">
-        <span class="sway">
-          <span class="board"><img src="assets/img/plank.png" alt=""><img class="ico" src="assets/img/museum.png" alt=""><span><b>Museum</b><small>Hall of Moments</small></span></span>
-          <span class="post"></span>
-        </span>
-        <span class="dot"></span>
-      </a>
-
       <a class="sign" href="bullpen/" data-go style="left:20%;top:39%">
         <span class="sway">
           <span class="board"><img src="assets/img/plank.png" alt=""><img class="ico" src="assets/img/bats.png" alt=""><span><b>Bullpen</b><small>Drills</small></span></span>
@@ -74,10 +67,28 @@ try { if (!sessionStorage.getItem('bp-in') && !/[?&]park\b/.test(location.search
         <span class="dot"></span>
       </a>
 
-      <a class="daily" href="daily/" data-go style="left:50%;top:73.4%" aria-label="Daily task">
+      <a class="sign museum low" href="museum/" data-go style="left:19%;top:77%">
+        <span class="sway">
+          <span class="board"><img src="assets/img/plank.png" alt=""><img class="ico" src="assets/img/museum.png" alt=""><span><b>Museum</b><small>History lessons</small></span></span>
+          <span class="post"></span>
+        </span>
+        <span class="dot"></span>
+      </a>
+
+      <a class="sign low" href="clubhouse/film.html" data-go style="left:81%;top:77%">
+        <span class="sway">
+          <span class="board"><img src="assets/img/plank.png" alt=""><img class="ico" src="assets/img/cat/film.png" alt=""><span><b>Film Room</b><small>Videos</small></span></span>
+          <span class="post"></span>
+        </span>
+        <span class="dot"></span>
+      </a>
+
+      <!-- the main thing players come here for: today's homework, right in the middle -->
+      <a class="daily hw" href="daily/" data-go style="left:50%;top:55%" aria-label="Homework: Player Improvement Plan">
         <span class="halo"></span>
         <img class="chest" src="assets/img/chest.png" alt="">
-        <span class="board"><img src="assets/img/plank.png" alt=""><span><b>Daily Task</b><small id="timer">--:--:--</small></span></span>
+        <span class="hwn" id="hwn" hidden></span>
+        <span class="board"><img src="assets/img/plank.png" alt=""><span><b>Homework</b><small id="hwsub">Player Improvement Plan</small></span></span>
       </a>
     </div>
   </div>
