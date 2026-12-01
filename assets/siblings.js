@@ -1,7 +1,8 @@
 /* Family members (siblings).
    A sibling is a regular player account the coach marks as family: they get every game, the Arcade,
    cards and the leaderboards, but they don't show with the players (roster, Masterfile, dues, families,
-   homework counts). Saved in the team save as S.sibs = { playerId: 1 (family) | 0 (back on the roster) }.
+   homework counts). Saved in the team save as S.sibs = { playerId: 1 (family) | 0 (back on the roster) },
+   and S.sibOf = { playerId: brother/sister's playerId } when the coach says whose sibling they are.
    Players can invite a brother or sister: a link (copy it, or show a QR code). Whoever joins the team
    through that link is marked as a sibling automatically (their record gets sibOf); the coach can move
    anyone back to the roster. Loads before app-paint.js so it can read the invite link first. */
@@ -20,6 +21,7 @@
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
   })();
 
+  function ofWho(p) { return (S.sibOf || {})[p.id] || p.sibOf; }
   function isSib(p) { var m = S.sibs || {}; return m[p.id] === 1 || (m[p.id] !== 0 && !!p.sibOf); }
   function mark() {
     (S.players || []).forEach(function (p) {
@@ -30,12 +32,12 @@
   }
 
   /* ---- the team save carries S.sibs ---- */
-  var td = teamDoc; teamDoc = function () { var d = td.apply(this, arguments); d.sibs = S.sibs || null; return d; };
-  var tdo = teamDocOf; teamDocOf = function (b) { var d = tdo.apply(this, arguments); d.sibs = (b && b.sibs) || null; return d; };
+  var td = teamDoc; teamDoc = function () { var d = td.apply(this, arguments); d.sibs = S.sibs || null; d.sibOf = S.sibOf || null; return d; };
+  var tdo = teamDocOf; teamDocOf = function (b) { var d = tdo.apply(this, arguments); d.sibs = (b && b.sibs) || null; d.sibOf = (b && b.sibOf) || null; return d; };
   var as = applyServer; applyServer = function (r) {
     var T = (r && r.team) || {};
     var d = as.apply(this, arguments);
-    try { if (S) { S.sibs = T.sibs || null; mark(); } } catch (e) {}
+    try { if (S) { S.sibs = T.sibs || null; S.sibOf = T.sibOf || null; mark(); } } catch (e) {}
     try { claim(); } catch (e) {}
     return d;
   };
@@ -52,8 +54,9 @@
     setInv(null);
   }
 
-  function setSib(id, on) {
+  function setSib(id, on, of) {
     S.sibs = S.sibs || {}; S.sibs[id] = on ? 1 : 0;
+    S.sibOf = S.sibOf || {}; if (on && of) S.sibOf[id] = of; else if (!on) delete S.sibOf[id];
     var p = (S.players || []).filter(function (x) { return x.id === id; })[0];
     if (p) { if (on) { p.sib = 1; p.tmp = 1; } else { delete p.sib; delete p.tmp; } }
     save(); toast(on ? (p ? p.n.split(' ')[0] + ' is now a family member' : 'Done') : (p ? p.n.split(' ')[0] + ' is back on the roster' : 'Done')); render();
@@ -65,10 +68,10 @@
     return '<section class="zsib" id="zsibs"><h3>👨‍👩‍👦 Family members <small>siblings</small></h3>' +
       '<p>They play every game, open packs and show up on the leaderboards, but they aren\'t on the roster, homework, dues or family lists.</p>' +
       (sibs.length ? '<div class="zsib-l">' + sibs.map(function (p) {
-        var by = (S.players || []).filter(function (x) { return x.id === p.sibOf; })[0];
+        var by = (S.players || []).filter(function (x) { return x.id === ofWho(p); })[0];
         return '<div class="zsib-r"><span class="zav" style="--c:' + E(p.col) + '"><b>' + E(p.num || '') + '</b></span><span><b>' + E(p.n) + '</b><small>' + (by ? E(by.n.split(' ')[0]) + '\'s sibling · ' : '') + E(safe(function () { return level(p.xp).n; }, '')) + ' · ' + (p.xp || 0) + ' XP</small></span><button class="ghost sm" data-a="zsib:off:' + E(p.id) + '">Back to roster</button></div>';
       }).join('') + '</div>' : '<p class="zsib-e">No family members yet.</p>') +
-      (roster.length ? '<div class="zsib-add"><select id="zsibp" aria-label="Player to make a family member"><option value="">Pick a player…</option>' + roster.map(function (p) { return '<option value="' + E(p.id) + '">' + E(p.n) + (p.num ? ' #' + E(p.num) : '') + '</option>'; }).join('') + '</select><button class="cta sm" data-a="zsib:on">Make family</button></div>' : '') +
+      (roster.length ? '<div class="zsib-add"><select id="zsibp" aria-label="Player to make a family member"><option value="">Pick a player…</option>' + roster.map(function (p) { return '<option value="' + E(p.id) + '">' + E(p.n) + (p.num ? ' #' + E(p.num) : '') + '</option>'; }).join('') + '</select><select id="zsibof" aria-label="Whose brother or sister"><option value="">Sibling of… (optional)</option>' + roster.map(function (p) { return '<option value="' + E(p.id) + '">' + E(p.n) + (p.num ? ' #' + E(p.num) : '') + '</option>'; }).join('') + '</select><button class="cta sm" data-a="zsib:on">Make family</button></div>' : '') +
       '</section>';
   }
 
@@ -159,7 +162,7 @@
     e.stopImmediatePropagation(); e.preventDefault();
     var a = t.dataset.a.split(':');
     if (a[1] === 'inv') openInv();
-    else if (a[1] === 'on') { var s = document.getElementById('zsibp'); if (s && s.value) setSib(s.value, true); else toast('Pick a player first'); }
+    else if (a[1] === 'on') { var s = document.getElementById('zsibp'), o = document.getElementById('zsibof'); if (!s || !s.value) toast('Pick a player first'); else if (o && o.value === s.value) toast('Pick a different player for "Sibling of"'); else setSib(s.value, true, o && o.value); }
     else if (a[1] === 'off') setSib(a.slice(2).join(':'), false);
     else if (a[1] === 'join') join();
     else if (a[1] === 'forget') { setInv(null); render(); }
@@ -175,7 +178,7 @@
     '.zsib-l{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.zsib-r{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(40,20,8,.5)}' +
     '.zsib-r .zav{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--c,#ffd35a)}.zsib-r .zav b{color:#fff;font:700 14px Fredoka,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.5)}' +
     '.zsib-r span:nth-child(2){display:flex;flex-direction:column;min-width:0}.zsib-r b{font:700 15px Fredoka,sans-serif}.zsib-r small{font:500 12px Fredoka,sans-serif;color:#f3d9ae}.zsib-e{font:500 13.5px Fredoka,sans-serif;color:#f3d9ae}' +
-    '.zsib-add{display:flex;gap:8px}.zsib-add select{flex:1;min-width:0}' +
+    '.zsib-add{display:flex;flex-wrap:wrap;gap:8px}.zsib-add select{flex:1 1 40%;min-width:0}' +
     '.zsibinv{display:flex;align-items:center;gap:12px;margin:16px 0;padding:14px;border-radius:18px;background:linear-gradient(180deg,rgba(255,211,90,.18),rgba(40,20,8,.5));box-shadow:inset 0 0 0 1.5px rgba(255,211,90,.45);color:#fff4dc;font-family:Fredoka,sans-serif}' +
     '.zsibinv>span{font-size:30px}.zsibinv div{flex:1;display:flex;flex-direction:column}.zsibinv b{font:700 16px Fredoka,sans-serif}.zsibinv small{font:500 13px Fredoka,sans-serif;color:#f3d9ae}' +
     '#zsibm{display:none}#zsibm.on{display:block;position:fixed;inset:0;z-index:9999}.zsibm-bg{position:absolute;inset:0;background:rgba(15,7,2,.6)}' +
