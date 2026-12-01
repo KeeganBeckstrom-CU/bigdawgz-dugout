@@ -110,34 +110,21 @@
   /* nobody signed in on this phone: the sign-in screen (the role is only asked there) */
   function signInScreen() {
     ssSet('bp-want', { uid: null, org: null, park: true, any: true });
+    TOK = null; BP.home = null; L = { step: 'role', login: true }; view = 'zlaunch'; render(); scrollTo(0, 0);
+  }
+  /* after the role is picked on the login screen: the sign-in form for that role */
+  function signInAs(role) {
+    ssSet('bp-want', { uid: null, org: null, park: true, any: true });
     TOK = null; BP.home = null; view = 'auth';
-    auth = { mode: 'in', msg: '', busy: false, pw: '', role: null, keep: {} }; render(); scrollTo(0, 0);
+    auth = { mode: 'in', msg: '', busy: false, pw: '', role: role === 'sib' ? 'player' : role, keep: {} }; render(); scrollTo(0, 0);
   }
   window.zSignIn = signInScreen;
+  /* "‹ I'm not a coach" on the sign-in form goes back to the login role question */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-a="xrole:"]'); if (!b || !net() || TOK) return;
+    e.preventDefault(); e.stopImmediatePropagation(); signInScreen();
+  }, true);
 
-  /* Sign in first, no role question: email (or a player's username) + password. The account already knows if
-     it's a coach, parent or player. "Who are you?" is only asked when creating a new account. */
-  var ah = authHTML;
-  authHTML = function () {
-    try {
-      if (net() && !auth.role && auth.mode !== 'up' && !(TOK && auth.busy)) {
-        var k = auth.keep || {}, profiles = safe(function () { return bwAccts().length; }, 0);
-        return '<div class="bp bpc">' + (profiles ? '<button class="bpback" data-a="bwbackwho">‹ Back to profiles</button>' : '') +
-          '<div class="bpbrand">' + safe(function () { return BPMARK(64) + BPWM; }, '') + '<p>Run practice. Teach the game.</p></div>' +
-          '<h2 class="bpt2">Sign in</h2><div class="form">' +
-          '<label>Email or username<input id="ae" value="' + E(k.ae) + '" placeholder="you@email.com" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"></label>' +
-          '<label>Password<input id="ap" type="password" value="' + E(auth.pw) + '" placeholder="Your password" autocomplete="current-password"></label>' +
-          (auth.msg ? '<p class="amsg" role="status">' + E(auth.msg) + '</p>' : '') +
-          '<button class="cta" data-a="auin" ' + (auth.busy ? 'disabled' : '') + '>Sign in</button></div>' +
-          '<button class="zl-new" data-zl="newacct">New to Basepaths? <b>Create an account</b></button>' +
-          '<p class="fine">Forgot your password? Ask your coach to reset it. Players: a parent can reset yours.</p></div>';
-      }
-      if (net() && !auth.role && auth.mode === 'up') {
-        return ah.apply(this, arguments).replace(/(<div class="bp bpc">)/, '$1<button class="bpback" data-zl="backsignin">‹ Back to sign in</button>').replace("Who's signing in?", 'Create an account: who are you?');
-      }
-    } catch (e) {}
-    return ah.apply(this, arguments);
-  };
   var nb = netBoot;
   netBoot = async function () {
     if (!net() || safe(function () { return BW.test || BP.legacy; }, false)) return nb.apply(this, arguments);
@@ -178,6 +165,7 @@
     return out;
   }
   async function chooseRole(role) {
+    if (L.login) return signInAs(role);
     L = { step: 'list', role: role, busy: true }; render();
     var c = await candidates(role);
     L.list = c; L.busy = false;
@@ -206,6 +194,7 @@
     var head = '<a class="zl-park" href="../?park" aria-label="Back to the park">‹ Park</a><div class="zl-brand"><img src="' + E(logo) + '" alt=""><h1>Who\'s here?</h1><p>Pick one and we\'ll take you to your team.</p></div>';
     head += window.zSibBanner ? zSibBanner() : '';
     if (L.step === 'role') {
+      if (L.login) head = head.replace("<h1>Who\'s here?</h1><p>Pick one and we\'ll take you to your team.</p>", "<h1>Sign in</h1><p>Who are you?</p>");
       return '<div class="zl">' + head + '<div class="zl-roles">' + ROLES.map(function (r) {
         return '<button class="zl-r" data-zl="role:' + r[0] + '"><img src="' + I + r[3] + '" alt=""><span><b>' + r[1] + '</b><small>' + r[2] + '</small></span><i>›</i></button>';
       }).join('') + '</div></div>';
@@ -241,12 +230,11 @@
     var a = b.dataset.zl.split(':');
     if (a[0] === 'role') chooseRole(a[1]);
     else if (a[0] === 'accts') showAccts();
-    else if (a[0] === 'newacct') { try { keepAuth(); } catch (x) {} auth.mode = 'up'; auth.role = null; auth.msg = ''; render(); scrollTo(0, 0); }
-    else if (a[0] === 'backsignin') { auth.mode = 'in'; auth.role = null; auth.msg = ''; render(); scrollTo(0, 0); }
     else if (a[0] === 'teams') { view = 'bphome'; BP.out = true; render(); scrollTo(0, 0); }
     else if (a[0] === 'apick') { var c0 = (L.list || [])[+a[1]]; if (c0) go(c0); }
     else if (a[0] === 'pick') { var c = (L.list || [])[+a[1]]; if (c) go(c); }
     else if (a[0] === 'back') { L = { step: 'role' }; render(); }
+    else if (a[0] === 'signin' && L.step === 'accts') { signInScreen(); }
     else if (a[0] === 'signin') {
       var role = L.step === 'accts' ? null : L.role === 'sib' ? 'player' : (L.role || 'player');
       ssSet('bp-want', { uid: null, org: null, park: true, any: true });
