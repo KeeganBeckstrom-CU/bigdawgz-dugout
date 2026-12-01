@@ -18,10 +18,10 @@
 
   /* the app's own bottom bar */
   var items = coach
-    ? [['Park', '../', 'park'], ['Coach', A('go=team'), 'coach'], ['Clubhouse', A('go=club'), 'trophy.png'], ['Museum', '', 'museum.png'], ['More', A('go=more'), 'more']]
+    ? [['Park', '../', 'park'], ['Coach\'s View', A('go=team'), 'coach'], ['Clubhouse', A('go=club'), 'trophy.png'], ['Museum', '', 'museum.png'], ['More', A('go=more'), 'more']]
     : parent
       ? [['Park', '../', 'park'], ['Family', A('go=fam'), 'home'], ['Clubhouse', A('go=club'), 'trophy.png'], ['Museum', '', 'museum.png'], ['Account', A('go=acct'), 'more']]
-      : [['Park', '../', 'park'], ['Home', A('go=home'), 'home'], ['Clubhouse', A('go=club'), 'trophy.png'], ['Museum', '', 'museum.png'], ['My Card', A('go=me'), 'cat/star.png']];
+      : [['Park', '../', 'park'], ['Homework', A('go=home'), 'chest.png'], ['Clubhouse', A('go=club'), 'trophy.png'], ['Museum', '', 'museum.png'], ['My Card', A('go=me'), 'cat/star.png']];
   var EMO = { park: '⛳', home: '🏠', coach: '📋', more: '⋯' };
   var bar = document.createElement('div');
   bar.className = 'znav'; bar.setAttribute('role', 'navigation'); bar.setAttribute('aria-label', 'App');
@@ -68,7 +68,7 @@
     } else if (e.key === 'ArrowLeft') { var pv = st.querySelector('.sb-prev'); if (pv) { e.preventDefault(); pv.click(); } }
     else if (e.key === 'Escape') { var x = st.querySelector('.sb-x'); if (x) { e.preventDefault(); x.click(); } }
   });
-  if (!coach) { try { PREV = false; } catch (e) {} }
+  if (!coach) { try { if (PREV) { PREV = false; if (typeof renderAll === 'function') renderAll(); } } catch (e) {} }   /* players see their own collection, not the coach preview */
 
   /* phone back gesture / browser back steps out one level too */
   try {
