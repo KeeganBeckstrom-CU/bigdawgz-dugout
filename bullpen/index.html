@@ -3,7 +3,17 @@
 <head><meta name="bp-build" content="20261201203923">
 <meta charset="utf-8">
 <script src="../assets/peek.js"></script>
-<script>try { if ((JSON.parse(localStorage.getItem('dugout12u-v3') || 'null') || {}).who === 'parent') document.documentElement.className = 'zpar'; } catch (e) {}</script>
+<script>/* parents: the clean parent design in the team's own colors and logo (BigDawgz purple + gold by default) */
+try { (function () {
+  var T = JSON.parse(localStorage.getItem('dugout12u-v3') || 'null') || {}; if (T.who !== 'parent') return;
+  var H = document.documentElement; H.className = 'zpar';
+  var last = JSON.parse(localStorage.getItem('bp-last') || 'null') || {}, c = last.org ? JSON.parse(localStorage.getItem('bp-brand-' + last.org) || 'null') : null, b = (c && c.b) || {};
+  var hex = function (v) { return /^#[0-9a-f]{6}$/i.test(v || '') ? v : ''; }, own = b.preset !== 'bigdawgz' && hex(b.primary);
+  var logo = typeof b.logo === 'string' && /^data:image\//.test(b.logo) ? b.logo : '../assets/img/team-logo.png';
+  H.style.setProperty('--tp', own ? hex(b.primary) : '#6A3BD6');
+  H.style.setProperty('--ta', (own && hex(b.accent)) || '#FFC93D');
+  window.ZTEAM = { name: T.team || 'BigDawgz 12U', logo: logo };
+})(); } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3c1e0c">
 <title>Bullpen · Basepaths</title>
