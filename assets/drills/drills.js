@@ -26,8 +26,8 @@
     return '<header class="ghead"><a class="gx" href="' + href + '" aria-label="Back to ' + esc(label) + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span><b>' + esc(label) + '</b></span><span class="coins" aria-label="Your XP"><img src="' + IMG + 'coin.png" alt=""><b>' + p.xp.toLocaleString() + '</b></span></header>'; }
   /* parents: a band with the team's logo and name, in the team's colors */
   function teamBand() {
-    var Z = window.ZTEAM || { name: 'BigDawgz 12U', logo: IMG + 'team-logo.png' };
-    return '<section class="tband"><img src="' + esc(Z.logo) + '" alt=""><div><small>' + esc(Z.name) + '</small><b>Bullpen</b><span>' + D.length + ' drills your player can do at home, in the yard or at the field</span></div></section>';
+    var Z = window.ZTEAM || { name: 'Your team', logo: '' };
+    return '<section class="tband">' + (Z.logo ? '<img src="' + esc(Z.logo) + '" alt="">' : '') + '<div><small>' + esc(Z.name) + '</small><b>Bullpen</b><span>' + D.length + ' drills your player can do at home, in the yard or at the field</span></div></section>';
   }
   function title(img, h, sub) { if (PAR) return '<div class="hubtitle"><div><h1>' + esc(h) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div></div>'; return '<div class="hubtitle">' + img + '<div><h1>' + esc(h) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div></div>'; }
   var safeNote = '<p class="safe">If your arm hurts, stop and tell your coach or a parent. Sore is okay. Pain is not.</p>';
