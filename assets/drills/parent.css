@@ -135,3 +135,31 @@ html.zpar .ivid{background:var(--pvs2);box-shadow:none;border:1px solid var(--pv
 html.zpar .lead{color:var(--pvm)}
 html.zpar .fdg h3{color:var(--pvt);font-size:16px}
 html.zpar .wrow{box-sizing:border-box;width:100%}
+
+/* ===== team colors + logo (Dec 1): --tp team color, --ta accent, set in bullpen/index.html ===== */
+html.zpar{--tp:#6A3BD6;--ta:#FFC93D;
+  --pvbg:color-mix(in srgb,var(--tp) 14%,#07060b);--pvs:color-mix(in srgb,var(--tp) 18%,#100e17);--pvs2:color-mix(in srgb,var(--tp) 26%,#14111d);
+  --pvl:color-mix(in srgb,var(--tp) 38%,#24202e);--pvm:color-mix(in srgb,var(--tp) 22%,#a7a3b4);--pva:var(--ta)}
+html.zpar body{background:radial-gradient(120% 40% at 50% -6%,color-mix(in srgb,var(--tp) 45%,transparent),transparent 70%),var(--pvbg)!important;background-attachment:fixed!important}
+/* the team band */
+html.zpar .tband{position:relative;display:flex;align-items:center;gap:14px;margin:2px 0 16px;padding:16px;border-radius:18px;overflow:hidden;
+  background:linear-gradient(135deg,var(--tp),color-mix(in srgb,var(--tp) 55%,#000));border:1px solid color-mix(in srgb,var(--ta) 45%,transparent);box-shadow:0 10px 28px color-mix(in srgb,var(--tp) 35%,transparent)}
+html.zpar .tband::after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;border:18px solid color-mix(in srgb,var(--ta) 16%,transparent)}
+html.zpar .tband img{position:relative;z-index:1;flex:none;width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+html.zpar .tband div{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
+html.zpar .tband small{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ta)}
+html.zpar .tband b{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:#fff}
+html.zpar .tband span{margin-top:4px;font-size:13.5px;font-weight:500;line-height:1.3;color:rgba(255,255,255,.82)}
+/* gold where things are on or tappable */
+html.zpar .pback,html.zpar .shh button,html.zpar .tofield{color:var(--ta)}
+html.zpar .wchip.on{background:var(--ta);color:#1a1206}
+html.zpar .cta{background:var(--ta)}html.zpar .cta span{color:#1a1206}
+html.zpar .pstep.now .pnum{color:#1a1206!important}
+html.zpar .fhero,html.zpar .prog{border-left:3px solid var(--ta)}
+html.zpar .prog{background:linear-gradient(135deg,color-mix(in srgb,var(--tp) 40%,var(--pvs)),var(--pvs))!important}
+html.zpar .fhero small,html.zpar .prog small{color:var(--ta)}
+html.zpar .grp b{display:flex;align-items:center;gap:8px}
+html.zpar .grp b::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--ta)}
+html.zpar .zs-x{color:var(--ta)!important}
+#pnav{background:color-mix(in srgb,var(--tp,#6A3BD6) 22%,rgba(14,12,20,.94));border-color:var(--pvl)}
+#pnav a.on{color:var(--ta,#FFC93D);background:color-mix(in srgb,var(--ta,#FFC93D) 12%,transparent)}

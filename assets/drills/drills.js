@@ -24,6 +24,11 @@
   function back(href, label) {
     if (PAR) { if (href === '../') { href = '../app/#go=fam'; label = 'My Player'; } return '<header class="ghead pghead"><a class="pback" href="' + href + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' + esc(label) + '</a></header>'; }
     return '<header class="ghead"><a class="gx" href="' + href + '" aria-label="Back to ' + esc(label) + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span><b>' + esc(label) + '</b></span><span class="coins" aria-label="Your XP"><img src="' + IMG + 'coin.png" alt=""><b>' + p.xp.toLocaleString() + '</b></span></header>'; }
+  /* parents: a band with the team's logo and name, in the team's colors */
+  function teamBand() {
+    var Z = window.ZTEAM || { name: 'BigDawgz 12U', logo: IMG + 'team-logo.png' };
+    return '<section class="tband"><img src="' + esc(Z.logo) + '" alt=""><div><small>' + esc(Z.name) + '</small><b>Bullpen</b><span>' + D.length + ' drills your player can do at home, in the yard or at the field</span></div></section>';
+  }
   function title(img, h, sub) { if (PAR) return '<div class="hubtitle"><div><h1>' + esc(h) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div></div>'; return '<div class="hubtitle">' + img + '<div><h1>' + esc(h) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div></div>'; }
   var safeNote = '<p class="safe">If your arm hurts, stop and tell your coach or a parent. Sore is okay. Pain is not.</p>';
 
@@ -115,7 +120,8 @@
     var nIn = D.filter(function (x) { return x.where === 'inside'; }).length;
     var wb = function (w, t) { return '<button class="wchip' + (lib.w === w ? ' on' : '') + '" data-a="w:' + w + '" aria-pressed="' + (lib.w === w) + '">' + t + '</button>'; };
     var listTop = lib.cat ? '<button class="tofield" data-a="cat:' + lib.cat + '">‹ ' + (PAR ? 'All skills' : 'Back to the field') + '</button>' : '';
-    return back('../', 'Park') + title('<img src="' + IMG + 'bats.png" alt="">', 'Bullpen', PAR ? D.length + ' drills your player can do at home, in the yard or at the field' : D.length + ' drills, routines and games') +
+    var band = PAR ? teamBand() : '';
+    return back('../', 'Park') + (PAR ? band : title('<img src="' + IMG + 'bats.png" alt="">', 'Bullpen', D.length + ' drills, routines and games')) +
       '<label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Search drills…" value="' + esc(lib.q) + '" autocomplete="off" aria-label="Search drills"></label>' +
       '<div class="wrow" role="group" aria-label="Where are you?">' + wb('', 'Anywhere') + wb('inside', PAR ? 'Indoors' : '🛋️ Indoors') + wb('yard', PAR ? 'Backyard' : '🌳 Backyard') + wb('field', PAR ? 'Field' : '🏟️ Field') + '</div>' +
       '<div class="fr">' + chip('solo', PAR ? 'Solo' : 'By myself') + chip('quick', '5 min or less') + chip('vid', 'Has video') + chip('cl', 'Cleary') + (plain() && !lib.w ? '' : '<button class="fchip clr" data-a="clr">Clear ✕</button>') + '</div>' +
