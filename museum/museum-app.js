@@ -20,7 +20,7 @@
   var items = coach
     ? [['Park', '../', 'park'], ['Coach\'s View', A('go=team'), 'coach'], ['Clubhouse', A('go=club'), 'trophy.png'], ['Museum', '', 'museum.png'], ['More', A('go=more'), 'more']]
     : parent
-      ? [['Park', '../', 'park'], ['Family', A('go=fam'), 'home'], ['Clubhouse', A('go=club'), 'trophy.png'], ['Museum', '', 'museum.png'], ['Account', A('go=acct'), 'more']]
+      ? [['Family', A('go=fam'), 'home'], ['Schedule', A('go=sched'), 'scoreboard.png'], ['Museum', '', 'museum.png'], ['Account', A('go=acct'), 'more']]
       : [['Park', '../', 'park'], ['Homework', A('go=home'), 'chest.png'], ['Clubhouse', A('go=club'), 'trophy.png'], ['Museum', '', 'museum.png'], ['My Card', A('go=me'), 'cat/star.png']];
   var EMO = { park: '⛳', home: '🏠', coach: '📋', more: '⋯' };
   var bar = document.createElement('div');
