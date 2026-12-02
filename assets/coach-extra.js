@@ -32,7 +32,7 @@
 
   /* ---------- Playbook ---------- */
   function bookBtn(sub) {
-    return '<a class="zbk" href="../playbook/"><img src="' + I + 'museum.png" alt=""><span><b>The Kid Brain Playbook</b><small>' + sub + '</small></span><span class="arr">›</span></a>';
+    return '<a class="zbk" href="../playbook/"><img src="' + I + 'museum-icon.png" alt=""><span><b>The Kid Brain Playbook</b><small>' + sub + '</small></span><span class="arr">›</span></a>';
   }
   window.zBookHTML = function () {
     return bookBtn('How kids 8–13 learn, what keeps them coming back, and the guardrails Basepaths follows. Parents see this too.');
