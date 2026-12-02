@@ -133,10 +133,31 @@
     e.preventDefault(); e.stopImmediatePropagation(); signInScreen();
   }, true);
 
+  /* ---- whose look: parents get the clean team-color look, players/coaches/siblings the painted park ---- */
+  function hex6(v) { return /^#[0-9a-f]{6}$/i.test(v || '') ? v : ''; }
+  function aud() {
+    var u = safe(function () { return BP.home && BP.home.user; }, null);
+    if (u) return u.role === 'parent' ? 'par' : 'kid';
+    var T = lsGet('dugout12u-v3') || {};
+    if (T.who) return T.who === 'parent' ? 'par' : 'kid';
+    var A = safe(function () { return bwAccts(); }, []), last = lsGet('bp-last'), a = A.filter(function (x) { return last && x.id === last.uid; })[0] || A[A.length - 1];
+    return a && a.role === 'parent' ? 'par' : 'kid';
+  }
+  /* outside a team these screens are the app's own: Basepaths name, mark and colors (a team's name and logo only show inside that team) */
+  function look() { return { aud: aud(), tp: '#24406E', ta: '#3D8BFF' }; }
+  function mark(s) { return safe(function () { return BPMARK(s); }, ''); }
+  window.zLook = look;
+  function loadHTML() {
+    var k = look(), st = ' style="--tp:' + k.tp + ';--ta:' + k.ta + '"';
+    if (k.aud === 'par') return '<div class="zload zp"' + st + ' role="status" aria-label="Loading"><div class="zlcard"><span class="zllogo">' + mark(96) + '</span>' + safe(function () { return BPWM; }, '<b>Basepaths</b>') + '<small>Loading…</small><i class="zlspin"></i></div></div>';
+    return '<div class="zload zk"' + st + ' role="status" aria-label="Loading"><img class="zlbg" src="' + I + 'park.jpg" alt=""><div class="zlmid"><span class="zllogo">' + mark(120) + '</span>' +
+      '<span class="zlboard"><img src="' + I + 'plank.png" alt=""><span><b>Basepaths</b><small>Loading…</small></span></span><img class="zlball" src="' + I + 'ball.png" alt=""></div></div>';
+  }
+
   var booting = true;
   var ahb = authHTML;
   authHTML = function () {
-    if (booting && net()) return '<div class="bp bpc"><div class="bpbrand">' + safe(function () { return BPMARK(64) + BPWM; }, '') + '</div><div class="bpspin" role="status" aria-label="Loading"></div></div>';
+    if (booting && net()) return loadHTML();
     return ahb.apply(this, arguments);
   };
   var nb = netBoot;
@@ -158,7 +179,7 @@
   var L = { step: 'role' };
   var ROLES = [
     ['player', 'Player', 'Drills, games and your player card', 'bats.png'],
-    ['coach', 'Coach', 'Run your team, plan practice, assign work', 'team-logo.png'],
+    ['coach', 'Coach', 'Run your team, plan practice, assign work', 'binder.png'],
     ['parent', 'Parent / Family', 'Your player\'s week, schedule and payments', 'scoreboard.png'],
     ['sib', 'Sibling', 'Brother or sister of a player: games and leaderboards', 'glove.png']
   ];
@@ -179,7 +200,15 @@
       } else if (!adult && role === 'player') out.push({ row: r, org: null, team: '' });   /* a kid whose teams this phone hasn't seen yet */
       else if (adult && m && m.admin && role === 'coach') out.push({ row: r, org: null, team: 'All teams' });
     }
-    return out;
+    /* one row per person (their teams listed under the name); the team is picked on the next screen */
+    var by = {}, merged = [];
+    out.forEach(function (c) {
+      var k = c.row.id;
+      if (!by[k]) { by[k] = { row: c.row, org: null, teams: [] }; merged.push(by[k]); }
+      if (c.team) by[k].teams.push(c.team);
+    });
+    merged.forEach(function (c) { c.team = c.teams.length > 2 ? c.teams.length + ' teams' : c.teams.join(' · '); });
+    return merged;
   }
   async function chooseRole(role) {
     if (L.login) return signInAs(role);
@@ -189,7 +218,7 @@
     render();
   }
   function go(c) {
-    ssSet('bp-want', { uid: c.row.id, org: c.org, park: true });
+    ssSet('bp-want', { uid: c.row.id, org: null, park: true });   /* lands on My teams: they pick the team */
     L.busy = true; render();
     var needPin = safe(function () { return bwAdult(c.row) && bwMulti(); }, false);
     if (needPin) { L = { step: 'role' }; view = 'bwwho'; BW.pinFor = c.row.id; BW.pinv = ''; BW.pin1 = ''; BW.setPw = ''; render(); return; }
@@ -206,19 +235,21 @@
     busy = true; bpEnter(id).then(function () { busy = false; }, function () { busy = false; });
   }
 
+  function retitle(h, t, p) { return h.replace("<h1>Who\'s here?</h1>", '<h1>' + t + '</h1>').replace("<p>Pick one and we\'ll take you to your team.</p>", '<p>' + p + '</p>'); }
   function html() {
     var logo = safe(function () { return LOGOF; }, I + 'team-logo.png');
-    var head = '<a class="zl-park" href="../?park" aria-label="Back to the park">‹ Park</a><div class="zl-brand"><img src="' + E(logo) + '" alt=""><h1>Who\'s here?</h1><p>Pick one and we\'ll take you to your team.</p></div>';
+    var head = '<a class="zl-park" href="../?park" aria-label="Back to the park">‹ Park</a><div class="zl-brand"><span class="zl-mark">' + mark(84) + '</span><div class="zl-title"><img src="' + I + 'plank.png" alt=""><h1>Who\'s here?</h1></div><p>Pick one and we\'ll take you to your team.</p></div>';
     head += window.zSibBanner ? zSibBanner() : '';
     if (L.step === 'role') {
-      if (L.login) head = head.replace("<h1>Who\'s here?</h1><p>Pick one and we\'ll take you to your team.</p>", "<h1>Sign in</h1><p>Who are you?</p>");
-      return '<div class="zl">' + head + '<div class="zl-roles">' + ROLES.map(function (r) {
-        return '<button class="zl-r" data-zl="role:' + r[0] + '"><img src="' + I + r[3] + '" alt=""><span><b>' + r[1] + '</b><small>' + r[2] + '</small></span><i>›</i></button>';
+      if (L.login) head = retitle(head, 'Sign in', 'Who are you?');
+      var SHORT = { player: 'Drills · games', coach: 'Run your team', parent: 'Schedule · payments', sib: 'Games · leaderboards' };
+      return '<div class="zl zlsigns">' + head + '<div class="zl-signs">' + ROLES.map(function (r, i) {
+        return '<button class="zl-s" data-zl="role:' + r[0] + '" style="--d:' + (-i * .7) + 's" aria-label="' + E(r[1] + ': ' + r[2]) + '"><img class="zl-si" src="' + I + r[3] + '" alt=""><span class="zl-sb"><img src="' + I + 'plank.png" alt=""><span><b>' + (r[0] === 'parent' ? 'Parent' : r[1]) + '</b><small>' + SHORT[r[0]] + '</small></span></span></button>';
       }).join('') + '</div></div>';
     }
     var list = L.list || [];
     if (L.step === 'accts') {
-      return '<div class="zl">' + head.replace("<h1>Who\'s here?</h1><p>Pick one and we\'ll take you to your team.</p>", '<h1>Switch account</h1><p>Pick an account on this phone, or sign in with a different email.</p>') +
+      return '<div class="zl">' + retitle(head, 'Switch account', 'Pick an account on this phone, or sign in with a different email.') +
         (L.busy ? '<div class="zl-spin" aria-label="Loading"></div>' : '<div class="zl-roles">' + list.map(function (c, i) {
           return '<button class="zl-r" data-zl="apick:' + i + '"><span class="zl-av">' + E(safe(function () { return bpInit(c.row.name); }, (c.row.name || '?')[0])) + '</span><span><b>' + E(c.row.name) + '</b><small>' + E(c.team) + '</small></span><i>›</i></button>';
         }).join('') + '</div>') +
@@ -309,5 +340,61 @@
     '.zl-spin{width:42px;height:42px;margin:30px auto;border-radius:50%;border:4px solid rgba(255,227,168,.25);border-top-color:#ffd35a;animation:zlsp 1s linear infinite}@keyframes zlsp{to{transform:rotate(360deg)}}';
   st.textContent += '.zl-new{display:block;width:100%;margin:14px 0 4px;padding:12px;border:0;border-radius:14px;background:rgba(0,0,0,.25);color:inherit;font:500 15px inherit;cursor:pointer;text-align:center}.zl-new b{color:#ffd35a}';
   st.textContent += '.zl-other{display:grid;grid-template-columns:28px 1fr 16px;align-items:center;gap:10px;width:100%;margin:4px 0 12px;padding:12px 14px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffd35a,#e8a21c);color:#3a1d06;font:600 16px Fredoka,sans-serif;text-align:left;cursor:pointer;box-shadow:0 3px 0 #9a5a10}.zl-other span{font-size:20px;text-align:center}.zl-other b{font-weight:700}.zl-other i{font-style:normal;font-weight:700;font-size:20px}';
+
+  /* ---- Dec 1: themed loading screen, park-sign Who's here, My teams in the park or parent look ---- */
+  st.textContent +=
+    /* loading: kids/coaches = painted park */
+    '.zload{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;font-family:Fredoka,system-ui,sans-serif}' +
+    '.zload.zk{background:#3c1e0c}.zload .zlbg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(6px) brightness(.72) saturate(1.1)}' +
+    '.zlmid{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}' +
+    '.zload .zllogo{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5));animation:zlbob 1.8s ease-in-out infinite}' +
+    '.zlboard{position:relative;display:grid;place-items:center;width:max-content;padding:16px 40px 22px;filter:drop-shadow(0 6px 8px rgba(40,20,8,.5))}.zlboard>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}' +
+    '.zlboard>span{position:relative;display:flex;flex-direction:column;align-items:center;color:#fff4dc;white-space:nowrap}.zlboard b{font-weight:700;font-size:23px;text-shadow:0 2px 0 #5a3418}.zlboard small{font-weight:600;font-size:14px;color:#ffe3a8;text-shadow:0 1px 0 #5a3418}' +
+    '.zlball{width:42px;height:42px;margin-top:6px;animation:zlspin 1s linear infinite,zlhop .5s ease-in-out infinite alternate}' +
+    '@keyframes zlbob{50%{transform:translateY(-6px)}}@keyframes zlspin{to{rotate:360deg}}@keyframes zlhop{to{translate:0 -10px}}' +
+    /* loading: parents = team colors, clean */
+    '.zload.zp{background:radial-gradient(120% 50% at 50% 0%,color-mix(in srgb,var(--tp) 55%,transparent),transparent 70%),color-mix(in srgb,var(--tp) 14%,#07060b);font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif}' +
+    '.zlcard{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.zp .zllogo{width:120px;height:120px;margin-bottom:8px;animation:none}' +
+    '.zp small{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ta)}.zp b{font-size:22px;font-weight:800;letter-spacing:-.01em;color:#fff}' +
+    '.zlspin{width:30px;height:30px;margin-top:18px;border-radius:50%;border:3px solid color-mix(in srgb,var(--ta) 22%,transparent);border-top-color:var(--ta);animation:zlspin .8s linear infinite}' +
+    '@media (prefers-reduced-motion:reduce){.zload *{animation:none!important}}' +
+    /* Who's here: title on a plank, roles as hanging park signs */
+    '.zl-title{position:relative;display:grid;place-items:center;width:max-content;max-width:100%;margin:8px auto 4px;padding:16px 40px 22px;box-sizing:border-box;filter:drop-shadow(0 6px 8px rgba(40,20,8,.45))}.zl-brand .zl-title>img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:fill!important;filter:none}' +
+    '.zl-title h1{position:relative;margin:0!important;font-size:28px!important;line-height:1.1;white-space:nowrap}' +
+    '.zl-signs{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:6px}' +
+    '.zl-s{position:relative;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;cursor:pointer;font-family:Fredoka,sans-serif;color:#fff4dc;animation:zlsway 4s ease-in-out infinite;animation-delay:var(--d);transform-origin:50% 0}' +
+    '.zl-s:active{transform:scale(.96)}.zl-si{position:relative;z-index:1;width:68px;height:68px;object-fit:contain;margin-bottom:-6px;filter:drop-shadow(0 4px 4px rgba(40,20,8,.45))}' +
+    '.zl-sb{position:relative;display:grid;place-items:center;width:max-content;min-width:132px;max-width:100%;padding:12px 22px 18px;box-sizing:border-box;filter:drop-shadow(0 5px 6px rgba(40,20,8,.45))}.zl-sb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}' +
+    '.zl-sb>span{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.1;white-space:nowrap}.zl-sb b{font-weight:700;font-size:21px;text-shadow:0 2px 0 #5a3418}.zl-sb small{margin-top:3px;font-weight:600;font-size:12.5px;color:#ffe3a8;text-shadow:0 1px 0 #5a3418}' +
+    '@keyframes zlsway{0%,100%{rotate:-1.2deg}50%{rotate:1.2deg}}@media (prefers-reduced-motion:reduce){.zl-s{animation:none}}' +
+    /* My teams etc. for kids/coaches: painted wood */
+    'html.zlk body.bpm{background:linear-gradient(180deg,rgba(40,20,8,.78),rgba(40,20,8,.9)),url(../assets/img/park.jpg) center/cover fixed!important}' +
+    'html.zlk .bp{--g:#3c1e0c;--s:linear-gradient(180deg,#7a4a26,#55301a);--s2:#5a3418;--b:rgba(255,211,90,.5);--t:#fff4dc;--m:#f3d9ae;--a:#ffd35a;font-family:Fredoka,system-ui,sans-serif}' +
+    'html.zlk .bpt{font:700 32px/1.05 Fredoka,sans-serif!important;text-shadow:0 2px 0 #4a2a14}html.zlk .bpot b{font:700 19px/1.15 Fredoka,sans-serif}html.zlk .bpo{box-shadow:0 4px 0 rgba(0,0,0,.3)}' +
+    'html.zlk .bpch{background:rgba(40,20,8,.55);color:#ffe27a}html.zlk .bpol{background:rgba(40,20,8,.35)}' +
+    /* My teams etc. for parents: the team-color parent look */
+    'html.zlp body.bpm{background:radial-gradient(120% 40% at 50% -6%,color-mix(in srgb,var(--tp) 45%,transparent),transparent 70%),color-mix(in srgb,var(--tp) 14%,#07060b)!important}' +
+    'html.zlp .bp{--g:color-mix(in srgb,var(--tp) 14%,#07060b);--s:color-mix(in srgb,var(--tp) 18%,#100e17);--s2:color-mix(in srgb,var(--tp) 26%,#14111d);--b:color-mix(in srgb,var(--tp) 38%,#24202e);--t:#f3f1f7;--m:color-mix(in srgb,var(--tp) 22%,#a7a3b4);--a:var(--ta)}' +
+    'html.zlp .bpt{font:800 30px/1.05 Inter,-apple-system,sans-serif!important;letter-spacing:-.02em}html.zlp .bpot b{font:700 17px/1.15 Inter,-apple-system,sans-serif}' +
+    'html.zlp .bpch{background:color-mix(in srgb,var(--ta) 14%,transparent);color:var(--ta)}html.zlp .zl-other{background:var(--ta);box-shadow:none}' +
+    /* the Basepaths mark on these screens */
+    '.zload .zllogo{display:block}.zllogo svg{display:block;width:100%;height:100%;border-radius:22%}.zp .zllogo{width:96px;height:96px}.zp .bpwm{font:italic 800 30px/1 Archivo,"Arial Black",sans-serif;font-stretch:125%;color:#fff}.zp .bpwm span{color:var(--ta)}.zp small{color:#98A1B3}' +
+    '.zl-mark{display:block;width:84px;height:84px;margin:0 auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}.zl-mark svg{display:block;width:100%;height:100%;border-radius:22%}' +
+    'html.zlk .bpwm{color:#fff4dc;text-shadow:0 2px 0 #4a2a14}html.zlk .bpwm span{color:#ffd35a}html.zlp .zl-other{color:#fff}';
   document.head.appendChild(st);
+
+  /* My teams and the other pages outside a team: the park look or the parent look, with the Basepaths mark up top */
+  var r3 = render;
+  render = function () {
+    r3.apply(this, arguments);
+    try {
+      var H = document.documentElement, out = net() && TOK && BP.out && /^(bphome|bpfind|bpmake|bwwho|bwfan|bpkids|bpdel)$/.test(view), k = look();
+      H.classList.toggle('zlk', !!out && k.aud === 'kid');
+      H.classList.toggle('zlp', !!out && k.aud === 'par');
+      if (out) {
+        H.style.setProperty('--tp', k.tp); H.style.setProperty('--ta', k.ta);
+        if (k.aud === 'par') H.classList.remove('paint');
+      }
+    } catch (e) {}
+  };
 })();
