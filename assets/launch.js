@@ -53,7 +53,8 @@
         ssSet('bp-pick', { uid: ME.id, org: window._zOrg });
         lsSet('bp-last', { uid: ME.id, org: window._zOrg });
         var w = ssGet('bp-want');
-        if (w && w.park) { ssSet('bp-want', null); try { if (window.zTeamSync && zTeamSync.mirror) zTeamSync.mirror(); } catch (e) {} setTimeout(function () { location.href = '../'; }, 150); }
+        if (w && w.park && safe(function () { return isParent(); }, false)) ssSet('bp-want', null);
+        else if (w && w.park) { ssSet('bp-want', null); try { if (window.zTeamSync && zTeamSync.mirror) zTeamSync.mirror(); } catch (e) {} setTimeout(function () { location.href = '../'; }, 150); }
       }
     } catch (e) {}
     return r;
