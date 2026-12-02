@@ -29,7 +29,7 @@
     cards.forEach(function (c) { if (/homework|reps too/i.test(c.textContent)) c.remove(); });
     var v = document.querySelector('#s-caps .vault');
     if (v && !document.getElementById('capHow')) {
-      v.insertAdjacentHTML('afterend', '<button class="card zhow" id="capHow"><img src="../assets/img/museum.png" alt=""><span><b>How you earn capsules</b><small>Do your 2 history lessons each week, then pass the week’s quiz (both right) to earn a time capsule.</small></span><span class="arr" aria-hidden="true">›</span></button>');
+      v.insertAdjacentHTML('afterend', '<button class="card zhow" id="capHow"><img src="../assets/img/museum-icon.png" alt=""><span><b>How you earn capsules</b><small>Do your 2 history lessons each week, then pass the week’s quiz (both right) to earn a time capsule.</small></span><span class="arr" aria-hidden="true">›</span></button>');
       document.getElementById('capHow').onclick = function () { go('les'); };
     }
     document.querySelectorAll('#s-caps .shelf div').forEach(function (d) { if (/Finish homework/.test(d.textContent)) d.textContent = 'No capsules yet. Pass a weekly quiz to earn one.'; });
