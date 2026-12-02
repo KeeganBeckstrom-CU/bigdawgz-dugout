@@ -5,7 +5,7 @@
 <script src="assets/peek.js"></script>
 <script>/* opening the app starts at the team app's load-in screen (sign-in, then your team); the park is one tap away */
 /* parents have their own app (My Player, Payments, Schedule, Account): the kids' park isn't for them */
-try { if ((JSON.parse(localStorage.getItem('dugout12u-v3') || 'null') || {}).who === 'parent') location.replace('app/#go=fam'); } catch (e) {}
+try { if (sessionStorage.getItem('bp-in') && (JSON.parse(localStorage.getItem('dugout12u-v3') || 'null') || {}).who === 'parent') location.replace('app/#go=fam'); } catch (e) {}
 try { if (!sessionStorage.getItem('bp-in') && !/[?&]park\b/.test(location.search)) { sessionStorage.setItem('bp-in', '1'); location.replace('app/' + location.hash); } } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3c1e0c">
