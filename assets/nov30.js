@@ -257,10 +257,53 @@
     /* parents get the clean parent design, not the kids' painted wood */
     document.documentElement.classList.toggle('paint', !par);
     _r5.apply(this, arguments);
+    if (par) safe(teamLook);
+    else document.body.classList.remove('zteam');
+    safe(teamName);
   };
+  /* the top bar names the team you're in (it used to say BIGDAWGZ for every team) */
+  function teamName() {
+    if (!net() || !BP.org || !BP.org.name) return;
+    var bd = (BP.brand || {}).preset === 'bigdawgz', full = BP.org.name + (BP.org.age ? ' ' + BP.org.age : '');
+    document.querySelectorAll('#app .top .tl').forEach(function (tl) {
+      var br = tl.querySelector('.brand'), tm = tl.querySelector('.team'), lg = tl.querySelector('img.lg');
+      if (br) br.textContent = BP.org.name.toUpperCase();
+      if (tm && !bd && /big\s*dawgz/i.test(tm.textContent)) tm.textContent = full;
+      if (lg) lg.alt = BP.org.name + ' logo';
+    });
+  }
+  /* parents: the team's colors through the app, and a team banner (logo + name) on each page header */
+  function teamLook() {
+    var b = BP.brand || {}, hex = function (v) { return /^#[0-9a-f]{6}$/i.test(v || '') ? v : ''; }, bd = b.preset === 'bigdawgz';
+    var B = document.body; B.classList.add('zteam');
+    /* BigDawgz purple + gold only for BigDawgz; other teams get their own colors, or plain Basepaths blue */
+    B.style.setProperty('--tp', bd ? '#6A3BD6' : hex(b.primary) || '#24406E');
+    B.style.setProperty('--ta', bd ? '#FFC93D' : hex(b.accent) || '#3D8BFF');
+    var ph = document.querySelector('#app .ph'); if (!ph || ph.classList.contains('tband')) return;
+    var name = safe(function () { return BP.org ? BP.org.name + (BP.org.age ? ' ' + BP.org.age : '') : S.team; }, '') || 'Your team';
+    var logo = safe(function () { return LOGOF || LOGO; }, '');
+    ph.classList.add('tband');
+    if (logo) ph.insertAdjacentHTML('afterbegin', '<img class="tblogo" src="' + E(logo) + '" alt="">');
+    var h = ph.querySelector('h1'); if (h) h.insertAdjacentHTML('beforebegin', '<small class="tbteam">' + E(name) + '</small>');
+    var kids = [].slice.call(ph.children).filter(function (c) { return !/^(IMG)$/.test(c.tagName); });
+    if (!ph.querySelector('.tbtx')) { var w = document.createElement('div'); w.className = 'tbtx'; kids.forEach(function (c) { w.appendChild(c); }); ph.appendChild(w); }
+  }
 
   var st = document.createElement('style');
   st.textContent =
+    /* team look for parents (Dec 1) */
+    'body.pv.zteam{--pvbg:color-mix(in srgb,var(--tp) 14%,#07060b);--pvs:color-mix(in srgb,var(--tp) 18%,#100e17);--pvs2:color-mix(in srgb,var(--tp) 26%,#14111d);--pvl:color-mix(in srgb,var(--tp) 38%,#24202e);--pvm:color-mix(in srgb,var(--tp) 22%,#a7a3b4);--pva:var(--ta);background:radial-gradient(120% 40% at 50% -6%,color-mix(in srgb,var(--tp) 45%,transparent),transparent 70%),var(--pvbg)!important;background-attachment:fixed!important}' +
+    'body.pv.zteam .top{background:color-mix(in srgb,var(--tp) 16%,rgba(8,7,12,.92))!important;border-bottom-color:var(--pvl)!important}' +
+    'body.pv.zteam .ph.tband{position:relative;display:flex!important;align-items:center;gap:14px;margin:12px 16px 4px;padding:16px;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,var(--tp),color-mix(in srgb,var(--tp) 55%,#000));border:1px solid color-mix(in srgb,var(--ta) 45%,transparent);box-shadow:0 10px 28px color-mix(in srgb,var(--tp) 35%,transparent)}' +
+    'body.pv.zteam .ph.tband::after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;border:18px solid color-mix(in srgb,var(--ta) 16%,transparent);pointer-events:none}' +
+    'body.pv.zteam .tblogo{position:relative;z-index:1;flex:none;width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}' +
+    'body.pv.zteam .tbtx{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}' +
+    'body.pv.zteam .tbteam{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ta)}' +
+    'body.pv.zteam .tband h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:#fff}' +
+    'body.pv.zteam .tband p,body.pv.zteam .tband small:not(.tbteam){margin:4px 0 0;color:rgba(255,255,255,.82)!important}' +
+    'body.pv.zteam h3.sec{display:flex;align-items:center;justify-content:flex-start!important;gap:8px}body.pv.zteam h3.sec>span{margin-left:auto}body.pv.zteam h3.sec::before{content:"";flex:none;width:4px;height:16px;border-radius:2px;background:var(--ta)}' +
+    'body.pv.zteam nav.nav{background:color-mix(in srgb,var(--tp) 22%,rgba(14,12,20,.94))!important;border-color:var(--pvl)!important}' +
+    'body.pv.zteam nav.nav button.on{color:var(--ta)!important;background:color-mix(in srgb,var(--ta) 12%,transparent)!important}' +
     'body.pv .navpark,body.pv .parkb,body.pv .phi{display:none!important}body.pv img.pi{width:22px;height:22px;object-fit:contain}' +
     '.zvt{margin:0 0 14px;padding:14px;border-radius:18px;background:linear-gradient(180deg,rgba(0,140,255,.16),rgba(0,90,200,.08));box-shadow:inset 0 0 0 2px rgba(61,149,206,.55)}' +
     '.zvth{display:flex;align-items:center;gap:12px;margin-bottom:10px}.zvth>div{display:flex;flex-direction:column;min-width:0}.zvth small{font-size:12.5px;opacity:.85}.zvth small:first-child{text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:#8FCBF2}.zvth b{font-size:18px}' +
