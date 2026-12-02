@@ -1,0 +1,69 @@
+/* Team colors on the painted pages. --tp team color, --ta accent, --tph team hue (set by team-colors.js).
+   html.tc-accent: the wood stays, team trim on top.  html.tc-full: the wood itself takes on the team color. */
+
+/* ================= both styles ================= */
+/* pennant string across the top of the park / clubhouse */
+.tc-pen{position:absolute;left:0;right:0;top:calc(var(--hud-h, 74px) - 4px);z-index:5;height:22px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(40,20,8,.35))}
+.tc-pen svg{display:block;width:100%;height:100%}
+html.tc .lvl .track i{background:linear-gradient(90deg,var(--ta),color-mix(in srgb,var(--ta) 60%,#fff))!important}
+html.tc .crest{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ta) 60%,transparent)) drop-shadow(0 3px 3px rgba(60,30,10,.35))}
+
+/* ================= accent: team trim on the wood ================= */
+/* park signs: a painted team stripe across each plank, posts and glow in team colors */
+html.tc-accent .board::before{content:"";position:absolute;z-index:1;left:12%;right:12%;bottom:15%;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--tp) 0 70%,var(--ta) 70%);opacity:.95}
+html.tc-accent .post{background:linear-gradient(90deg,color-mix(in srgb,var(--tp) 75%,#000),var(--tp) 50%,color-mix(in srgb,var(--tp) 75%,#000))}
+html.tc-accent .dot{background:radial-gradient(closest-side,color-mix(in srgb,var(--ta) 95%,transparent),transparent)}
+html.tc-accent .daily .halo{background:radial-gradient(closest-side,color-mix(in srgb,var(--ta) 55%,transparent),transparent)!important}
+html.tc-accent .hwn{background:var(--tp)!important;color:#fff!important}
+
+/* Bullpen, Clubhouse, Arcade: team trim, team-colored "on" states */
+html.tc-accent .ghead .gx,html.tc-accent .zs-btn{background:var(--tp)!important;box-shadow:0 0 0 2px var(--ta),0 3px 8px rgba(40,20,8,.35)!important}
+html.tc-accent .lcard,html.tc-accent .pcard,html.tc-accent .drow,html.tc-accent .pstep,html.tc-accent .goal{box-shadow:inset 0 3px 0 var(--tp),inset 0 0 0 2px #a8703f,inset 0 0 0 4px #5a3418,0 4px 10px rgba(40,20,8,.3)!important}
+html.tc-accent .fhero,html.tc-accent .prog{box-shadow:inset 0 0 0 2.5px var(--ta),inset 0 0 0 5px var(--tp),0 6px 14px rgba(40,20,8,.35)!important}
+html.tc-accent .fhero small,html.tc-accent .prog small,html.tc-accent .note.hd small,html.tc-accent .mg small{color:var(--ta)}
+html.tc-accent .wchip.on,html.tc-accent .fchip.on,html.tc-accent .goal.on{background:var(--tp)!important;color:#fff!important;box-shadow:0 0 0 2px var(--ta)!important}
+html.tc-accent .shh b{border-bottom:3px solid var(--tp);padding-bottom:2px}
+html.tc-accent .shh button,html.tc-accent .tofield{color:var(--ta)}
+html.tc-accent .spot{box-shadow:0 0 0 2px var(--ta)!important}
+html.tc-accent .spot.on{background:var(--tp)!important}
+html.tc-accent .pbar i,html.tc-accent .pcard > i::after{background:linear-gradient(90deg,var(--tp),var(--ta))!important}
+html.tc-accent .step > i,html.tc-accent .pstepw > i,html.tc-accent .pstep.now .pnum{background:var(--tp)!important;color:#fff!important}
+html.tc-accent .kflow span.on{background:var(--tp)!important;color:#fff!important}
+html.tc-accent .sh ol li::before{background:var(--tp)!important;color:#fff!important}
+
+/* ================= full: the wood takes on the team color ================= */
+html.tc-full{--w1:color-mix(in srgb,var(--tp) 62%,#3a220f);--w2:color-mix(in srgb,var(--tp) 40%,#1a0e06);--w3:color-mix(in srgb,var(--tp) 30%,#0f0904)}
+html.tc-full,html.tc-full body{background:var(--w3)!important}
+/* the painted park gets a team-colored wash */
+html.tc-full .cam::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--tp) 55%,transparent),color-mix(in srgb,var(--tp) 25%,transparent) 40%,color-mix(in srgb,var(--tp) 45%,transparent));mix-blend-mode:color}
+/* plank art re-tinted toward the team hue */
+html.tc-full .board > img:first-child,html.tc-full .zlboard > img,html.tc-full .zl-sb > img,html.tc-full .zl-title > img{filter:sepia(1) saturate(2.2) hue-rotate(calc(var(--tph) - 38deg)) brightness(.78)}
+html.tc-full .post{background:linear-gradient(90deg,var(--w2),var(--w1) 50%,var(--w2))}
+html.tc-full .dot{background:radial-gradient(closest-side,color-mix(in srgb,var(--ta) 95%,transparent),transparent)}
+html.tc-full .board small{color:color-mix(in srgb,var(--ta) 70%,#fff)}
+/* Bullpen / Clubhouse cards in team-colored wood */
+html.tc-full .bgfill{filter:blur(20px) brightness(.55) saturate(.4)!important}
+html.tc-full .app{isolation:isolate}html.tc-full .app::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--tp) 45%,transparent),color-mix(in srgb,var(--tp) 25%,transparent))}
+html.tc-full .lcard,html.tc-full .pcard,html.tc-full .drow,html.tc-full .pstep,html.tc-full .goal,html.tc-full .fhero,html.tc-full .prog,html.tc-full .sh,html.tc-full .spsh{background:linear-gradient(180deg,var(--w1),var(--w2))!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ta) 55%,transparent),inset 0 0 0 4px var(--w3),0 4px 10px rgba(0,0,0,.3)!important}
+html.tc-full .search,html.tc-full .note,html.tc-full .plan,html.tc-full .tip,html.tc-full .more,html.tc-full .empty,html.tc-full .fdsel{background:color-mix(in srgb,var(--w3) 70%,transparent)!important}
+html.tc-full .wchip,html.tc-full .tofield{background:var(--w2)!important}
+html.tc-full .wchip.on,html.tc-full .fchip.on,html.tc-full .goal.on{background:var(--ta)!important;color:var(--w3)!important}
+html.tc-full .ghead .gx,html.tc-full .zs-btn,html.tc-full .ghead .coins{background:var(--w1)!important}
+html.tc-full .fhero small,html.tc-full .prog small,html.tc-full .shh button,html.tc-full .grp span{color:var(--ta)}
+html.tc-full .lth{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 40%,var(--w1)),var(--w3))!important}
+html.tc-full .fmap .fld path:first-child{filter:hue-rotate(0deg)}
+html.tc-full .spot{background:var(--w1)!important;box-shadow:0 0 0 2px var(--ta)!important}
+html.tc-full .step > i,html.tc-full .pstepw > i,html.tc-full .pstep.now .pnum{background:var(--ta)!important;color:var(--w3)!important}
+
+/* ================= the park's field in team colors ================= */
+.tc-m{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:color;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.tc-m.a{background:var(--tp);-webkit-mask-image:url(img/park-tc-a.png);mask-image:url(img/park-tc-a.png)}
+.tc-m.b{background:var(--ta);mix-blend-mode:hard-light;opacity:.82;-webkit-mask-image:url(img/park-tc-b.png);mask-image:url(img/park-tc-b.png)}
+html:not(.tc) .tc-m,html:not(.tc) .tc-grass,html:not(.tc) .tc-wall{display:none}
+/* team logo mowed into center field */
+.tc-grass{position:absolute;z-index:1;top:48.5%;width:17%;transform:translate(-50%,-50%) perspective(400px) rotateX(50deg) rotate(var(--r));opacity:.34;mix-blend-mode:multiply;pointer-events:none;filter:saturate(.8)}
+.tc-grass.l{left:22%;--r:-14deg}.tc-grass.r{left:78%;--r:14deg}
+/* team name on the center-field wall */
+.tc-wall{position:absolute;z-index:1;top:42.4%;width:17%;transform:translate(-50%,-50%) rotate(var(--r));pointer-events:none;overflow:visible}
+.tc-wall.l{left:21%;--r:-11deg}.tc-wall.r{left:79%;--r:11deg}
+.tc-wall text{font:700 24px Fredoka,system-ui,sans-serif;letter-spacing:1px;fill:#fff;stroke:color-mix(in srgb,var(--tp) 70%,#000);stroke-width:4px;paint-order:stroke}

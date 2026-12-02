@@ -144,7 +144,7 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
       (ev[d] || []).forEach(function (e) { lines.push('<span class="zc-e"><i>' + E(e.e || '📅') + '</i>' + E(e.t) + '<em>' + E([e.time, e.at].filter(Boolean).join(' · ')) + '</em></span>'); });
       if (pl && (pl.blocks || []).length) lines.push('<span class="zc-p"><img src="' + I + 'binder.png" alt="">Practice plan<em>' + plural(pl.blocks.length, 'block') + ' · ' + pl.blocks.reduce(function (a, b) { return a + (+b.min || 0); }, 0) + ' min</em></span>');
       if (n) lines.push('<span class="zc-h"><img src="' + I + 'cat/goal.png" alt="">Homework<em>' + plural(n, 'drill') + '</em></span>');
-      (ls[d] || []).forEach(function (L) { lines.push('<span class="zc-l"><img src="' + I + 'museum.png" alt="">' + (L.k === 'quiz' ? 'History quiz' : E(L.t)) + '</span>'); });
+      (ls[d] || []).forEach(function (L) { lines.push('<span class="zc-l"><img src="' + I + 'museum-icon.png" alt="">' + (L.k === 'quiz' ? 'History quiz' : E(L.t)) + '</span>'); });
       days += '<button class="zc-dc' + (d === t ? ' td' : '') + (d < t ? ' past' : '') + '" data-zc="day:' + d + '"><span class="zc-dd"><small>' + DN[i] + '</small><b>' + (+d.slice(8)) + '</b></span>' +
         '<span class="zc-dl">' + (lines.length ? lines.join('') : '<em class="none">' + (ed && d >= t ? 'Tap to plan' : 'Nothing planned') + '</em>') + '</span><span class="arr">›</span></button>';
     }
@@ -181,7 +181,7 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
     return '<h2 class="zh2">Season setup</h2>' +
       row('phases', 'cat/path.png', 'Development plan', c.phases.length ? plural(c.phases.length, 'phase') + (now ? ' · now: ' + E(now.n || 'untitled') : '') : 'Break the season into phases with a focus and goals') +
       row('places', 'scoreboard.png', 'Saved places', c.places.length ? c.places.slice(0, 3).map(function (p) { return E(p.n); }).join(' · ') + (c.places.length > 3 ? ' +' + (c.places.length - 3) : '') : 'Fields and facilities you use for practices and games') +
-      (P ? row('hist', 'museum.png', 'History lessons', P.trip ? 'Lessons ' + P.days.map(function (d) { return DN[d - 1]; }).join(', ') + ' · Cooperstown ' + short(P.trip) : 'Set the Cooperstown date') : '');
+      (P ? row('hist', 'museum-icon.png', 'History lessons', P.trip ? 'Lessons ' + P.days.map(function (d) { return DN[d - 1]; }).join(', ') + ' · Cooperstown ' + short(P.trip) : 'Set the Cooperstown date') : '');
   }
 
   /* open today's Homework tab with these already picked (used by the Film Room's Assign button) */
@@ -311,7 +311,7 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
     var pl = C().days[d] || {}, bl = pl.blocks || [], ev = events()[d] || [], ls = lessons()[d] || [], hw = hwByDay()[d] || {}, nh = Object.keys(hw).length;
     var h = '<header class="zc-hd"><small>' + (ph ? E(ph.n) + ' · ' : '') + (wk.theme ? E(wk.theme) : 'Week of ' + short(w)) + '</small><h2>' + long(d) + '</h2>' + focusChips(fo.f) +
       '<div class="zc-dnav"><button data-zc="dgo:-1">‹ ' + short(add(d, -1)) + '</button>' + (ed && (bl.length || ev.length || pl.time || pl.where || pl.note) ? '<button class="zc-clr" data-zc="dayclr">Clear day</button>' : '') + '<button data-zc="dgo:1">' + short(add(d, 1)) + ' ›</button></div></header>' +
-      (ls.length ? '<div class="zc-lsn">' + ls.map(function (L) { return '<span><img src="' + I + 'museum.png" alt="">' + (L.k === 'quiz' ? E(L.t) : 'History lesson: ' + E(L.t)) + '</span>'; }).join('') + '</div>' : '') +
+      (ls.length ? '<div class="zc-lsn">' + ls.map(function (L) { return '<span><img src="' + I + 'museum-icon.png" alt="">' + (L.k === 'quiz' ? E(L.t) : 'History lesson: ' + E(L.t)) + '</span>'; }).join('') + '</div>' : '') +
       '<div class="zc-tabs" role="tablist">' + [['plan', 'Practice', bl.length ? bl.reduce(function (a, b) { return a + (+b.min || 0); }, 0) + 'm' : ''], ['hw', 'Homework', nh || ''], ['ev', 'Schedule', ev.length || '']].map(function (x) {
         return '<button role="tab" aria-selected="' + (CC.tab === x[0]) + '" class="' + (CC.tab === x[0] ? 'on' : '') + '" data-zc="tab:' + x[0] + '">' + x[1] + (x[2] ? '<i>' + x[2] + '</i>' : '') + '</button>';
       }).join('') + '</div>';
