@@ -1,0 +1,137 @@
+/* Bullpen for parents: the same clean design as the parent app (dark, flat, one border, line icons).
+   Only applies when html has class "zpar" (set in bullpen/index.html when a parent is signed in). */
+html.zpar{--pvbg:#0c0e12;--pvs:#15181e;--pvs2:#1c2027;--pvl:#272c35;--pvt:#eef0f3;--pvm:#9298a3;--pva:#5c9eff;background:var(--pvbg)}
+html.zpar body{background:var(--pvbg)!important;color:var(--pvt);font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+html.zpar .bgfill{display:none!important}
+html.zpar .app{padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 96px)}
+html.zpar *{text-shadow:none!important}
+html.zpar input,html.zpar button,html.zpar select{font-family:inherit}
+
+/* header + title */
+html.zpar .pghead{min-height:44px;margin-bottom:4px}
+html.zpar .pback{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding-right:10px;color:var(--pva);font-weight:600;font-size:16px;text-decoration:none}
+html.zpar .hubtitle{margin:4px 2px 16px}
+html.zpar .hubtitle h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.02em;color:var(--pvt)}
+html.zpar .hubtitle p{margin:4px 0 0;font-size:14.5px;font-weight:500;color:var(--pvm)}
+
+/* search, filters */
+html.zpar .search{height:46px;border-radius:12px;background:var(--pvs);border:1px solid var(--pvl);box-shadow:none;color:var(--pvm)}
+html.zpar .search input{color:var(--pvt);font:500 16px Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+html.zpar .search input::placeholder{color:var(--pvm)}
+html.zpar .wrow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:3px;margin-bottom:10px;border-radius:12px;background:var(--pvs2);border:1px solid var(--pvl);overflow:visible}
+html.zpar .wchip{min-height:36px;padding:0 4px;border-radius:9px;background:none;box-shadow:none;color:var(--pvm);font-weight:600;font-size:14px}
+html.zpar .wchip.on{background:var(--pvt);color:var(--pvbg)}
+html.zpar .fr{gap:8px}
+html.zpar .fchip{min-height:36px;padding:6px 12px;border-radius:10px!important;background:var(--pvs);border:1px solid var(--pvl);box-shadow:none;color:var(--pvt);font-weight:600;font-size:14px}
+html.zpar .fchip.on{border-color:var(--pva);color:var(--pva);background:color-mix(in srgb,var(--pva) 10%,var(--pvs));box-shadow:none}
+html.zpar .fchip.clr{color:var(--pvm)}
+html.zpar .fcn{opacity:.7}
+html.zpar .tofield{min-height:40px;margin:6px 0 4px;padding:0 4px;border-radius:0;background:none;color:var(--pva);font-weight:600;font-size:15px}
+html.zpar .grp{color:var(--pvt)}
+html.zpar .grp b{font-size:16px;font-weight:700}
+html.zpar .grp span{color:var(--pvm)}
+html.zpar .empty{background:var(--pvs);border:1px solid var(--pvl);border-radius:14px;color:var(--pvm)}
+html.zpar .safe,html.zpar .pgs{color:var(--pvm)}
+
+/* category dot (stands in for the painted icons) */
+html.zpar .pdot{display:block;flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--pva));font-size:0}
+html.zpar .shd .pdot{width:12px;height:12px}
+html.zpar .lth .pdot{width:14px;height:14px}
+
+/* browse by skill: one grouped list */
+html.zpar .pcats{display:grid;background:var(--pvs);border:1px solid var(--pvl);border-radius:14px;overflow:hidden;margin-bottom:16px}
+html.zpar .pcat{display:grid;grid-template-columns:10px 1fr auto 16px;align-items:center;gap:12px;width:100%;padding:13px 14px;border:0;border-top:1px solid var(--pvl);background:none;color:var(--pvt);text-align:left;cursor:pointer}
+html.zpar .pcat:first-child{border-top:0}
+html.zpar .pcat:active{background:var(--pvs2)}
+html.zpar .pcat span{display:flex;flex-direction:column;min-width:0}
+html.zpar .pcat b{font-size:15.5px;font-weight:600}
+html.zpar .pcat small{font-size:13px;font-weight:500;color:var(--pvm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.zpar .pcat em{font-style:normal;font-size:14px;font-weight:600;color:var(--pvm)}
+html.zpar .pcat svg{color:var(--pvm)}
+
+/* cards and rows: flat surfaces */
+html.zpar .fhero,html.zpar .prog,html.zpar .lcard,html.zpar .pcard,html.zpar .drow,html.zpar .pstep,html.zpar .goal,html.zpar .note,html.zpar .plan,html.zpar .tip,html.zpar .more,html.zpar .fdsel,html.zpar .fmrow{background:var(--pvs)!important;border:1px solid var(--pvl);box-shadow:none!important;border-radius:14px;color:var(--pvt)}
+html.zpar .fhero img,html.zpar .prog img{display:none}
+html.zpar .fhero small,html.zpar .prog small,html.zpar .note.hd small,html.zpar .fdsel small,html.zpar .mg small,html.zpar .tip small,html.zpar .pstepw small{color:var(--pvm);font-weight:600;letter-spacing:.02em}
+html.zpar .fhero b,html.zpar .prog b{font-size:17px;color:var(--pvt)}
+html.zpar .fhero span span,html.zpar .prog span span{color:var(--pvm)}
+html.zpar .fhero > i,html.zpar .prog > i,html.zpar .arr{color:var(--pvm);font-weight:400}
+html.zpar .shh b{font-size:16px;color:var(--pvt)}
+html.zpar .shh small{color:var(--pvm)}
+html.zpar .shh button{color:var(--pva);font-weight:600}
+html.zpar .lth{background:var(--pvs2);border-radius:10px}
+html.zpar .lth em{background:rgba(12,14,18,.85);color:var(--pvt)}
+html.zpar .lth .ldn,html.zpar .dn{background:none;color:#3ec27a;border:1px solid #3ec27a}
+html.zpar .lnm{color:var(--pvt);font-weight:600}
+html.zpar .lcard small,html.zpar .pcard small,html.zpar .dtx small{color:var(--pvm)}
+html.zpar .pcard > i{background:var(--pvs2)}
+html.zpar .pcard > i::after,html.zpar .pbar i{background:var(--pva)}
+html.zpar .pbar{background:var(--pvs2)}
+html.zpar .pstep.now{border-color:var(--pva)}
+html.zpar .pnum,html.zpar .step > i,html.zpar .pstepw > i{background:var(--pvs2)!important;color:var(--pvt)!important;border:1px solid var(--pvl);box-shadow:none!important}
+html.zpar .pstep.done .pnum{color:#3ec27a!important;border-color:#3ec27a}
+html.zpar .pstep.now .pnum{background:var(--pva)!important;color:#fff!important;border-color:var(--pva)}
+html.zpar .step > div > b{color:var(--pvt)}
+html.zpar .step > div > small,html.zpar .note,html.zpar .plan .eq{color:var(--pvm)}
+html.zpar .note b{color:var(--pvt)}
+html.zpar .goal.on{border-color:var(--pva);color:var(--pva);background:color-mix(in srgb,var(--pva) 10%,var(--pvs))!important}
+html.zpar .goal span{filter:grayscale(1);opacity:.85}
+html.zpar .tip{border-left:3px solid var(--pva)}
+html.zpar .more summary{color:var(--pvt)}
+html.zpar .fmtx small{color:var(--pvm)}
+
+/* buttons: the app's image button becomes a plain one */
+html.zpar .cta{height:50px;border-radius:12px;background:var(--pva)}
+html.zpar .cta img{display:none}
+html.zpar .cta span{margin:0;font-size:16px;color:#fff}
+html.zpar .ghost{border-radius:12px;background:var(--pvs);border:1px solid var(--pvl);color:var(--pvt)}
+
+/* drill sheet */
+html.zpar #sheet{background:rgba(0,0,0,.6)}
+html.zpar .sh{background:var(--pvbg)!important;border-top:1px solid var(--pvl);border-radius:20px 20px 0 0;color:var(--pvt)}
+html.zpar .sh .x{background:var(--pvs);border:1px solid var(--pvl);color:var(--pvm)}
+html.zpar .shd small{color:var(--pvm)}
+html.zpar .shd h2{color:var(--pvt);letter-spacing:-.01em}
+html.zpar .shaka{color:var(--pvm)}
+html.zpar .chip{background:var(--pvs2);border:1px solid var(--pvl);color:var(--pvt);font-weight:600}
+html.zpar .chip[style]{background:var(--pvs2);color:var(--pvt);border-color:var(--c)}
+html.zpar .kflow span{background:var(--pvs);border:1px solid var(--pvl);color:var(--pvm)}
+html.zpar .kflow span.on{background:var(--pvs2);color:var(--pvt);border-color:var(--pva)}
+html.zpar .ivid{border-radius:12px}
+html.zpar .vplay i{background:rgba(255,255,255,.92);color:#0c0e12;box-shadow:none}
+html.zpar .vplay em{background:rgba(12,14,18,.85)}
+html.zpar .sh h4{color:var(--pvm);letter-spacing:.06em}
+html.zpar .why,html.zpar .eqn{color:var(--pvt)}
+html.zpar .sh ol li{background:var(--pvs);border:1px solid var(--pvl)}
+html.zpar .sh ol li::before{background:var(--pvs2);color:var(--pvt);border:1px solid var(--pvl)}
+html.zpar .cues span{background:var(--pvs);box-shadow:none;border:1px solid var(--pvl);color:var(--pvt)}
+html.zpar .mg{background:var(--pvs);box-shadow:none;border:1px solid var(--pvl);border-left:3px solid var(--c)}
+html.zpar #toast{background:var(--pvs2);color:var(--pvt);border:1px solid var(--pvl)}
+
+/* the parent app's tab bar */
+#pnav{position:fixed;z-index:30;left:50%;bottom:calc(env(safe-area-inset-bottom, 0px) + 10px);transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:20px;background:rgba(21,24,30,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--pvl);font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#pnav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:14px;color:var(--pvm);text-decoration:none}
+#pnav a.on{color:var(--pva)}
+#pnav small{font-size:11.5px;font-weight:600}
+html.zpar body.lock #pnav{display:none}
+
+/* leftovers from the painted design */
+/* app-wide search: kept for parents, in the parent style */
+html.zpar .pghead{justify-content:space-between}
+html.zpar .zs-btn{background:var(--pvs)!important;border:1px solid var(--pvl)!important;box-shadow:none!important;color:var(--pvt)!important}
+html.zpar .zs-ov{background:rgba(12,14,18,.96)!important;font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;color:var(--pvt)!important}
+html.zpar .zs-box{border-radius:12px!important;background:var(--pvs)!important;border:1px solid var(--pvl);box-shadow:none!important}
+html.zpar .zs-box input{color:var(--pvt)!important;font:500 16px Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important}
+html.zpar .zs-box input::placeholder{color:var(--pvm)!important}
+html.zpar .zs-x{border-radius:12px!important;background:var(--pvs)!important;border:1px solid var(--pvl)!important;color:var(--pva)!important;font:600 15px Inter,-apple-system,sans-serif!important}
+html.zpar .zs-h{color:var(--pvm)!important}
+html.zpar .zs-r{border-radius:14px!important;background:var(--pvs)!important;border:1px solid var(--pvl);box-shadow:none!important;color:var(--pvt)!important}
+html.zpar .zs-r img{width:32px!important;height:32px!important;filter:grayscale(1) brightness(1.4)!important;opacity:.8}
+html.zpar .zs-r img.rd,html.zpar .zs-r img[src*="ytimg"]{filter:none!important;opacity:1}
+html.zpar .zs-r small,html.zpar .zs-r i,html.zpar .zs-e{color:var(--pvm)!important;font-weight:500}
+html.zpar .shh img,html.zpar .shh .shi{display:none}
+html.zpar .sh{box-shadow:none!important}
+html.zpar .ivid{background:var(--pvs2);box-shadow:none;border:1px solid var(--pvl)}
+html.zpar .lead{color:var(--pvm)}
+html.zpar .fdg h3{color:var(--pvt);font-size:16px}
+html.zpar .wrow{box-sizing:border-box;width:100%}

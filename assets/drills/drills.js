@@ -7,6 +7,8 @@
   X.CATS.forEach(function (c) { CAT[c.k] = c; });
   p.done = p.done || {}; p.fav = p.fav || []; p.log = p.log || []; p.pathDone = p.pathDone || {};
   var NOGEAR = new RegExp(X.NOGEAR, 'i'), IMG = '../assets/img/', PATH_N = X.PATH_N;
+  /* parents get the clean parent design (same as their app): no painted art, no XP, their own tab bar */
+  var PAR = P.who === 'parent';
   var app = document.getElementById('app'), sheetEl = document.getElementById('sheet'), toastEl = document.getElementById('toast');
 
   /* ---------- helpers ---------- */
@@ -15,12 +17,14 @@
   function thumb(u) { var id = ytId(u); return id ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : ''; }
   function clipLen(x) { return x.e ? Math.max(0, x.e - (x.s || 0)) : 0; }
   function fmtT(n) { n = Math.max(0, Math.floor(+n || 0)); var m = Math.floor(n / 60), s = n % 60; return m + ':' + String(s).padStart(2, '0'); }
-  function catIcon(k, cls) { var c = CAT[k]; return '<img class="' + (cls || 'cic') + '" src="' + IMG + 'cat/' + k + '.png" alt="" onerror="this.outerHTML=\'<i class=&quot;' + (cls || 'cic') + ' em&quot;>' + c.e + '</i>\'">'; }
+  function catIcon(k, cls) { var c = CAT[k]; if (PAR) return '<i class="pdot ' + (cls || 'cic') + '" style="--c:' + (c ? c.c : '#5c9eff') + '"></i>'; return '<img class="' + (cls || 'cic') + '" src="' + IMG + 'cat/' + k + '.png" alt="" onerror="this.outerHTML=\'<i class=&quot;' + (cls || 'cic') + ' em&quot;>' + c.e + '</i>\'">'; }
   function whosOf(x) { return [x.who].concat(x.wx || []); }
   function save() { P.save(); }
   function toast(t) { toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { toastEl.classList.remove('on'); }, 2400); }
-  function back(href, label) { return '<header class="ghead"><a class="gx" href="' + href + '" aria-label="Back to ' + esc(label) + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span><b>' + esc(label) + '</b></span><span class="coins" aria-label="Your XP"><img src="' + IMG + 'coin.png" alt=""><b>' + p.xp.toLocaleString() + '</b></span></header>'; }
-  function title(img, h, sub) { return '<div class="hubtitle">' + img + '<div><h1>' + esc(h) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div></div>'; }
+  function back(href, label) {
+    if (PAR) { if (href === '../') { href = '../app/#go=fam'; label = 'My Player'; } return '<header class="ghead pghead"><a class="pback" href="' + href + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' + esc(label) + '</a></header>'; }
+    return '<header class="ghead"><a class="gx" href="' + href + '" aria-label="Back to ' + esc(label) + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span><b>' + esc(label) + '</b></span><span class="coins" aria-label="Your XP"><img src="' + IMG + 'coin.png" alt=""><b>' + p.xp.toLocaleString() + '</b></span></header>'; }
+  function title(img, h, sub) { if (PAR) return '<div class="hubtitle"><div><h1>' + esc(h) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div></div>'; return '<div class="hubtitle">' + img + '<div><h1>' + esc(h) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div></div>'; }
   var safeNote = '<p class="safe">If your arm hurts, stop and tell your coach or a parent. Sore is okay. Pain is not.</p>';
 
   /* ---------- rows and cards ---------- */
@@ -93,8 +97,15 @@
     return '<section class="spsh" id="spsh" style="--c:' + c.c + '" aria-label="' + esc(c.n) + ' drills"><div class="spsh-h">' + catIcon(k, 'shi') + '<span><small>' + esc(SPOT_AT[k] || '') + '</small><b>' + esc(c.n) + '</b><em>' + esc(c.d || '') + '</em></span><button class="spx" data-a="spot:' + k + '" aria-label="Close ' + esc(c.n) + '">✕</button></div>' +
       (L.length ? '<div class="srow">' + L.slice(0, 14).map(libCard).join('') + '</div><button class="spall" data-a="cat:' + k + '">See all ' + L.length + ' ' + esc(c.n) + ' drills ›</button>' : '<div class="empty">No ' + esc(c.n) + ' drills for this spot. Try Anywhere.</div>') + '</section>';
   }
+  /* parents: a plain list of categories instead of the painted field */
+  function catList() {
+    var by = {}; libList().forEach(function (x) { by[x.c] = (by[x.c] || 0) + 1; });
+    return '<h2 class="grp"><b>Browse by skill</b></h2><div class="pcats">' + X.CATS.filter(function (c) { return by[c.k]; }).map(function (c) {
+      return '<button class="pcat" data-a="cat:' + c.k + '" style="--c:' + c.c + '"><i class="pdot"></i><span><b>' + esc(c.n) + '</b>' + (c.d ? '<small>' + esc(c.d) + '</small>' : '') + '</span><em>' + by[c.k] + '</em><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+    }).join('') + '</div>';
+  }
   function listHTML() {
-    if (plain()) return fieldMap();
+    if (plain()) return PAR ? catList() : fieldMap();
     var L = libList(), FM = filmHits(lib.q);
     return (L.length || !FM.length ? '<h2 class="grp"><b>' + esc(lib.cat ? CAT[lib.cat].n : lib.f.in ? 'Living Room' : 'Drills') + '</b><span>' + L.length + '</span></h2>' + grid(L) : '') +
       (FM.length ? '<h2 class="grp"><b>Film Room videos</b><span>' + FM.length + '</span></h2>' + FM.map(filmRow).join('') : '');
@@ -103,11 +114,11 @@
     var chip = function (k, t) { return '<button class="fchip ' + (lib.f[k] ? 'on' : '') + '" data-a="f:' + k + '">' + t + '</button>'; };
     var nIn = D.filter(function (x) { return x.where === 'inside'; }).length;
     var wb = function (w, t) { return '<button class="wchip' + (lib.w === w ? ' on' : '') + '" data-a="w:' + w + '" aria-pressed="' + (lib.w === w) + '">' + t + '</button>'; };
-    var listTop = lib.cat ? '<button class="tofield" data-a="cat:' + lib.cat + '">‹ Back to the field</button>' : '';
-    return back('../', 'Park') + title('<img src="' + IMG + 'bats.png" alt="">', 'Bullpen', D.length + ' drills, routines and games') +
+    var listTop = lib.cat ? '<button class="tofield" data-a="cat:' + lib.cat + '">‹ ' + (PAR ? 'All skills' : 'Back to the field') + '</button>' : '';
+    return back('../', 'Park') + title('<img src="' + IMG + 'bats.png" alt="">', 'Bullpen', PAR ? D.length + ' drills your player can do at home, in the yard or at the field' : D.length + ' drills, routines and games') +
       '<label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Search drills…" value="' + esc(lib.q) + '" autocomplete="off" aria-label="Search drills"></label>' +
-      '<div class="wrow" role="group" aria-label="Where are you?">' + wb('', 'Anywhere') + wb('inside', '🛋️ Indoors') + wb('yard', '🌳 Backyard') + wb('field', '🏟️ Field') + '</div>' +
-      '<div class="fr">' + chip('solo', 'By myself') + chip('quick', '5 min or less') + chip('vid', 'Has video') + chip('cl', 'Cleary') + (plain() && !lib.w ? '' : '<button class="fchip clr" data-a="clr">Clear ✕</button>') + '</div>' +
+      '<div class="wrow" role="group" aria-label="Where are you?">' + wb('', 'Anywhere') + wb('inside', PAR ? 'Indoors' : '🛋️ Indoors') + wb('yard', PAR ? 'Backyard' : '🌳 Backyard') + wb('field', PAR ? 'Field' : '🏟️ Field') + '</div>' +
+      '<div class="fr">' + chip('solo', PAR ? 'Solo' : 'By myself') + chip('quick', '5 min or less') + chip('vid', 'Has video') + chip('cl', 'Cleary') + (plain() && !lib.w ? '' : '<button class="fchip clr" data-a="clr">Clear ✕</button>') + '</div>' +
       listTop + '<div id="list">' + listHTML() + '</div>' +
       '<a class="fhero" href="#finder"><img src="' + IMG + 'cat/goal.png" alt="" onerror="this.src=\'' + IMG + 'trophy.png\'"><span><small>Not sure where to start?</small><b>What do you want to work on?</b><span>Pick a goal. We\'ll hand you the drills that build it.</span></span><i>›</i></a>' +
       '<a class="prog" href="#program"><img src="' + IMG + 'cat/throw.png" alt="" onerror="this.src=\'' + IMG + 'ball.png\'"><span><small>Featured</small><b>Cleary Throwing Program</b><span>The college warm-up, throw and arm-care plan, sized for 12U.</span></span><i>›</i></a>' +
@@ -267,7 +278,7 @@
     var h = location.hash.replace(/^#\/?/, ''), m = h.match(/^d\/(\w+)/), view = m ? (curView == null ? '' : curView) : h;
     if (view !== curView || force) {
       var y = view === curView ? scrollY : 0;
-      app.innerHTML = page(view); curView = view;
+      app.innerHTML = page(view); curView = view; if (PAR) parentNav();
       document.title = (view === 'finder' ? 'What do you want to work on?' : view === 'program' ? 'Cleary Throwing Program' : view.indexOf('path/') === 0 ? 'Skill Path' : 'Bullpen') + ' · Basepaths';
       scrollTo(0, y);
     }
@@ -275,6 +286,19 @@
     else { sheetEl.className = ''; sheetEl.innerHTML = ''; sheetEl.dataset.id = ''; document.body.classList.remove('lock'); }
   }
   function rerender() { route(true); }
+  /* the parent app's tab bar, with Bullpen on */
+  function parentNav() {
+    if (document.getElementById('pnav')) return;
+    var ic = function (d) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+    var T = [['fam', 'My Player', '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>'],
+      ['lib', 'Bullpen', '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>'],
+      ['money', 'Payments', '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>'],
+      ['sched', 'Schedule', '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
+      ['acct', 'Account', '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>']];
+    var n = document.createElement('nav'); n.id = 'pnav'; n.setAttribute('aria-label', 'Parent app');
+    n.innerHTML = T.map(function (t) { return t[0] === 'lib' ? '<a class="on" href="#" aria-current="page">' + ic(t[2]) + '<small>' + t[1] + '</small></a>' : '<a href="../app/#go=' + t[0] + '">' + ic(t[2]) + '<small>' + t[1] + '</small></a>'; }).join('');
+    document.body.appendChild(n);
+  }
   var opened = false;
   function closeSheet() { if (opened) { opened = false; history.back(); } else location.hash = curView ? '#' + curView : '#'; }
 
