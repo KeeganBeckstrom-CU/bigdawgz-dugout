@@ -247,8 +247,21 @@
     bpEnter = async function () { ready = false; var r = await _be.apply(this, arguments); try { if (!BP.out && ME) restore(); else ready = true; } catch (e) { ready = true; } return r; };
   }
 
+  /* ---------- 5. parents: their own app, never a kids-only screen ---------- */
+  /* these screens are built for players; a parent landing on one (Clubhouse, Museum, an old link) goes to My Player */
+  var KIDS = { home: 1, me: 1, xp: 1, locker: 1, cards: 1, cguide: 1, team: 1, more: 1, club: 1, chal: 1, trade: 1, duel: 1, game: 1, play: 1, path: 1, reels: 1, osp: 1, arm: 1, assign: 1, plans: 1, newdrill: 1 };
+  var _r5 = render;
+  render = function () {
+    var par = safe(function () { return !!(S && S.who) && isParent(); }, false);
+    if (par && KIDS[view]) { view = 'fam'; G = null; sheet = null; }
+    /* parents get the clean parent design, not the kids' painted wood */
+    document.documentElement.classList.toggle('paint', !par);
+    _r5.apply(this, arguments);
+  };
+
   var st = document.createElement('style');
   st.textContent =
+    'body.pv .navpark,body.pv .parkb,body.pv .phi{display:none!important}body.pv img.pi{width:22px;height:22px;object-fit:contain}' +
     '.zvt{margin:0 0 14px;padding:14px;border-radius:18px;background:linear-gradient(180deg,rgba(0,140,255,.16),rgba(0,90,200,.08));box-shadow:inset 0 0 0 2px rgba(61,149,206,.55)}' +
     '.zvth{display:flex;align-items:center;gap:12px;margin-bottom:10px}.zvth>div{display:flex;flex-direction:column;min-width:0}.zvth small{font-size:12.5px;opacity:.85}.zvth small:first-child{text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:#8FCBF2}.zvth b{font-size:18px}' +
     '.zvl{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#3D95CE;color:#fff;font:800 26px system-ui,sans-serif}' +
