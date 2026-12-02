@@ -34,7 +34,7 @@
   var style = q.get('tc') || window.ZTC_STYLE || 'accent';   /* the page can pick its style: park = accent + field, Bullpen = full */
   if (style === 'none') return;   /* preview only: the page without team colors */
   H.classList.add('ztc', style === 'full' ? 'ztc-full' : 'ztc-accent');
-  window.ZTC = { tp: tp, ta: ta, name: name, logo: logo, bd: bd };
+  window.ZTC = { tp: tp, ta: ta, name: name, logo: logo, bd: bd, style: style === 'full' ? 'ztc-full' : 'ztc-accent' };
 
   /* team logo where the painted pages show a crest */
   function crest() {

@@ -54,7 +54,7 @@
         lsSet('bp-last', { uid: ME.id, org: window._zOrg });
         var w = ssGet('bp-want');
         if (w && w.park && safe(function () { return isParent(); }, false)) ssSet('bp-want', null);
-        else if (w && w.park) { ssSet('bp-want', null); try { if (window.zTeamSync && zTeamSync.mirror) zTeamSync.mirror(); } catch (e) {} setTimeout(function () { location.href = '../'; }, 150); }
+        else if (w && w.park) { ssSet('bp-want', null); window.zLeaving = true; try { if (window.zTeamSync && zTeamSync.mirror) zTeamSync.mirror(); } catch (e) {} setTimeout(function () { location.href = '../'; }, 150); }
       }
     } catch (e) {}
     return r;
@@ -152,6 +152,19 @@
     if (k.aud === 'par') return '<div class="zload zp"' + st + ' role="status" aria-label="Loading"><div class="zlcard"><span class="zllogo">' + mark(96) + '</span>' + safe(function () { return BPWM; }, '<b>Basepaths</b>') + '<small>Loading…</small><i class="zlspin"></i></div></div>';
     return '<div class="zload zk"' + st + ' role="status" aria-label="Loading"><img class="zlbg" src="' + I + 'park.jpg" alt=""><div class="zlmid"><span class="zllogo">' + mark(120) + '</span>' +
       '<span class="zlboard"><img src="' + I + 'plank.png" alt=""><span><b>Basepaths</b><small>Loading…</small></span></span><img class="zlball" src="' + I + 'ball.png" alt=""></div></div>';
+  }
+
+  /* opening a team (from My teams): a full loading screen with that team's logo and name */
+  function teamLoadHTML(id) {
+    var o = safe(function () { return (BP.home.orgs || []).filter(function (x) { return x.id === id; })[0]; }, null) || {};
+    var c = lsGet('bp-brand-' + id), b = (c && c.b) || {}, bd = b.preset === 'bigdawgz';
+    var tp = bd ? '#6A3BD6' : hex6(b.primary) || '#24406E', ta = bd ? '#FFC93D' : hex6(b.accent) || '#3D8BFF';
+    var name = (o.name || 'Your team') + (o.age ? ' ' + o.age : ''), st = ' style="--tp:' + tp + ';--ta:' + ta + '"';
+    var logo = safe(function () { return bpLogoOf(o, b); }, '');
+    var img = logo ? '<img class="zllogo" src="' + E(logo) + '" alt="">' : '<span class="zllogo">' + mark(110) + '</span>';
+    if (aud() === 'par') return '<div class="zload zp"' + st + ' role="status" aria-label="Opening ' + E(name) + '"><div class="zlcard">' + img + '<small>' + E(name) + '</small><b>Opening your team</b><i class="zlspin"></i></div></div>';
+    return '<div class="zload zk"' + st + ' role="status" aria-label="Opening ' + E(name) + '"><img class="zlbg" src="' + I + 'park.jpg" alt=""><div class="zlmid">' + img +
+      '<span class="zlboard"><img src="' + I + 'plank.png" alt=""><span><b>' + E(name) + '</b><small>Loading your team…</small></span></span><img class="zlball" src="' + I + 'ball.png" alt=""></div></div>';
   }
 
   var booting = true;
@@ -378,7 +391,7 @@
     'html.zlp .bpt{font:800 30px/1.05 Inter,-apple-system,sans-serif!important;letter-spacing:-.02em}html.zlp .bpot b{font:700 17px/1.15 Inter,-apple-system,sans-serif}' +
     'html.zlp .bpch{background:color-mix(in srgb,var(--ta) 14%,transparent);color:var(--ta)}html.zlp .zl-other{background:var(--ta);box-shadow:none}' +
     /* the Basepaths mark on these screens */
-    '.zload .zllogo{display:block}.zllogo svg{display:block;width:100%;height:100%;border-radius:22%}.zp .zllogo{width:96px;height:96px}.zp .bpwm{font:italic 800 30px/1 Archivo,"Arial Black",sans-serif;font-stretch:125%;color:#fff}.zp .bpwm span{color:var(--ta)}.zp small{color:#98A1B3}' +
+    '#zteamload .zload{z-index:200}.zload img.zllogo{object-fit:contain;border-radius:0}.zload .zllogo{display:block}.zllogo svg{display:block;width:100%;height:100%;border-radius:22%}.zp .zllogo{width:96px;height:96px}.zp .bpwm{font:italic 800 30px/1 Archivo,"Arial Black",sans-serif;font-stretch:125%;color:#fff}.zp .bpwm span{color:var(--ta)}.zp small{color:#98A1B3}' +
     '.zl-mark{display:block;width:84px;height:84px;margin:0 auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}.zl-mark svg{display:block;width:100%;height:100%;border-radius:22%}' +
     'html.zlk .bpwm{color:#fff4dc;text-shadow:0 2px 0 #4a2a14}html.zlk .bpwm span{color:#ffd35a}html.zlp .zl-other{color:#fff}';
   document.head.appendChild(st);
@@ -389,6 +402,16 @@
     r3.apply(this, arguments);
     try {
       var H = document.documentElement, out = net() && TOK && BP.out && /^(bphome|bpfind|bpmake|bwwho|bwfan|bpkids|bpdel)$/.test(view), k = look();
+      /* while a team opens from My teams: the full loading screen */
+      var tl = document.getElementById('zteamload');
+      if (net() && BP.busy && BP.out) {
+        if (!tl || tl.dataset.id !== BP.busy) { if (tl) tl.remove(); tl = document.createElement('div'); tl.id = 'zteamload'; tl.dataset.id = BP.busy; tl.innerHTML = teamLoadHTML(BP.busy); document.body.appendChild(tl); }
+      } else if (tl && !window.zLeaving) tl.remove();
+      /* team colors only inside a team: Who's here, loading, sign-in and My teams stay Basepaths */
+      if (window.ZTC) {
+        var inTeam = !net() || (ME && !BP.out && view !== 'auth' && view !== 'zlaunch' && !booting);
+        H.classList.toggle('ztc', !!inTeam); H.classList.toggle(window.ZTC.style, !!inTeam);
+      }
       H.classList.toggle('zlk', !!out && k.aud === 'kid');
       H.classList.toggle('zlp', !!out && k.aud === 'par');
       if (out) {
