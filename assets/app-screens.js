@@ -122,7 +122,7 @@
 (function () {
   if (typeof teamHTML !== 'function') return;
   var I = '../assets/img/', prev = teamHTML;
-  var TABS = [['players', 'team-logo', 'Players'], ['act', 'cat/run', 'Activity'], ['cal', 'scoreboard', 'Calendar'], ['watch', 'cat/film', 'Watch time'], ['master', 'binder', 'Masterfile'], ['money', 'coin', 'Money'], ['meet', 'cat/iq', 'Meetings'], ['book', 'museum', 'Playbook'], ['assign', 'cat/goal', 'Assign'], ['settings', 'cat/star', 'Team']];
+  var TABS = [['players', 'team-logo', 'Players'], ['hw', 'chest', 'Homework'], ['act', 'cat/run', 'Activity'], ['cal', 'scoreboard', 'Calendar'], ['watch', 'cat/film', 'Watch time'], ['master', 'binder', 'Masterfile'], ['money', 'coin', 'Money'], ['meet', 'cat/iq', 'Meetings'], ['book', 'museum', 'Playbook'], ['assign', 'cat/goal', 'Assign'], ['settings', 'cat/star', 'Team']];
   function safe(f) { try { return f(); } catch (e) { return ''; } }
   /* the content of any tab except Players comes from the app's own panels */
   function tabBody(html) {
@@ -163,6 +163,7 @@
         }).join(''));
     } else if (ct === 'act') body = window.zActHTML ? zActHTML() : '';
     else if (ct === 'cal') body = window.zCalHTML ? zCalHTML() : '';
+    else if (ct === 'hw') body = window.zHwHTML ? zHwHTML() : '';
     else if (ct === 'watch') body = window.zWatchHTML ? zWatchHTML() : '';
     else if (ct === 'meet') body = window.zMeetHTML ? zMeetHTML() : '';
     else if (ct === 'book') body = window.zBookHTML ? zBookHTML() : '';
