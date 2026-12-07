@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="bp-build" content="20261207224008">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3c1e0c">
+<title>Parents chat · Basepaths</title>
+<meta name="description" content="BigDawgz 12U parents-only group chat.">
+<link rel="icon" href="../assets/img/team-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/wip.css">
+<style>
+/* Sponsor page: the 2027 sponsorship sheet in the painted park style. Scrolls, unlike the other wip pages. */
+html,body{height:auto;min-height:100%}
+.app{height:auto;min-height:100dvh;overflow:visible;justify-content:flex-start;padding-top:calc(env(safe-area-inset-top, 0px) + 84px);padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 32px)}
+.fill{position:fixed;inset:-40px;z-index:-1}
+.back{position:fixed}
+.panel{margin-top:56px;max-width:440px;text-align:left}
+.panel h1,.panel>p.lead,.panel .tag{text-align:center}
+.panel .tag{display:grid;width:230px}
+h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
+.lead{font-size:16.5px}
+.tier{position:relative;margin:0 0 10px;padding:14px 14px 12px;border-radius:18px;background:rgba(40,20,8,.28);box-shadow:inset 0 0 0 2px rgba(255,232,190,.12)}
+.tier.top{background:linear-gradient(180deg,rgba(255,214,90,.22),rgba(40,20,8,.28));box-shadow:inset 0 0 0 2px #e9b949}
+.tier .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.tier .hd img{width:40px;height:40px;object-fit:contain;flex:none}
+.tier .nm{font-weight:700;font-size:19px;line-height:1.1}
+.tier .nm small{display:block;font-weight:600;font-size:12.5px;color:#ffe27a;letter-spacing:.02em}
+.tier .pr{margin-left:auto;font-weight:700;font-size:24px;color:#ffe27a;text-shadow:0 2px 0 #4a2a14}
+.tier ul{margin:0;gap:5px}
+.tier li{padding:6px 10px;font-size:14.5px;background:rgba(40,20,8,.22)}
+.tier li::before{content:"";width:8px;height:8px;border-radius:50%;background:#ffe27a;flex:none}
+.steps{counter-reset:s;margin:0 0 14px}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ffe27a;color:#4a2a14;font-weight:700;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin:0 0 10px;padding:10px 16px;border:0;border-radius:16px;font:700 17px Fredoka,system-ui,sans-serif;color:#4a2a14;background:#ffe27a;box-shadow:0 4px 0 #b8862a;cursor:pointer;text-align:center}
+.btn.alt{background:rgba(40,20,8,.35);color:#fff4dc;box-shadow:inset 0 0 0 2px rgba(255,232,190,.35)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b8862a}
+.btn:focus-visible{outline:3px solid #fff4dc;outline-offset:3px}
+.mail{display:block;text-align:center;font-weight:600;font-size:17px;color:#ffe27a;text-decoration:underline;margin:0 0 14px;word-break:break-all}
+.note{font-size:14px;color:#f3e2c0;text-align:center;margin:4px 0 0}
+.ideas li{font-size:14.5px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom, 0px) + 24px);transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:#2a1608;color:#fff4dc;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+
+.app{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
+.panel{max-width:520px;margin-top:40px}
+.sub{text-align:center;font-size:14px;color:#f3e2c0;margin:0 0 12px}
+#msgs{display:flex;flex-direction:column;gap:8px;min-height:40vh}
+.m{max-width:85%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:rgba(40,20,8,.4);align-self:flex-start}
+.m.me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:#ffe27a;color:#4a2a14}
+.m .by{display:block;font-size:12.5px;font-weight:700;color:#ffe27a;margin-bottom:2px}
+.m .tx{font-size:16px;line-height:1.35;white-space:pre-wrap;word-break:break-word}
+.m .tm{display:block;font-size:11.5px;opacity:.75;margin-top:3px;text-align:right}
+.m .del{border:0;background:none;font:600 11.5px Fredoka,system-ui,sans-serif;color:inherit;opacity:.75;text-decoration:underline;cursor:pointer;margin-left:6px;padding:2px}
+.day{align-self:center;font-size:12.5px;font-weight:600;color:#f3e2c0;padding:2px 10px;border-radius:999px;background:rgba(40,20,8,.3);margin:6px 0 2px}
+.empty{text-align:center;color:#f3e2c0;font-size:15px;margin:30px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:rgba(42,22,8,.94);box-shadow:0 -4px 16px rgba(0,0,0,.35)}
+.bar textarea{flex:1;min-height:46px;max-height:140px;resize:none;padding:11px 14px;border:0;border-radius:16px;font:500 16px Fredoka,system-ui,sans-serif;color:#4a2a14;background:#fff4dc}
+.bar button{flex:none;min-width:72px;min-height:46px;border:0;border-radius:16px;font:700 16px Fredoka,system-ui,sans-serif;color:#4a2a14;background:#ffe27a;cursor:pointer}
+.bar button:disabled{opacity:.5}
+.bar[hidden]{display:none}
+</style>
+</head>
+<body>
+<main class="app">
+  <img class="fill" src="../assets/img/park.jpg" alt="">
+  <a class="back" id="back" href="../app/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</a>
+  <section class="panel">
+    <h1>Parents chat</h1>
+    <p class="sub">🔒 Only BigDawgz parents can see this. Players and coaches can't.</p>
+    <div id="msgs" aria-live="polite"><p class="empty">Loading…</p></div>
+  </section>
+</main>
+<form class="bar" id="bar" hidden>
+  <textarea id="tx" rows="1" maxlength="1000" placeholder="Message the parents" aria-label="Message"></textarea>
+  <button type="submit" id="send">Send</button>
+</form>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  var CFG = { url: 'https://xyteghqsegpbywmylmdz.supabase.co', key: 'sb_publishable_pEL9sXmNbJ1fOln4-3qnRA_5gGxcnFV' };
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  var tok = ls('dz-mirror-tok') || ls('dz-token');
+  var M = [], last = 0, me = null, timer = null, busy = false;
+  var box = document.getElementById('msgs'), bar = document.getElementById('bar'), tx = document.getElementById('tx'), toast = document.getElementById('toast');
+  function say(s) { toast.textContent = s; toast.classList.add('on'); setTimeout(function () { toast.classList.remove('on'); }, 2600); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  async function rpc(fn, args) {
+    var r = await fetch(CFG.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ p_tok: tok }, args || {})) });
+    var t = await r.text(), j = null; try { j = JSON.parse(t); } catch (e) {}
+    if (!r.ok) { var e = new Error((j && j.message) || t || 'error'); e.code = (j && j.code) || r.status; throw e; }
+    return j;
+  }
+  function stop(msg) { box.innerHTML = '<p class="empty">' + msg + '</p>'; bar.hidden = true; clearInterval(timer); }
+  function dayOf(d) { var t = new Date(d), n = new Date(), y = new Date(Date.now() - 864e5);
+    if (t.toDateString() === n.toDateString()) return 'Today'; if (t.toDateString() === y.toDateString()) return 'Yesterday';
+    return t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+  function draw() {
+    if (!M.length) { box.innerHTML = '<p class="empty">No messages yet. Say hi to the other parents 👋</p>'; return; }
+    var nearBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 120, h = '', cur = '';
+    M.forEach(function (m) {
+      var d = dayOf(m.at); if (d !== cur) { cur = d; h += '<div class="day">' + d + '</div>'; }
+      var t = new Date(m.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      h += '<div class="m' + (m.mine ? ' me' : '') + '">' + (m.mine ? '' : '<span class="by">' + esc(m.by) + '</span>') + '<span class="tx">' + esc(m.body) + '</span>' +
+        '<span class="tm">' + t + (m.mine ? '<button class="del" type="button" data-id="' + m.id + '">Delete</button>' : '') + '</span></div>';
+    });
+    box.innerHTML = h;
+    if (nearBottom || draw.first) { window.scrollTo(0, document.body.scrollHeight); draw.first = false; }
+  }
+  draw.first = true;
+  async function pull(full) {
+    if (busy) return; busy = true;
+    try {
+      var r = await rpc('dz_pchat_get', { p_after: full ? 0 : last });
+      me = r.me; bar.hidden = false;
+      if (full) M = r.msgs || []; else M = M.concat(r.msgs || []);
+      if (M.length) last = M[M.length - 1].id;
+      if (full || (r.msgs || []).length) draw();
+      try { localStorage.setItem('bd_pchat_seen', String(last)); } catch (e) {}
+    } catch (e) {
+      if (/parents_only/.test(e.message)) stop('This chat is only for parents. Players and coaches can\u2019t see it.');
+      else if (/signed_out|no_team|not_on_team/.test(e.message)) stop('Sign in to Basepaths as a parent, then open the chat from the app.');
+      else if (/dz_pchat_get|PGRST202/.test(e.message + ' ' + e.code) || e.code === 404) stop('The parents chat isn\u2019t switched on yet. Your coach needs to finish setting it up.');
+      else if (!M.length) stop('Can\u2019t reach the chat right now. Check your connection.');
+    }
+    busy = false;
+  }
+  bar.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var v = tx.value.trim(); if (!v) return;
+    var b = document.getElementById('send'); b.disabled = true;
+    try { await rpc('dz_pchat_send', { p_body: v }); tx.value = ''; tx.style.height = ''; draw.first = true; await pull(false); }
+    catch (x) { say(/slow_down/.test(x.message) ? 'Slow down a little' : 'Not sent. Check your connection.'); }
+    b.disabled = false;
+  });
+  tx.addEventListener('input', function () { tx.style.height = 'auto'; tx.style.height = Math.min(140, tx.scrollHeight) + 'px'; });
+  box.addEventListener('click', async function (e) {
+    var b = e.target.closest('.del'); if (!b) return;
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; return; }
+    try { await rpc('dz_pchat_del', { p_id: +b.dataset.id }); M = M.filter(function (m) { return m.id !== +b.dataset.id; }); draw(); } catch (x) { say('Not deleted. Try again.'); }
+  });
+  var back = document.getElementById('back');
+  back.addEventListener('click', function (e) {
+    if (document.referrer && document.referrer.indexOf(location.origin) === 0 && history.length > 1) { e.preventDefault(); history.back(); }
+  });
+  if (!tok || location.protocol === 'file:') { stop('Sign in to Basepaths as a parent, then open the chat from the app.'); return; }
+  pull(true);
+  var n = 0; timer = setInterval(function () { if (!document.hidden) pull(++n % 12 === 0); }, 5000);   /* a full refresh every minute picks up deleted messages */
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(false); });
+})();
+</script>
+<script src="../assets/auto-update.js"></script>
+</body>
+</html>
