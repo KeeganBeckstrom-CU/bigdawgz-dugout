@@ -58,3 +58,8 @@ Assign uses a due-date picker (no "due in N days"); tap-to-open packs with sprea
 - Swap the new app in for the live one when Keegan says it's ready.
 - Other screens not yet redesigned beyond the theme: Scoreboard/schedule, Locker, Coach's View inner tabs, Film Room page.
 - NIL note: the cards use real MLB players' names; fine for the team, but selling it would need licenses (MLB + MLBPA) or fictional/BigDawgz players.
+
+## Dec 7, 2026 changes (live app)
+- **Sponsor page** `sponsor/index.html`: the 2027 sponsorship levels (from the Drive sheet), email the team, share link, tips for parents. Only the team gmail is shown (no personal emails on the public page).
+- `assets/sponsor-card.js` (loads after nov30.js): sponsor card at the top of a parent's Payments and bottom of My Player; `zSponHTML` for Coach's View → **Sponsors**; removes the old app's Families button from the Coach's View tab row.
+- **Coach's View tabs** (`assets/app-screens.js`): Players, Homework, Activity, Sponsors, Calendar, Meetings, Playbook, Team. Watch time is a sub-tab of Activity; Masterfile, Money and Families (online only) are sub-tabs of Team. Assign tab removed (`ct:assign` links still open it).
