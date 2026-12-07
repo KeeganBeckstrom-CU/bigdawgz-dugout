@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="bp-build" content="20261207215659">
+<head><meta name="bp-build" content="20261207221432">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3c1e0c">
-<title>Businesses to ask · Basepaths</title>
+<title>Sponsor tracker · Basepaths</title>
 <meta name="description" content="Local businesses BigDawgz families can ask to sponsor the 2027 Cooperstown trip.">
 <link rel="icon" href="../../assets/img/team-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -76,6 +76,25 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
 .lvb{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;margin:0 0 8px;padding:8px 16px;border:0;border-radius:14px;font:600 16px Fredoka,system-ui,sans-serif;color:#4a2a14;background:#ffe27a;text-decoration:none;cursor:pointer}
 .lvb[aria-pressed=true]{box-shadow:inset 0 0 0 3px #4a2a14}
 .lvb.ghost{justify-content:center;background:rgba(40,20,8,.35);color:#fff4dc}
+.how{margin:0 0 12px;padding:10px 14px;border-radius:16px;background:rgba(40,20,8,.28);font-size:14.5px}
+.how ol{margin:6px 0 0;padding-left:20px}.how li{display:list-item;margin:3px 0;padding:0;background:none}.how li::before{display:none}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.sum div{padding:10px 6px;border-radius:14px;text-align:center;background:rgba(40,20,8,.3)}
+.sum b{display:block;font-size:22px;color:#ffe27a}.sum span{font-size:12.5px;color:#f3e2c0}
+.mode{font-size:13.5px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:rgba(255,120,80,.22)}
+.tabs .chip{font-size:14.5px}
+.addb{margin:0 0 12px}
+.addf{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin:0 0 12px}
+.addf input{min-height:46px;padding:8px 12px;border:0;border-radius:12px;font:600 16px Fredoka,system-ui,sans-serif;color:#4a2a14;background:#fff4dc;min-width:0}
+.addf button{min-height:46px;padding:0 14px;border:0;border-radius:12px;font:700 15px Fredoka,system-ui,sans-serif;background:#ffe27a;color:#4a2a14;cursor:pointer}
+.addf .ghost{background:rgba(40,20,8,.35);color:#fff4dc}
+.biz.st-won{box-shadow:inset 0 0 0 2px #e9b949;background:linear-gradient(180deg,rgba(255,214,90,.18),rgba(40,20,8,.32))}
+.biz .lv.won{background:#ffe27a}.biz .lv.work{background:#9fd6ff}.biz .lv.no{background:#d9c7b0}
+.biz .fam{font-size:14px;font-weight:600;color:#ffe27a;margin:2px 0 4px}
+.biz details{margin:4px 0 0}.biz summary{cursor:pointer;font-weight:600;font-size:14.5px;color:#ffe27a;padding:6px 0;min-height:32px}
+.biz .lock{font-size:13.5px;margin:8px 0 0;color:#f3e2c0}
+.st button.gold{background:#ffe27a;color:#4a2a14}
+.lnk{display:block;margin:8px auto 0;padding:6px;border:0;background:none;font:600 13.5px Fredoka,system-ui,sans-serif;color:#f3e2c0;text-decoration:underline;cursor:pointer}
 .st{display:flex;gap:6px;margin-top:8px}
 .st button{flex:1;min-height:36px;border:0;border-radius:10px;font:600 13.5px Fredoka,system-ui,sans-serif;color:#fff4dc;background:rgba(40,20,8,.3);cursor:pointer}
 .st button[aria-pressed=true]{background:#fff4dc;color:#4a2a14}
@@ -88,17 +107,19 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
   <section class="panel">
     <img class="hero" src="../../assets/img/chest-open.png" alt="">
     <div class="tag"><img src="../../assets/img/plank.png" alt=""><span>Sponsors · For families</span></div>
-    <h1>Businesses to ask</h1>
-    <p class="lead">Local businesses near TOCA Wixom that are a good fit to sponsor our Cooperstown trip. Tap a business to call, email, get directions or send them our sponsor page.</p>
-    <p class="note" style="margin-bottom:14px">A business you already know is your best bet. Hours can change, so call first if you plan to stop in.</p>
-    <div id="off"></div>
-    <h2>Businesses to ask</h2>
+    <h1>Sponsor tracker</h1>
+    <p class="lead">Pick a local business, ask them to sponsor our Cooperstown trip, and track it here. Every family sees who is working on which business, so no one gets asked twice.</p>
+    <div class="how"><b>How it works</b><ol><li>Find a business in <b>To ask</b> and tap <b>I'm asking</b>. It moves to In progress with your family's name.</li><li>When they say yes, tap <b>★ Secured</b> and pick their level.</li><li>If they pass, tap <b>Not interested</b>.</li></ol></div>
+    <div class="sum" id="sum"></div>
+    <p class="mode" id="mode" hidden></p>
+    <div class="chips tabs" id="tabs" role="tablist" aria-label="Sponsor status"></div>
+    <div id="addw"></div>
     <input class="srch" id="q" type="search" placeholder="Search by name or town" aria-label="Search businesses">
     <div class="chips" id="cats" role="group" aria-label="Filter by type"></div>
     <div class="chips" id="sorts" role="group" aria-label="Sort"></div>
     <p class="cnt" id="cnt"></p>
     <div id="list"></div>
-    <p class="note">Info comes from each business's website and public maps, gathered December 2026. Your "asked" marks stay on this phone only.</p>
+    <p class="note">Business info comes from each business's website and public maps, gathered December 2026. Hours can change, so call first if you plan to stop in.</p>
   </section>
 </main>
 <div class="sheet" id="sheet"></div>
@@ -106,141 +127,230 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
 <script src="../../assets/sponsor-list.js"></script>
 <script>
 (function () {
-  var D = window.BD_PROSPECTS || [];
-  var KEY = 'bd_spon_ask_v1';
-  var mark = {}; try { mark = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-  var cat = 'All', sort = 'Closest', q = '';
-  var CATS = ['All', 'My list'].concat(Array.from(new Set(D.map(function (x) { return x.c; }))).sort());
-  var LV = { 'Home Run': 4, 'Triple': 3, 'Double': 2, 'Single': 1, 'In-kind': 0 };
-  var PRICE = { 'Home Run': 'Home Run $1,000', 'Triple': 'Triple $500', 'Double': 'Double $250', 'Single': 'Single $100', 'In-kind': 'In-kind' };
-  var ST = [['ask', 'Asking'], ['off', 'Official Sponsor'], ['no', 'Not now']];
+  var D = (window.BD_PROSPECTS || []).slice();
+  var CFG = { url: 'https://xyteghqsegpbywmylmdz.supabase.co', key: 'sb_publishable_pEL9sXmNbJ1fOln4-3qnRA_5gGxcnFV' };
+  var LOCAL = 'bd_spon_local_v2', OLD = 'bd_spon_ask_v1', TEAM = 'bigdawgztravelball@gmail.com';
   var LEVELS = ['Home Run', 'Triple', 'Double', 'Single', 'Grand Slam', 'In-kind'];
   var PR = { 'Home Run': '$1,000', 'Triple': '$500', 'Double': '$250', 'Single': '$100', 'Grand Slam': 'Custom', 'In-kind': 'Gear or services' };
-  var TEAM = 'bigdawgztravelball@gmail.com';
-  /* the team's Official Sponsors list, from the team app's copy on this phone (kept by the coach in Coach's View → Sponsors) */
-  var team = []; try { var mm = JSON.parse(localStorage.getItem('dugout12u-v3') || 'null'); if (mm && Array.isArray(mm.spons)) team = mm.spons; } catch (e) {}
-  var isCoach = false; try { isCoach = mm && mm.who === 'coach'; } catch (e) {}
-  if (mark) Object.keys(mark).forEach(function (n) { if (mark[n] === 'yes') delete mark[n]; });   /* old "Said yes" marks: pick a level again */
-  function lv(n) { var m = mark[n]; return m && m.indexOf('off:') === 0 ? m.slice(4) : ''; }
-  function teamLv(n) { var x = team.filter(function (y) { return y.n.toLowerCase() === n.toLowerCase(); })[0]; return x ? x.t : ''; }
+  var AMT = { 'Home Run': 1000, 'Triple': 500, 'Double': 250, 'Single': 100 };
+  var RANK = { 'Home Run': 4, 'Triple': 3, 'Double': 2, 'Single': 1, 'In-kind': 0 };
   var SPON = new URL('../', location.href).href;
-  function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function chips(el, arr, cur, fn) {
-    el.innerHTML = arr.map(function (c) { return '<button class="chip" type="button" aria-pressed="' + (c === cur) + '">' + esc(c) + '</button>'; }).join('');
+  var TABS = [['ask', 'To ask'], ['work', 'In progress'], ['won', '★ Secured'], ['no', 'Not interested'], ['hid', 'Removed']];
+  var tab = 'ask', cat = 'All', sort = 'Closest', q = '', adding = false;
+  var mode = 'local', me = { role: 'parent', family: 'Your family' }, R = {};   /* R: lower name -> row */
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function J(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var mirror = J(ls('dugout12u-v3')) || {};
+  var tok = ls('dz-mirror-tok') || ls('dz-token');
+
+  /* ---------- data: the team's shared list (server), or this phone only ---------- */
+  async function rpc(fn, args) {
+    var r = await fetch(CFG.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+    var t = await r.text(), j = J(t);
+    if (!r.ok) { var e = new Error((j && (j.message || j.hint)) || t || 'error'); e.code = (j && j.code) || r.status; throw e; }
+    return j;
+  }
+  function setRows(rows) { R = {}; (rows || []).forEach(function (x) { R[x.n.toLowerCase()] = x; }); }
+  function localRows() {
+    var L = J(ls(LOCAL));
+    if (!L) {   /* first time: bring over marks from the earlier version of this page */
+      L = []; var o = J(ls(OLD)) || {};
+      Object.keys(o).forEach(function (n) { var v = o[n]; L.push({ n: n, st: v === 'no' ? 'no' : /^off:/.test(v) ? 'won' : 'work', lv: /^off:/.test(v) ? v.slice(4) : null, fam: 'Your family', mine: true }); });
+    }
+    return L;
+  }
+  function saveLocal() { try { localStorage.setItem(LOCAL, JSON.stringify(Object.keys(R).map(function (k) { return R[k]; }))); } catch (e) {} }
+  async function load() {
+    if (tok && !/^file:/.test(location.protocol)) {
+      try { var r = await rpc('dz_spon_get', { p_tok: tok }); mode = 'team'; me = r.me; setRows(r.rows); return; }
+      catch (e) { mode = /dz_spon_get|PGRST202|404/.test(e.message + ' ' + e.code) ? 'nosql' : (/signed_out|no_team|not_on_team/.test(e.message) ? 'signin' : 'offline'); }
+    } else mode = 'signin';
+    me = { role: mirror.who === 'coach' ? 'coach' : 'parent', family: 'Your family' };
+    setRows(localRows());
+  }
+  async function act(fn, args, local) {
+    if (mode === 'team') {
+      try { await rpc(fn, Object.assign({ p_tok: tok }, args)); await load(); draw(); return true; }
+      catch (e) { var m = /taken:(.*)/.exec(e.message); say(m ? m[1] + ' is already working on this one' : 'Not saved. Check your connection.'); await load(); draw(); return false; }
+    }
+    local(); saveLocal(); draw(); return true;
+  }
+  function setStatus(n, st, lv) {
+    return act('dz_spon_set', { p_name: n, p_status: st, p_level: lv || null }, function () {
+      var k = n.toLowerCase(), r = R[k] || { n: n };
+      r.st = st; r.lv = st === 'won' ? lv : null; r.fam = st ? me.family : null; r.mine = !!st;
+      R[k] = r;
+    });
+  }
+  function biz(a, n) {
+    return act('dz_spon_biz', { p_action: a, p_name: n }, function () {
+      var k = n.toLowerCase(), r = R[k] || { n: n };
+      if (a === 'add') { r.add = true; r.addBy = me.family; r.hid = false; R[k] = r; }
+      else if (a === 'drop') delete R[k];
+      else { r.hid = a === 'hide'; R[k] = r; }
+    });
+  }
+
+  /* ---------- view ---------- */
+  function rowOf(x) { return R[x.n.toLowerCase()] || {}; }
+  function all() {
+    var known = {}, L = D.map(function (x) { known[x.n.toLowerCase()] = 1; return x; });
+    Object.keys(R).forEach(function (k) { var r = R[k]; if (r.add && !known[k]) L.push({ n: r.n, c: 'Added by families', t: '', mi: 99, added: true, addBy: r.addBy }); });
+    return L;
+  }
+  function where(x) { var r = rowOf(x); if (r.hid) return 'hid'; return r.st || 'ask'; }
+  function locked(r) { return r.st && !r.mine && me.role !== 'coach' && mode === 'team'; }
+  function chips(el, arr, cur, fn, lab) {
+    el.innerHTML = arr.map(function (c) { return '<button class="chip" type="button" aria-pressed="' + (c === cur) + '">' + esc(lab ? lab(c) : c) + '</button>'; }).join('');
     Array.prototype.forEach.call(el.children, function (b, i) { b.onclick = function () { fn(arr[i]); }; });
   }
-  function card(x, i) {
-    var tel = (x.p || '').replace(/[^0-9]/g, '');
-    var maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(x.n + ', ' + x.a);
-    var host = ''; try { host = new URL(x.w).hostname.replace(/^www\./, ''); } catch (e) {}
-    var off = teamLv(x.n);
-    var r = '<article class="biz' + (off ? ' off' : '') + '"><div class="top"><div class="nm">' + esc(x.n) + '</div><span class="lv">' + (off ? '★ Official · ' + esc(off) : 'Ask: ' + esc(PRICE[x.t])) + '</span></div>';
-    r += '<div class="meta">' + esc(x.c) + ' · ' + x.mi.toFixed(1) + ' mi from TOCA</div>';
-    r += '<div class="row"><b>Address</b><a href="' + maps + '" target="_blank" rel="noopener">' + esc(x.a) + '</a></div>';
-    r += '<div class="row"><b>Hours</b><span>' + esc(x.h || 'Not posted. Call or check their website.') + '</span></div>';
-    if (x.p) r += '<div class="row"><b>Phone</b><a href="tel:' + tel + '">' + esc(x.p) + '</a></div>';
-    if (x.e) r += '<div class="row"><b>Email</b><a href="mailto:' + esc(x.e) + '">' + esc(x.e) + '</a></div>';
-    if (x.w) r += '<div class="row"><b>Website</b><a href="' + esc(x.w) + '" target="_blank" rel="noopener">' + esc(host) + '</a></div>';
-    var soc = [];
-    if (x.fb) soc.push('<a href="' + esc(x.fb) + '" target="_blank" rel="noopener">Facebook</a>');
-    if (x.ig) soc.push('<a href="' + esc(x.ig) + '" target="_blank" rel="noopener">Instagram</a>');
-    if (x.ct) soc.push('<a href="' + esc(x.ct) + '" target="_blank" rel="noopener">Contact form</a>');
-    if (x.g) soc.push('<a href="' + esc(x.g) + '" target="_blank" rel="noopener">Giving page</a>');
-    if (soc.length) r += '<div class="row"><b>Online</b><span>' + soc.join(' · ') + '</span></div>';
-    r = r.replace('<div class="row"><b>Address', '<p class="why">' + esc(x.why) + '</p><div class="row"><b>Address');
-    if (x.note) r += '<p class="warn">' + esc(x.note) + '</p>';
-    r += '<div class="acts">';
-    if (x.p) r += '<a href="tel:' + tel + '">Call</a>';
-    if (x.e) r += '<a href="mailto:' + esc(x.e) + '?subject=' + encodeURIComponent('Sponsoring the BigDawgz 12U') + '&body=' + encodeURIComponent('Hi,\n\nMy child plays for the BigDawgz 12U travel baseball team in Walled Lake/Novi/Wixom. We are raising money for our trip to Cooperstown in summer 2027 and would love to have ' + x.n + ' as a sponsor. Levels start at $100.\n\nHere is our sponsor page: ' + SPON + '\n\nThank you!') + '">Email</a>';
-    r += '<a class="ghost" href="' + maps + '" target="_blank" rel="noopener">Directions</a>';
-    r += '<button class="ghost" type="button" data-share="' + i + '">Send our page</button></div>';
-    r += '<div class="st" role="group" aria-label="My status">' + ST.map(function (s) { var on = s[0] === 'off' ? !!lv(x.n) : mark[x.n] === s[0]; return '<button type="button" data-st="' + i + '" data-v="' + s[0] + '" aria-pressed="' + on + '">' + (s[0] === 'off' && lv(x.n) ? '★ ' + esc(lv(x.n)) : s[1]) + '</button>'; }).join('') + '</div>';
-    return r + '</article>';
+  function badge(x, r) {
+    if (r.st === 'won') return '<span class="lv won">★ ' + esc(r.lv || 'Secured') + '</span>';
+    if (r.st === 'work') return '<span class="lv work">In progress</span>';
+    if (r.st === 'no') return '<span class="lv no">Not interested</span>';
+    return x.t ? '<span class="lv">Ask: ' + esc(x.t === 'In-kind' ? 'In-kind' : x.t + ' ' + PR[x.t]) + '</span>' : '';
+  }
+  function card(x) {
+    var r = rowOf(x), i = esc(x.n);
+    var h = '<article class="biz st-' + (r.st || 'ask') + '"><div class="top"><div class="nm">' + esc(x.n) + '</div>' + badge(x, r) + '</div>';
+    if (r.st) h += '<div class="fam">' + (r.st === 'won' ? 'Secured by ' : r.st === 'work' ? 'Being asked by ' : 'Asked by ') + esc(r.fam || 'a family') + (r.mine && mode === 'team' ? ' (you)' : '') + '</div>';
+    if (x.added) h += '<div class="meta">Added by ' + esc(x.addBy || 'a family') + '</div>';
+    else {
+      var tel = (x.p || '').replace(/[^0-9]/g, '');
+      var maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(x.n + ', ' + x.a);
+      var host = ''; try { host = new URL(x.w).hostname.replace(/^www\./, ''); } catch (e) {}
+      h += '<div class="meta">' + esc(x.c) + ' · ' + x.mi.toFixed(1) + ' mi from TOCA</div><p class="why">' + esc(x.why) + '</p>';
+      h += '<details><summary>Contact info, hours and address</summary>';
+      h += '<div class="row"><b>Address</b><a href="' + maps + '" target="_blank" rel="noopener">' + esc(x.a) + '</a></div>';
+      h += '<div class="row"><b>Hours</b><span>' + esc(x.h || 'Not posted. Call or check their website.') + '</span></div>';
+      if (x.p) h += '<div class="row"><b>Phone</b><a href="tel:' + tel + '">' + esc(x.p) + '</a></div>';
+      if (x.e) h += '<div class="row"><b>Email</b><a href="mailto:' + esc(x.e) + '">' + esc(x.e) + '</a></div>';
+      if (x.w) h += '<div class="row"><b>Website</b><a href="' + esc(x.w) + '" target="_blank" rel="noopener">' + esc(host) + '</a></div>';
+      var soc = [];
+      if (x.fb) soc.push('<a href="' + esc(x.fb) + '" target="_blank" rel="noopener">Facebook</a>');
+      if (x.ig) soc.push('<a href="' + esc(x.ig) + '" target="_blank" rel="noopener">Instagram</a>');
+      if (x.ct) soc.push('<a href="' + esc(x.ct) + '" target="_blank" rel="noopener">Contact form</a>');
+      if (x.g) soc.push('<a href="' + esc(x.g) + '" target="_blank" rel="noopener">Giving page</a>');
+      if (soc.length) h += '<div class="row"><b>Online</b><span>' + soc.join(' · ') + '</span></div>';
+      h += '<div class="acts">';
+      if (x.p) h += '<a href="tel:' + tel + '">Call</a>';
+      if (x.e) h += '<a href="mailto:' + esc(x.e) + '?subject=' + encodeURIComponent('Sponsoring the BigDawgz 12U') + '&body=' + encodeURIComponent('Hi,\n\nMy child plays for the BigDawgz 12U travel baseball team in Walled Lake/Novi/Wixom. We are raising money for our trip to Cooperstown in summer 2027 and would love to have ' + x.n + ' as a sponsor. Levels start at $100.\n\nHere is our sponsor page: ' + SPON + '\n\nThank you!') + '">Email</a>';
+      h += '<a class="ghost" href="' + maps + '" target="_blank" rel="noopener">Directions</a></div></details>';
+      if (x.note) h += '<p class="warn">' + esc(x.note) + '</p>';
+    }
+    h += '<div class="acts"><button class="ghost" type="button" data-do="share" data-n="' + i + '">Send them our sponsor page</button></div>';
+    if (r.hid) h += '<div class="st"><button type="button" data-do="show" data-n="' + i + '">Put back on the list</button></div>';
+    else if (locked(r)) h += '<p class="lock">🔒 ' + esc(r.fam) + ' has this one. Only they or the coach can change it.</p>';
+    else {
+      h += '<div class="st">';
+      if (r.st !== 'work') h += '<button type="button" data-do="work" data-n="' + i + '">' + (r.st ? 'Back to in progress' : "I'm asking") + '</button>';
+      h += '<button type="button" class="gold" data-do="won" data-n="' + i + '">' + (r.st === 'won' ? 'Change level' : '★ Secured') + '</button>';
+      if (r.st !== 'no') h += '<button type="button" data-do="no" data-n="' + i + '">Not interested</button>';
+      h += '</div>';
+      if (r.st) h += '<button class="lnk" type="button" data-do="clear" data-n="' + i + '">Move back to To ask</button>';
+    }
+    if (me.role === 'coach' && !r.hid && !x.added) h += '<button class="lnk" type="button" data-do="hide" data-n="' + i + '">Remove from the list (coach)</button>';
+    if (x.added && (me.role === 'coach' || x.addBy === me.family)) h += '<button class="lnk" type="button" data-do="drop" data-n="' + i + '">Delete this business</button>';
+    return h + '</article>';
   }
   function draw() {
-    chips(document.getElementById('cats'), CATS, cat, function (c) { cat = c; draw(); });
+    var A = all(), by = { ask: [], work: [], won: [], no: [], hid: [] };
+    A.forEach(function (x) { by[where(x)].push(x); });
+    var won = by.won.map(rowOf), sum = won.reduce(function (s, r) { return s + (AMT[r.lv] || 0); }, 0);
+    document.getElementById('sum').innerHTML =
+      '<div><b>' + by.won.length + '</b><span>Secured</span></div><div><b>$' + sum.toLocaleString() + '</b><span>Pledged</span></div><div><b>' + by.work.length + '</b><span>In progress</span></div>';
+    var m = document.getElementById('mode');
+    m.hidden = mode === 'team';
+    m.textContent = mode === 'nosql' ? 'Sharing with the team isn’t switched on yet, so for now your marks save on this phone only.'
+      : mode === 'signin' ? 'Open this page from the Basepaths app (signed in) to share with the team. For now your marks save on this phone only.'
+      : 'Couldn’t reach the team list. Your marks save on this phone for now.';
+    var T = TABS.filter(function (t) { return t[0] !== 'hid' || (me.role === 'coach' && by.hid.length); });
+    chips(document.getElementById('tabs'), T.map(function (t) { return t[0]; }), tab, function (t) { tab = t; adding = false; draw(); },
+      function (k) { var t = TABS.filter(function (x) { return x[0] === k; })[0]; return t[1] + ' ' + by[k].length; });
+    var cats = ['All'].concat(Array.from(new Set(by[tab].map(function (x) { return x.c; }))).sort());
+    if (cats.indexOf(cat) < 0) cat = 'All';
+    chips(document.getElementById('cats'), cats, cat, function (c) { cat = c; draw(); });
     chips(document.getElementById('sorts'), ['Closest', 'Biggest ask', 'A to Z'], sort, function (s) { sort = s; draw(); });
+    var aw = document.getElementById('addw');
+    aw.innerHTML = tab !== 'ask' ? '' : adding
+      ? '<div class="addf"><input id="addn" maxlength="120" placeholder="Business name" autocomplete="off"><button type="button" data-do="addgo">Add</button><button type="button" class="ghost" data-do="addx">Cancel</button></div>'
+      : '<button class="btn alt addb" type="button" data-do="addopen">+ Add a business you know</button>';
     var t = q.toLowerCase();
-    var L = D.map(function (x, i) { return [x, i]; }).filter(function (p) {
-      var x = p[0];
-      if (cat === 'My list') { if (!mark[x.n]) return false; } else if (cat !== 'All' && x.c !== cat) return false;
-      return !t || (x.n + ' ' + x.a + ' ' + x.c).toLowerCase().indexOf(t) >= 0;
-    });
-    L.sort(function (a, b) { a = a[0]; b = b[0];
+    var L = by[tab].filter(function (x) { return (cat === 'All' || x.c === cat) && (!t || (x.n + ' ' + (x.a || '') + ' ' + x.c + ' ' + (rowOf(x).fam || '')).toLowerCase().indexOf(t) >= 0); });
+    L.sort(function (a, b) {
       var fa = /open\b/.test(a.note || ''), fb = /open\b/.test(b.note || '');
       if (fa !== fb) return fa ? 1 : -1;
+      if (tab === 'won') return (RANK[rowOf(b).lv] || 0) - (RANK[rowOf(a).lv] || 0) || a.n.localeCompare(b.n);
       if (sort === 'A to Z') return a.n.localeCompare(b.n);
-      if (sort === 'Biggest ask') return (LV[b.t] - LV[a.t]) || a.mi - b.mi;
-      return a.mi - b.mi; });
+      if (sort === 'Biggest ask') return ((RANK[b.t] || 0) - (RANK[a.t] || 0)) || a.mi - b.mi;
+      return a.mi - b.mi;
+    });
     document.getElementById('cnt').textContent = L.length + (L.length === 1 ? ' business' : ' businesses');
-    document.getElementById('list').innerHTML = L.length ? L.map(function (p) { return card(p[0], p[1]); }).join('') : '<p class="note">' + (cat === 'My list' ? 'Tap Asking, Said yes or Not now on a business to add it to your list.' : 'No businesses match.') + '</p>';
+    var empty = { ask: 'No businesses match.', work: 'No one is asking a business yet. Pick one in To ask and tap I’m asking.', won: 'No sponsors secured yet. When a business says yes, tap ★ Secured on it.', no: 'No one has passed yet.', hid: 'Nothing removed.' };
+    document.getElementById('list').innerHTML = L.length ? L.map(card).join('') : '<p class="note">' + empty[tab] + '</p>';
   }
   var toast = document.getElementById('toast');
-  function say(s) { toast.textContent = s; toast.classList.add('on'); setTimeout(function () { toast.classList.remove('on'); }, 2200); }
-  document.getElementById('list').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.share != null) {
-      var x = D[+b.dataset.share];
-      var data = { title: 'Sponsor the BigDawgz', text: 'Hi ' + x.n + '! Would you consider sponsoring the BigDawgz 12U on their trip to Cooperstown in 2027? Levels start at $100.', url: SPON };
+  function say(s) { toast.textContent = s; toast.classList.add('on'); setTimeout(function () { toast.classList.remove('on'); }, 2600); }
+
+  /* ---------- Secured: pick the level ---------- */
+  var sh = document.getElementById('sheet');
+  function pick(n) {
+    var cur = rowOf({ n: n }).lv;
+    sh.innerHTML = '<div class="card" role="dialog" aria-modal="true" aria-label="Sponsor level"><h3>★ ' + esc(n) + '</h3><p>Which level did they pick?</p>' +
+      LEVELS.map(function (l) { return '<button class="lvb" type="button" data-l="' + l + '" aria-pressed="' + (cur === l) + '"><b>' + l + '</b><span>' + PR[l] + '</span></button>'; }).join('') +
+      '<button class="lvb ghost" type="button" data-x="1">Cancel</button></div>';
+    sh.classList.add('on');
+    sh.onclick = async function (e) {
+      var b = e.target.closest('button,a'); if (!b) { if (e.target === sh) close(); return; }
+      if (b.dataset.x) { close(); return; }
+      if (b.dataset.l) {
+        var l = b.dataset.l; b.disabled = true;
+        if (!(await setStatus(n, 'won', l))) { close(); return; }
+        var body = 'Hi Coach,\n\n' + n + ' said yes to sponsoring the BigDawgz!\n\nLevel: ' + l + ' (' + PR[l] + ')\nContact name:\nPhone or email:\nHow they will pay:\n\nThanks!';
+        var mail = 'mailto:' + TEAM + '?subject=' + encodeURIComponent('New sponsor: ' + n + ' (' + l + ')') + '&body=' + encodeURIComponent(body);
+        sh.querySelector('.card').innerHTML = '<h3>★ ' + esc(n) + '</h3><p>Secured at ' + esc(l) + ' (' + PR[l] + '). ' + (mode === 'team' ? 'Every family can see it now.' : '') + '</p>' +
+          (me.role === 'coach' ? '' : '<p>Send the coach the contact and payment details so they can collect the logo and money.</p><a class="lvb" href="' + mail + '"><b>Email the coach</b></a>') +
+          '<button class="lvb ghost" type="button" data-x="1">Done</button>';
+      }
+    };
+  }
+  function close() { sh.classList.remove('on'); sh.innerHTML = ''; }
+
+  document.querySelector('.panel').addEventListener('click', async function (e) {
+    var b = e.target.closest('button[data-do]'); if (!b) return;
+    var d = b.dataset.do, n = b.dataset.n, y = window.scrollY;
+    if (d === 'share') {
+      var data = { title: 'Sponsor the BigDawgz', text: 'Hi ' + n + '! Would you consider sponsoring the BigDawgz 12U on their trip to Cooperstown in 2027? Levels start at $100.', url: SPON };
       if (navigator.share) { navigator.share(data).catch(function () {}); return; }
       if (navigator.clipboard) { navigator.clipboard.writeText(data.text + ' ' + SPON).then(function () { say('Message copied'); }, function () { say(SPON); }); return; }
       say(SPON); return;
     }
-    if (b.dataset.st != null && b.dataset.v === 'off') { pick(D[+b.dataset.st].n); return; }
-    if (b.dataset.st != null) {
-      var n = D[+b.dataset.st].n, v = b.dataset.v;
-      if (mark[n] === v) delete mark[n]; else mark[n] = v;
-      try { localStorage.setItem(KEY, JSON.stringify(mark)); } catch (e2) {}
-      var y = window.scrollY; draw(); window.scrollTo(0, y);
+    if (d === 'won') { pick(n); return; }
+    if (d === 'addopen') { adding = true; draw(); var f = document.getElementById('addn'); if (f) f.focus(); return; }
+    if (d === 'addx') { adding = false; draw(); return; }
+    if (d === 'addgo') {
+      var v = (document.getElementById('addn').value || '').trim().replace(/\s+/g, ' ');
+      if (!v) { say('Type the business name'); return; }
+      if (all().some(function (x) { return x.n.toLowerCase() === v.toLowerCase(); })) { say('That business is already on the list'); return; }
+      adding = false; if (await biz('add', v)) say(v + ' added');
+      return;
     }
+    b.disabled = true;
+    if (d === 'work') await setStatus(n, 'work');
+    else if (d === 'no') await setStatus(n, 'no');
+    else if (d === 'clear') await setStatus(n, null);
+    else if (d === 'hide' || d === 'show' || d === 'drop') { await biz(d, n); say(d === 'hide' ? n + ' removed. Find it under Removed.' : d === 'show' ? n + ' is back on the list' : n + ' deleted'); }
+    window.scrollTo(0, y);
   });
-  /* Official Sponsor: which level did they pick? then tell the coach so it goes on the team list */
-  var sh = document.getElementById('sheet');
-  function pick(n) {
-    var cur = lv(n);
-    sh.innerHTML = '<div class="card" role="dialog" aria-modal="true" aria-label="Official Sponsor level"><h3>' + esc(n) + '</h3><p>Which level did they pick?</p>' +
-      LEVELS.map(function (l) { return '<button class="lvb" type="button" data-l="' + l + '" aria-pressed="' + (cur === l) + '"><b>' + l + '</b><span>' + PR[l] + '</span></button>'; }).join('') +
-      (cur ? '<button class="lvb ghost" type="button" data-l="">Not a sponsor after all</button>' : '') +
-      '<button class="lvb ghost" type="button" data-x="1">Cancel</button></div>';
-    sh.classList.add('on');
-    sh.onclick = function (e) {
-      var b = e.target.closest('button'); if (!b) { if (e.target === sh) close(); return; }
-      if (b.dataset.x) { close(); return; }
-      if (b.dataset.l != null && !b.dataset.done) {
-        var l = b.dataset.l;
-        if (l) mark[n] = 'off:' + l; else delete mark[n];
-        try { localStorage.setItem(KEY, JSON.stringify(mark)); } catch (e2) {}
-        var y = window.scrollY; draw(); window.scrollTo(0, y);
-        if (!l) { close(); return; }
-        done(n, l);
-      }
-    };
-  }
-  function done(n, l) {
-    var body = 'Hi Coach,\n\n' + n + ' said yes to sponsoring the BigDawgz!\n\nLevel: ' + l + ' (' + PR[l] + ')\nContact name:\nPhone or email:\nHow they will pay:\n\nThanks!';
-    var mail = 'mailto:' + TEAM + '?subject=' + encodeURIComponent('New sponsor: ' + n + ' (' + l + ')') + '&body=' + encodeURIComponent(body);
-    sh.querySelector('.card').innerHTML = '<h3>★ ' + esc(n) + '</h3><p>Marked as an Official Sponsor at ' + esc(l) + ' (' + PR[l] + ').</p>' +
-      (isCoach ? '<p>Add it to the team list so every family sees it.</p><a class="lvb" href="../../app/#coach&go=team&a=ct:spon"><b>Open Coach\'s View → Sponsors</b></a>'
-               : '<p>Let the coach know so it goes on the team\'s Official Sponsors list and they can send the logo and payment details.</p><a class="lvb" href="' + mail + '"><b>Email the coach</b></a>') +
-      '<button class="lvb ghost" type="button" data-x="1">Done</button>';
-  }
-  function close() { sh.classList.remove('on'); sh.innerHTML = ''; }
-  function official() {
-    var el = document.getElementById('off');
-    var mine = Object.keys(mark).filter(function (n) { return lv(n) && !teamLv(n); });
-    var L = team.map(function (x) { return [x.n, x.t, true]; }).concat(mine.map(function (n) { return [n, lv(n), false]; }));
-    L.sort(function (a, b) { return LEVELS.indexOf(a[1]) - LEVELS.indexOf(b[1]) || a[0].localeCompare(b[0]); });
-    el.innerHTML = '<h2>★ Official Sponsors</h2>' + (L.length ? L.map(function (x) {
-      return '<div class="offr"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + ' · ' + PR[x[1]] + '</span>' + (x[2] ? '' : '<small>Marked on your phone. Waiting for the coach to add it.</small>') + '</div>';
-    }).join('') : '<p class="note" style="text-align:left">No official sponsors yet. When a business says yes, tap Official Sponsor on it and pick their level.</p>');
-  }
-  var _draw = draw; draw = function () { _draw(); official(); };
   document.getElementById('q').addEventListener('input', function (e) { q = e.target.value; draw(); });
   var back = document.getElementById('back');
   back.addEventListener('click', function (e) {
     if (document.referrer && document.referrer.indexOf(location.origin) === 0 && history.length > 1) { e.preventDefault(); history.back(); }
   });
   draw();
+  load().then(draw);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && mode === 'team') load().then(draw); });
 })();
 </script>
 <script src="../../assets/auto-update.js"></script>
