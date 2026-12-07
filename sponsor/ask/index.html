@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="bp-build" content="20261207214702">
+<head><meta name="bp-build" content="20261207215659">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3c1e0c">
@@ -65,6 +65,17 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .acts a,.acts button{flex:1 1 auto;min-height:42px;display:flex;align-items:center;justify-content:center;padding:6px 10px;border:0;border-radius:12px;font:700 14.5px Fredoka,system-ui,sans-serif;color:#4a2a14;background:#ffe27a;text-decoration:none;cursor:pointer}
 .acts .ghost{background:rgba(40,20,8,.35);color:#fff4dc;box-shadow:inset 0 0 0 2px rgba(255,232,190,.3)}
+.biz.off{box-shadow:inset 0 0 0 2px #e9b949}
+.biz .why{font-size:14.5px;color:#fff4dc;margin:0 0 8px;line-height:1.35}
+.offr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 12px;margin:0 0 8px;border-radius:14px;background:linear-gradient(180deg,rgba(255,214,90,.2),rgba(40,20,8,.3));box-shadow:inset 0 0 0 2px #e9b949}
+.offr b{font-size:16.5px}.offr span{margin-left:auto;color:#ffe27a;font-weight:600;font-size:14px}.offr small{flex-basis:100%;font-size:12.5px;color:#f3e2c0}
+.sheet{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(20,10,4,.55)}
+.sheet.on{display:flex}
+.sheet .card{width:100%;max-width:480px;max-height:88dvh;overflow:auto;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px);border-radius:22px 22px 0 0;background:#5a3418;box-shadow:0 -6px 24px rgba(0,0,0,.4);color:#fff4dc}
+.sheet h3{margin:0 0 4px;font-size:21px}.sheet p{margin:0 0 12px;font-size:15px}
+.lvb{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;margin:0 0 8px;padding:8px 16px;border:0;border-radius:14px;font:600 16px Fredoka,system-ui,sans-serif;color:#4a2a14;background:#ffe27a;text-decoration:none;cursor:pointer}
+.lvb[aria-pressed=true]{box-shadow:inset 0 0 0 3px #4a2a14}
+.lvb.ghost{justify-content:center;background:rgba(40,20,8,.35);color:#fff4dc}
 .st{display:flex;gap:6px;margin-top:8px}
 .st button{flex:1;min-height:36px;border:0;border-radius:10px;font:600 13.5px Fredoka,system-ui,sans-serif;color:#fff4dc;background:rgba(40,20,8,.3);cursor:pointer}
 .st button[aria-pressed=true]{background:#fff4dc;color:#4a2a14}
@@ -80,6 +91,8 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
     <h1>Businesses to ask</h1>
     <p class="lead">Local businesses near TOCA Wixom that are a good fit to sponsor our Cooperstown trip. Tap a business to call, email, get directions or send them our sponsor page.</p>
     <p class="note" style="margin-bottom:14px">A business you already know is your best bet. Hours can change, so call first if you plan to stop in.</p>
+    <div id="off"></div>
+    <h2>Businesses to ask</h2>
     <input class="srch" id="q" type="search" placeholder="Search by name or town" aria-label="Search businesses">
     <div class="chips" id="cats" role="group" aria-label="Filter by type"></div>
     <div class="chips" id="sorts" role="group" aria-label="Sort"></div>
@@ -88,6 +101,7 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
     <p class="note">Info comes from each business's website and public maps, gathered December 2026. Your "asked" marks stay on this phone only.</p>
   </section>
 </main>
+<div class="sheet" id="sheet"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../../assets/sponsor-list.js"></script>
 <script>
@@ -99,7 +113,16 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
   var CATS = ['All', 'My list'].concat(Array.from(new Set(D.map(function (x) { return x.c; }))).sort());
   var LV = { 'Home Run': 4, 'Triple': 3, 'Double': 2, 'Single': 1, 'In-kind': 0 };
   var PRICE = { 'Home Run': 'Home Run $1,000', 'Triple': 'Triple $500', 'Double': 'Double $250', 'Single': 'Single $100', 'In-kind': 'In-kind' };
-  var ST = [['ask', 'Asking'], ['yes', 'Said yes'], ['no', 'Not now']];
+  var ST = [['ask', 'Asking'], ['off', 'Official Sponsor'], ['no', 'Not now']];
+  var LEVELS = ['Home Run', 'Triple', 'Double', 'Single', 'Grand Slam', 'In-kind'];
+  var PR = { 'Home Run': '$1,000', 'Triple': '$500', 'Double': '$250', 'Single': '$100', 'Grand Slam': 'Custom', 'In-kind': 'Gear or services' };
+  var TEAM = 'bigdawgztravelball@gmail.com';
+  /* the team's Official Sponsors list, from the team app's copy on this phone (kept by the coach in Coach's View → Sponsors) */
+  var team = []; try { var mm = JSON.parse(localStorage.getItem('dugout12u-v3') || 'null'); if (mm && Array.isArray(mm.spons)) team = mm.spons; } catch (e) {}
+  var isCoach = false; try { isCoach = mm && mm.who === 'coach'; } catch (e) {}
+  if (mark) Object.keys(mark).forEach(function (n) { if (mark[n] === 'yes') delete mark[n]; });   /* old "Said yes" marks: pick a level again */
+  function lv(n) { var m = mark[n]; return m && m.indexOf('off:') === 0 ? m.slice(4) : ''; }
+  function teamLv(n) { var x = team.filter(function (y) { return y.n.toLowerCase() === n.toLowerCase(); })[0]; return x ? x.t : ''; }
   var SPON = new URL('../', location.href).href;
   function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function chips(el, arr, cur, fn) {
@@ -110,7 +133,8 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
     var tel = (x.p || '').replace(/[^0-9]/g, '');
     var maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(x.n + ', ' + x.a);
     var host = ''; try { host = new URL(x.w).hostname.replace(/^www\./, ''); } catch (e) {}
-    var r = '<article class="biz"><div class="top"><div class="nm">' + esc(x.n) + '</div><span class="lv">' + esc(PRICE[x.t]) + '</span></div>';
+    var off = teamLv(x.n);
+    var r = '<article class="biz' + (off ? ' off' : '') + '"><div class="top"><div class="nm">' + esc(x.n) + '</div><span class="lv">' + (off ? '★ Official · ' + esc(off) : 'Ask: ' + esc(PRICE[x.t])) + '</span></div>';
     r += '<div class="meta">' + esc(x.c) + ' · ' + x.mi.toFixed(1) + ' mi from TOCA</div>';
     r += '<div class="row"><b>Address</b><a href="' + maps + '" target="_blank" rel="noopener">' + esc(x.a) + '</a></div>';
     r += '<div class="row"><b>Hours</b><span>' + esc(x.h || 'Not posted. Call or check their website.') + '</span></div>';
@@ -123,14 +147,14 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
     if (x.ct) soc.push('<a href="' + esc(x.ct) + '" target="_blank" rel="noopener">Contact form</a>');
     if (x.g) soc.push('<a href="' + esc(x.g) + '" target="_blank" rel="noopener">Giving page</a>');
     if (soc.length) r += '<div class="row"><b>Online</b><span>' + soc.join(' · ') + '</span></div>';
-    r += '<p class="why">' + esc(x.why) + '</p>';
+    r = r.replace('<div class="row"><b>Address', '<p class="why">' + esc(x.why) + '</p><div class="row"><b>Address');
     if (x.note) r += '<p class="warn">' + esc(x.note) + '</p>';
     r += '<div class="acts">';
     if (x.p) r += '<a href="tel:' + tel + '">Call</a>';
     if (x.e) r += '<a href="mailto:' + esc(x.e) + '?subject=' + encodeURIComponent('Sponsoring the BigDawgz 12U') + '&body=' + encodeURIComponent('Hi,\n\nMy child plays for the BigDawgz 12U travel baseball team in Walled Lake/Novi/Wixom. We are raising money for our trip to Cooperstown in summer 2027 and would love to have ' + x.n + ' as a sponsor. Levels start at $100.\n\nHere is our sponsor page: ' + SPON + '\n\nThank you!') + '">Email</a>';
     r += '<a class="ghost" href="' + maps + '" target="_blank" rel="noopener">Directions</a>';
     r += '<button class="ghost" type="button" data-share="' + i + '">Send our page</button></div>';
-    r += '<div class="st" role="group" aria-label="My status">' + ST.map(function (s) { return '<button type="button" data-st="' + i + '" data-v="' + s[0] + '" aria-pressed="' + (mark[x.n] === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>';
+    r += '<div class="st" role="group" aria-label="My status">' + ST.map(function (s) { var on = s[0] === 'off' ? !!lv(x.n) : mark[x.n] === s[0]; return '<button type="button" data-st="' + i + '" data-v="' + s[0] + '" aria-pressed="' + on + '">' + (s[0] === 'off' && lv(x.n) ? '★ ' + esc(lv(x.n)) : s[1]) + '</button>'; }).join('') + '</div>';
     return r + '</article>';
   }
   function draw() {
@@ -162,6 +186,7 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
       if (navigator.clipboard) { navigator.clipboard.writeText(data.text + ' ' + SPON).then(function () { say('Message copied'); }, function () { say(SPON); }); return; }
       say(SPON); return;
     }
+    if (b.dataset.st != null && b.dataset.v === 'off') { pick(D[+b.dataset.st].n); return; }
     if (b.dataset.st != null) {
       var n = D[+b.dataset.st].n, v = b.dataset.v;
       if (mark[n] === v) delete mark[n]; else mark[n] = v;
@@ -169,6 +194,47 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
       var y = window.scrollY; draw(); window.scrollTo(0, y);
     }
   });
+  /* Official Sponsor: which level did they pick? then tell the coach so it goes on the team list */
+  var sh = document.getElementById('sheet');
+  function pick(n) {
+    var cur = lv(n);
+    sh.innerHTML = '<div class="card" role="dialog" aria-modal="true" aria-label="Official Sponsor level"><h3>' + esc(n) + '</h3><p>Which level did they pick?</p>' +
+      LEVELS.map(function (l) { return '<button class="lvb" type="button" data-l="' + l + '" aria-pressed="' + (cur === l) + '"><b>' + l + '</b><span>' + PR[l] + '</span></button>'; }).join('') +
+      (cur ? '<button class="lvb ghost" type="button" data-l="">Not a sponsor after all</button>' : '') +
+      '<button class="lvb ghost" type="button" data-x="1">Cancel</button></div>';
+    sh.classList.add('on');
+    sh.onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) { if (e.target === sh) close(); return; }
+      if (b.dataset.x) { close(); return; }
+      if (b.dataset.l != null && !b.dataset.done) {
+        var l = b.dataset.l;
+        if (l) mark[n] = 'off:' + l; else delete mark[n];
+        try { localStorage.setItem(KEY, JSON.stringify(mark)); } catch (e2) {}
+        var y = window.scrollY; draw(); window.scrollTo(0, y);
+        if (!l) { close(); return; }
+        done(n, l);
+      }
+    };
+  }
+  function done(n, l) {
+    var body = 'Hi Coach,\n\n' + n + ' said yes to sponsoring the BigDawgz!\n\nLevel: ' + l + ' (' + PR[l] + ')\nContact name:\nPhone or email:\nHow they will pay:\n\nThanks!';
+    var mail = 'mailto:' + TEAM + '?subject=' + encodeURIComponent('New sponsor: ' + n + ' (' + l + ')') + '&body=' + encodeURIComponent(body);
+    sh.querySelector('.card').innerHTML = '<h3>★ ' + esc(n) + '</h3><p>Marked as an Official Sponsor at ' + esc(l) + ' (' + PR[l] + ').</p>' +
+      (isCoach ? '<p>Add it to the team list so every family sees it.</p><a class="lvb" href="../../app/#coach&go=team&a=ct:spon"><b>Open Coach\'s View → Sponsors</b></a>'
+               : '<p>Let the coach know so it goes on the team\'s Official Sponsors list and they can send the logo and payment details.</p><a class="lvb" href="' + mail + '"><b>Email the coach</b></a>') +
+      '<button class="lvb ghost" type="button" data-x="1">Done</button>';
+  }
+  function close() { sh.classList.remove('on'); sh.innerHTML = ''; }
+  function official() {
+    var el = document.getElementById('off');
+    var mine = Object.keys(mark).filter(function (n) { return lv(n) && !teamLv(n); });
+    var L = team.map(function (x) { return [x.n, x.t, true]; }).concat(mine.map(function (n) { return [n, lv(n), false]; }));
+    L.sort(function (a, b) { return LEVELS.indexOf(a[1]) - LEVELS.indexOf(b[1]) || a[0].localeCompare(b[0]); });
+    el.innerHTML = '<h2>★ Official Sponsors</h2>' + (L.length ? L.map(function (x) {
+      return '<div class="offr"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + ' · ' + PR[x[1]] + '</span>' + (x[2] ? '' : '<small>Marked on your phone. Waiting for the coach to add it.</small>') + '</div>';
+    }).join('') : '<p class="note" style="text-align:left">No official sponsors yet. When a business says yes, tap Official Sponsor on it and pick their level.</p>');
+  }
+  var _draw = draw; draw = function () { _draw(); official(); };
   document.getElementById('q').addEventListener('input', function (e) { q = e.target.value; draw(); });
   var back = document.getElementById('back');
   back.addEventListener('click', function (e) {
