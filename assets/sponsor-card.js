@@ -1,7 +1,7 @@
 /* Sponsor card for parents (Dec 7, 2026): a "Sponsor the BigDawgz" button that opens sponsor/,
    the 2027 sponsorship levels page parents can read and share with businesses.
    Shows at the top of Payments and at the bottom of My Player for parents (and the coach's parent view),
-   and at the top of Coach's View → Money for coaches. */
+   and as its own Sponsors tab in Coach's View (window.zSponHTML, used by assets/app-screens.js). */
 (function () {
   if (typeof render !== 'function' || typeof S === 'undefined') return;
   var I = '../assets/img/';
@@ -35,13 +35,37 @@
         return i >= 0 ? h.slice(0, i) + card() + h.slice(i) : h;
       };
     }
-    if (typeof moneyPanel === 'function') {
-      var _mp = moneyPanel;
-      moneyPanel = function () {
-        var h = _mp.apply(this, arguments), c = false;
-        try { c = isCoach() && !S.peek; } catch (e) {}
-        return c && typeof h === 'string' && h.indexOf('zsp') < 0 ? card(true) + h : h;
-      };
-    }
   } catch (e) {}
+
+  /* ---------- Coach's View → Sponsors ---------- */
+  var TIERS = [['trophy', 'Home Run', '$1,000', 'Large banner logo, featured TOCA TV slide, top of the website, 3 Instagram posts, "presented by" on highlight videos'],
+    ['bats', 'Triple', '$500', 'Small banner logo, website logo and link, TOCA TV rotation, 2 Instagram shoutouts'],
+    ['glove', 'Double', '$250', 'Small banner logo, TOCA TV rotation, 1 Instagram shoutout'],
+    ['ball', 'Single', '$100', 'Name on the website, TOCA TV rotation, Instagram thank-you post'],
+    ['chest-open', 'Grand Slam', 'Custom', 'A package built around the business']];
+  css.textContent += '.zspt{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 8px;border-radius:14px;background:rgba(40,20,8,.22)}' +
+    '.zspt img{width:34px;height:34px;object-fit:contain;flex:none}.zspt b{font:700 16px Fredoka,sans-serif}.zspt small{display:block;font:500 13px Fredoka,sans-serif;opacity:.85}' +
+    '.zspt em{margin-left:auto;font:700 17px Fredoka,sans-serif;font-style:normal;color:#ffe27a;white-space:nowrap}' +
+    '.zspb{display:block;width:100%;min-height:50px;margin:4px 0 10px;border:0;border-radius:14px;font:700 16px Fredoka,sans-serif;background:#ffe27a;color:#4a2a14;cursor:pointer}' +
+    '.zsph{font:700 18px Fredoka,sans-serif;margin:14px 2px 8px}.zspn{font:500 13.5px Fredoka,sans-serif;opacity:.85;margin:6px 2px 12px}';
+  function link() { return new URL('../sponsor/', location.href).href; }
+  window.zSponShare = function () {
+    var u = link(), t = function (m) { try { toast(m); } catch (e) {} };
+    if (navigator.share) { navigator.share({ title: 'Sponsor the BigDawgz', text: 'Help send the BigDawgz 12U to Cooperstown in 2027. Sponsor levels from $100 to $1,000.', url: u }).catch(function () {}); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { t('Sponsor link copied'); }, function () { t(u); }); else t(u);
+  };
+  window.zSponHTML = function () {
+    return card(true) +
+      '<button class="zspb" type="button" onclick="zSponShare()">Share the sponsor page</button>' +
+      '<div class="zsph">Levels</div>' + TIERS.map(function (x) {
+        return '<div class="zspt"><img src="' + I + x[0] + '.png" alt=""><span><b>' + x[1] + '</b><small>' + x[3] + '</small></span><em>' + x[2] + '</em></div>';
+      }).join('') +
+      '<p class="zspn">Businesses email bigdawgztravelball@gmail.com to sponsor. Parents see the same page from Payments and My Player. Record sponsor money in Team → Money as Fundraising.</p>';
+  };
+  /* the old app adds a Families button to the first tab row it finds; in Coach's View Families is under Team now */
+  var _r = render;
+  render = function () {
+    _r.apply(this, arguments);
+    try { document.querySelectorAll('#app .ztabs [data-a="ct:families"]').forEach(function (b) { b.parentNode.classList.remove('bw7'); b.remove(); }); } catch (e) {}
+  };
 })();
