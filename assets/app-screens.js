@@ -145,7 +145,7 @@
     var ct = window._ct || 'players', t = today(), L = S.players.filter(function (p) { return !p.tmp; });
     var act = L.filter(function (p) { return p.last === t; }).length,
       open = L.reduce(function (a, p) { return a + hwOpen(p).length; }, 0), dn = L.reduce(function (a, p) { return a + hwDone(p).length; }, 0);
-    var hero = '<section class="zcoach"><img src="' + I + 'team-logo.png" alt=""><div><small>' + esc(nice(t)) + '</small><h1>' + esc(S.team) + '</h1><p>Players, homework, sponsors, calendar and team</p></div></section>';
+    var hero = '<section class="zcoach"><img src="' + I + 'team-logo.png" alt=""><div><small>' + esc(nice(t)) + '</small><h1>' + esc(S.team) + '</h1><p>Players, homework, sponsors, calendar and team</p></div><a class="zchat" href="../parents-chat/" aria-label="Team chat with parents"><span>💬</span><b>Team<br>chat</b></a></section>';
     var tabs = '<nav class="ztabs seg six" aria-label="Coach sections">' + TABS.map(function (x) {
       return '<button class="' + (ct === x[0] || GROUP[ct] === x[0] ? 'on' : '') + '" data-a="ct:' + x[0] + '"><img src="' + I + x[1] + '.png" alt="">' + x[2] + '</button>';
     }).join('') + '</nav>';

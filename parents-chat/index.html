@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="bp-build" content="20261207224008">
+<head><meta name="bp-build" content="20261207225610">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3c1e0c">
-<title>Parents chat · Basepaths</title>
-<meta name="description" content="BigDawgz 12U parents-only group chat.">
+<title>Team chat · Basepaths</title>
+<meta name="description" content="BigDawgz 12U group chat for parents and coaches.">
 <link rel="icon" href="../assets/img/team-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,13 +69,13 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
   <img class="fill" src="../assets/img/park.jpg" alt="">
   <a class="back" id="back" href="../app/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</a>
   <section class="panel">
-    <h1>Parents chat</h1>
-    <p class="sub">🔒 Only BigDawgz parents can see this. Players and coaches can't.</p>
+    <h1>Team chat</h1>
+    <p class="sub">🔒 For BigDawgz parents and coaches. Players can't see it.</p>
     <div id="msgs" aria-live="polite"><p class="empty">Loading…</p></div>
   </section>
 </main>
 <form class="bar" id="bar" hidden>
-  <textarea id="tx" rows="1" maxlength="1000" placeholder="Message the parents" aria-label="Message"></textarea>
+  <textarea id="tx" rows="1" maxlength="1000" placeholder="Message parents and coaches" aria-label="Message"></textarea>
   <button type="submit" id="send">Send</button>
 </form>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -99,13 +99,13 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
     if (t.toDateString() === n.toDateString()) return 'Today'; if (t.toDateString() === y.toDateString()) return 'Yesterday';
     return t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
   function draw() {
-    if (!M.length) { box.innerHTML = '<p class="empty">No messages yet. Say hi to the other parents 👋</p>'; return; }
+    if (!M.length) { box.innerHTML = '<p class="empty">No messages yet. Say hi 👋</p>'; return; }
     var nearBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 120, h = '', cur = '';
     M.forEach(function (m) {
       var d = dayOf(m.at); if (d !== cur) { cur = d; h += '<div class="day">' + d + '</div>'; }
       var t = new Date(m.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
       h += '<div class="m' + (m.mine ? ' me' : '') + '">' + (m.mine ? '' : '<span class="by">' + esc(m.by) + '</span>') + '<span class="tx">' + esc(m.body) + '</span>' +
-        '<span class="tm">' + t + (m.mine ? '<button class="del" type="button" data-id="' + m.id + '">Delete</button>' : '') + '</span></div>';
+        '<span class="tm">' + t + ((m.mine || (me && me.coach)) ? '<button class="del" type="button" data-id="' + m.id + '">Delete</button>' : '') + '</span></div>';
     });
     box.innerHTML = h;
     if (nearBottom || draw.first) { window.scrollTo(0, document.body.scrollHeight); draw.first = false; }
@@ -121,8 +121,8 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
       if (full || (r.msgs || []).length) draw();
       try { localStorage.setItem('bd_pchat_seen', String(last)); } catch (e) {}
     } catch (e) {
-      if (/parents_only/.test(e.message)) stop('This chat is only for parents. Players and coaches can\u2019t see it.');
-      else if (/signed_out|no_team|not_on_team/.test(e.message)) stop('Sign in to Basepaths as a parent, then open the chat from the app.');
+      if (/parents_only/.test(e.message)) stop('This chat is for parents and coaches only.');
+      else if (/signed_out|no_team|not_on_team/.test(e.message)) stop('Sign in to Basepaths as a parent or coach, then open the chat from the app.');
       else if (/dz_pchat_get|PGRST202/.test(e.message + ' ' + e.code) || e.code === 404) stop('The parents chat isn\u2019t switched on yet. Your coach needs to finish setting it up.');
       else if (!M.length) stop('Can\u2019t reach the chat right now. Check your connection.');
     }
@@ -146,7 +146,7 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
   back.addEventListener('click', function (e) {
     if (document.referrer && document.referrer.indexOf(location.origin) === 0 && history.length > 1) { e.preventDefault(); history.back(); }
   });
-  if (!tok || location.protocol === 'file:') { stop('Sign in to Basepaths as a parent, then open the chat from the app.'); return; }
+  if (!tok || location.protocol === 'file:') { stop('Sign in to Basepaths as a parent or coach, then open the chat from the app.'); return; }
   pull(true);
   var n = 0; timer = setInterval(function () { if (!document.hidden) pull(++n % 12 === 0); }, 5000);   /* a full refresh every minute picks up deleted messages */
   document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(false); });
