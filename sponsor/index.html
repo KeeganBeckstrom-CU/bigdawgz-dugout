@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="bp-build" content="20261207212325">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3c1e0c">
+<title>Sponsor the BigDawgz · Basepaths</title>
+<meta name="description" content="Help send the BigDawgz 12U to Cooperstown in 2027. Sponsor levels from $100 to $1,000.">
+<link rel="icon" href="../assets/img/team-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/wip.css">
+<style>
+/* Sponsor page: the 2027 sponsorship sheet in the painted park style. Scrolls, unlike the other wip pages. */
+html,body{height:auto;min-height:100%}
+.app{height:auto;min-height:100dvh;overflow:visible;justify-content:flex-start;padding-top:calc(env(safe-area-inset-top, 0px) + 84px);padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 32px)}
+.fill{position:fixed;inset:-40px;z-index:-1}
+.back{position:fixed}
+.panel{margin-top:56px;max-width:440px;text-align:left}
+.panel h1,.panel>p.lead,.panel .tag{text-align:center}
+.panel .tag{display:grid;width:230px}
+h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
+.lead{font-size:16.5px}
+.tier{position:relative;margin:0 0 10px;padding:14px 14px 12px;border-radius:18px;background:rgba(40,20,8,.28);box-shadow:inset 0 0 0 2px rgba(255,232,190,.12)}
+.tier.top{background:linear-gradient(180deg,rgba(255,214,90,.22),rgba(40,20,8,.28));box-shadow:inset 0 0 0 2px #e9b949}
+.tier .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.tier .hd img{width:40px;height:40px;object-fit:contain;flex:none}
+.tier .nm{font-weight:700;font-size:19px;line-height:1.1}
+.tier .nm small{display:block;font-weight:600;font-size:12.5px;color:#ffe27a;letter-spacing:.02em}
+.tier .pr{margin-left:auto;font-weight:700;font-size:24px;color:#ffe27a;text-shadow:0 2px 0 #4a2a14}
+.tier ul{margin:0;gap:5px}
+.tier li{padding:6px 10px;font-size:14.5px;background:rgba(40,20,8,.22)}
+.tier li::before{content:"";width:8px;height:8px;border-radius:50%;background:#ffe27a;flex:none}
+.steps{counter-reset:s;margin:0 0 14px}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ffe27a;color:#4a2a14;font-weight:700;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin:0 0 10px;padding:10px 16px;border:0;border-radius:16px;font:700 17px Fredoka,system-ui,sans-serif;color:#4a2a14;background:#ffe27a;box-shadow:0 4px 0 #b8862a;cursor:pointer;text-align:center}
+.btn.alt{background:rgba(40,20,8,.35);color:#fff4dc;box-shadow:inset 0 0 0 2px rgba(255,232,190,.35)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b8862a}
+.btn:focus-visible{outline:3px solid #fff4dc;outline-offset:3px}
+.mail{display:block;text-align:center;font-weight:600;font-size:17px;color:#ffe27a;text-decoration:underline;margin:0 0 14px;word-break:break-all}
+.note{font-size:14px;color:#f3e2c0;text-align:center;margin:4px 0 0}
+.ideas li{font-size:14.5px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom, 0px) + 24px);transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:#2a1608;color:#fff4dc;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<main class="app">
+  <img class="fill" src="../assets/img/park.jpg" alt="">
+  <a class="back" id="back" href="../app/#go=money"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</a>
+  <section class="panel">
+    <img class="hero" src="../assets/img/trophy.png" alt="">
+    <div class="tag"><img src="../assets/img/plank.png" alt=""><span>2027 · Road to Cooperstown</span></div>
+    <h1>Sponsor the BigDawgz</h1>
+    <p class="lead">In summer 2027 our 12U players get to play at Cooperstown, the trip every young ballplayer dreams about. Sponsors help get them there, and we put your business in front of our families and fans all season long.</p>
+
+    <h2>Where your money goes</h2>
+    <p>Every sponsorship dollar goes toward our trip to Cooperstown.</p>
+
+    <h2>Pick your spot in the lineup</h2>
+    <div class="tier top">
+      <div class="hd"><img src="../assets/img/trophy.png" alt=""><div class="nm"><small>FEATURED SPONSOR</small>Home Run</div><div class="pr">$1,000</div></div>
+      <ul>
+        <li>Large logo on the team banner at every tournament and game</li>
+        <li>Featured slide on the big-screen TV at TOCA Football in Wixom</li>
+        <li>Top spot on our website sponsor page: logo, link and business spotlight</li>
+        <li>3 Instagram posts dedicated to your business</li>
+        <li>"Presented by" your business on our player highlight videos</li>
+      </ul>
+    </div>
+    <div class="tier">
+      <div class="hd"><img src="../assets/img/bats.png" alt=""><div class="nm">Triple</div><div class="pr">$500</div></div>
+      <ul>
+        <li>Small logo on the team banner</li>
+        <li>Logo and link on our website sponsor page</li>
+        <li>Logo in the TV sponsor rotation at TOCA</li>
+        <li>2 Instagram shoutouts</li>
+      </ul>
+    </div>
+    <div class="tier">
+      <div class="hd"><img src="../assets/img/glove.png" alt=""><div class="nm">Double</div><div class="pr">$250</div></div>
+      <ul>
+        <li>Small logo on the team banner</li>
+        <li>Logo in the TV sponsor rotation at TOCA</li>
+        <li>1 Instagram shoutout</li>
+      </ul>
+    </div>
+    <div class="tier">
+      <div class="hd"><img src="../assets/img/ball.png" alt=""><div class="nm">Single</div><div class="pr">$100</div></div>
+      <ul>
+        <li>Business name on our website sponsor page</li>
+        <li>Name in the TV sponsor rotation at TOCA</li>
+        <li>Thank-you in our Instagram sponsor post</li>
+      </ul>
+    </div>
+    <div class="tier">
+      <div class="hd"><img src="../assets/img/chest-open.png" alt=""><div class="nm">Grand Slam</div><div class="pr">Custom</div></div>
+      <p style="margin:0">Want to go bigger? Reach out and we'll build a custom package around your business.</p>
+    </div>
+
+    <h2>How to sponsor</h2>
+    <ul class="steps">
+      <li>Pick a level, or ask us about a custom package</li>
+      <li>Email the team</li>
+      <li>We'll reply with how to pay and grab your logo</li>
+    </ul>
+    <a class="mail" id="mailto" href="mailto:bigdawgztravelball@gmail.com">bigdawgztravelball@gmail.com</a>
+    <a class="btn" id="email" href="mailto:bigdawgztravelball@gmail.com">Email the team to sponsor</a>
+    <button class="btn alt" id="share" type="button">Share this page with a business</button>
+
+    <h2 id="parents">Parents: who to ask</h2>
+    <p>Most sponsors come from someone a family already knows. Send this page to:</p>
+    <ul class="ideas">
+      <li>Your employer (ask HR about community giving or matching gifts)</li>
+      <li>Your dentist, doctor, chiropractor or orthodontist</li>
+      <li>Restaurants, pizza and ice cream places your family goes to</li>
+      <li>Your realtor, insurance agent, lender or car dealer</li>
+      <li>Friends and relatives who own a business</li>
+    </ul>
+    <p class="note">Thank you for supporting our players.</p>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  var TEAM = 'bigdawgztravelball@gmail.com';
+  var subj = encodeURIComponent('BigDawgz 2027 sponsorship');
+  var body = encodeURIComponent('Hi BigDawgz,\n\nWe would like to sponsor the team at this level:\n(Home Run $1,000 / Triple $500 / Double $250 / Single $100 / Grand Slam custom)\n\nBusiness name:\nContact name:\nPhone:\n\nThank you!');
+  var m = 'mailto:' + TEAM + '?subject=' + subj + '&body=' + body;
+  document.getElementById('email').href = m;
+  document.getElementById('mailto').href = m;
+
+  /* Back: return where the parent came from; opened from a shared link, go to the park */
+  var back = document.getElementById('back');
+  back.addEventListener('click', function (e) {
+    if (document.referrer && document.referrer.indexOf(location.origin) === 0 && history.length > 1) { e.preventDefault(); history.back(); }
+  });
+  if (!document.referrer || document.referrer.indexOf(location.origin) !== 0) back.href = '../';
+
+  var toast = document.getElementById('toast');
+  function say(t) { toast.textContent = t; toast.classList.add('on'); setTimeout(function () { toast.classList.remove('on'); }, 2200); }
+  var url = location.origin + location.pathname;
+  document.getElementById('share').addEventListener('click', function () {
+    var data = { title: 'Sponsor the BigDawgz', text: 'Help send the BigDawgz 12U to Cooperstown in 2027. Sponsor levels from $100 to $1,000.', url: url };
+    if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+    if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function () { say('Link copied'); }, function () { say(url); }); return; }
+    say(url);
+  });
+})();
+</script>
+<script src="../assets/auto-update.js"></script>
+</body>
+</html>
