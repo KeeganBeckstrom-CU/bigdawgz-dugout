@@ -285,8 +285,8 @@
     var h = ph.querySelector('h1'); if (h) h.insertAdjacentHTML('beforebegin', '<small class="tbteam">' + E(name) + '</small>');
     var kids = [].slice.call(ph.children).filter(function (c) { return !/^(IMG)$/.test(c.tagName); });
     if (!ph.querySelector('.tbtx')) { var w = document.createElement('div'); w.className = 'tbtx'; kids.forEach(function (c) { w.appendChild(c); }); ph.appendChild(w); }
-    /* Dec 7, 2026: the parents-only chat sits where the big team logo was */
-    ph.insertAdjacentHTML('beforeend', '<a class="tbchat" href="../parents-chat/" aria-label="Parents chat"><span class="ic">💬</span><b>Parents<br>chat</b><i class="dot" hidden></i></a>');
+    /* Dec 7, 2026: the team chat (parents + coaches) sits where the big team logo was */
+    ph.insertAdjacentHTML('beforeend', '<a class="tbchat" href="../parents-chat/" aria-label="Team chat"><span class="ic">💬</span><b>Team<br>chat</b><i class="dot" hidden></i></a>');
     pchatPeek();
   }
 
