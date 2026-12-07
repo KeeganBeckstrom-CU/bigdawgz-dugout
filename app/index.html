@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="paint" lang="en"><head><meta name="bp-build" content="20261207231848"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html class="paint" lang="en"><head><meta name="bp-build" content="20261207232556"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Basepaths</title><meta name="theme-color" content="#0C0F16">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100,500..700;1,100..125,700..800&family=Inter:wght@400;500;600;700&family=Bungee&family=Press+Start+2P&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -2193,7 +2193,7 @@ const paidOf=pid=>Math.round(paysOf(pid).reduce((s,x)=>s+ +x.amt,0)*100)/100;
 const planOf=pid=>money().plans[pid]||null;
 
 /* --- payment plan math --- */
-const FREQ={weekly:["Weekly","Every week",[4,6,8,10,12,16]],biweekly:["Every 2 weeks","Every other week",[2,3,4,6,8,10]],semimonthly:["Twice a month","On the 1st and 15th",[2,4,6,8,10,12]],monthly:["Monthly","Same day each month",[2,3,4,5,6,8]],once:["Pay in full","One payment",[1]],none:["Pay when I can","No set schedule",[]]};
+const FREQ={weekly:["Weekly","Every week",[4,6,8,10,12,16]],biweekly:["Every 2 weeks","Every other week",[2,3,4,6,8,10]],semimonthly:["Twice a month","On the 1st and 15th",[2,4,6,8,10,12]],monthly:["Monthly","Same day each month",[2,3,4,5,6,8]],once:["Pay in full","One payment",[1]],none:["Set with Coach","Custom",[]]};
 function addMonths(s,k){const d=new Date(s+"T12:00:00"),day=d.getDate(),x=new Date(d.getFullYear(),d.getMonth()+k,1,12),last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();x.setDate(Math.min(day,last));return iso(x)}
 function planDates(f,start,n){if(f==="once")return[start];if(f==="semimonthly"){const o=[];let d=start,g=0;while(o.length<n&&g<900){const k=+d.slice(8);if(k===1||k===15)o.push(d);d=addDays(d,1);g++}return o}
   return Array.from({length:n},(_,i)=>f==="weekly"?addDays(start,7*i):f==="biweekly"?addDays(start,14*i):addMonths(start,i))}
@@ -2346,7 +2346,7 @@ function moneyHTML(){const K=kidsOf(),p=K.find(k=>k.id===window._kid)||K[0];
   const D_=DUES(),T=D_.total,paid=paidOf(p.id),left=Math.max(0,Math.round((T-paid)*100)/100),pl=planOf(p.id),nd=nextDue(p.id),pays=paysOf(p.id),s=sched(p.id),pb=window._pb&&window._pb.kid===p.id?window._pb:null;
   let nx;if(nd&&nd.full)nx=`<div class="nxt ok"><span>🎉</span><div><b>Paid in full</b><small>Thank you! ${esc(p.n)}'s ${fmt(T)} is covered.</small></div></div>`;
   else if(!pl)nx=`<div class="nxt"><span>🗓️</span><div><b>No payment plan yet</b><small>Pick one below. You can change it any time.</small></div></div>`;
-  else if(pl.freq==="none")nx=`<div class="nxt"><span>🙌</span><div><b>Paying when you can</b><small>No set schedule. Send any amount, any time${D_.due?", before "+nice(D_.due):""}.</small></div></div>`;
+  else if(pl.freq==="none")nx=`<div class="nxt"><span>🙌</span><div><b>Set with Coach</b><small>Custom plan worked out with Coach${D_.due?". Paid in full by "+nice(D_.due):""}.</small></div></div>`;
   else if(nd)nx=`<div class="nxt ${nd.days<0?"late":nd.days<=3?"soon":""}"><span>${nd.days<0?"⚠️":"⏰"}</span><div><small>Next payment</small><b>${fmt(nd.amt)} ${nd.days<0?"was due":"due"} ${nice(nd.d)}</b><small class="cd">${nd.days===0?"That's today":nd.days===1?"Tomorrow":nd.days>0?"In "+nd.days+" days":(-nd.days)+" day"+(nd.days===-1?"":"s")+" late"}</small></div></div>`;
   return topbar("Payments","Private to your family and Coach")+`<main>
    ${K.length>1?`<div class="seg kids">${K.map(k=>`<button class="${k.id===p.id?"on":""}" data-a="kid:${k.id}">${esc(k.n)}</button>`).join("")}</div>`:""}
@@ -2367,13 +2367,13 @@ function planBuilder(p,b){const T=DUES().total,paid=paidOf(p.id),rest=Math.max(0
    ${periodic?`<label>First payment<input id="pbs" type="date" value="${b.start}" min="${today()}"></label><p class="pgs">How many payments?</p><div class="fr">${FREQ[f][2].map(k=>`<button class="fchip ${n===k?"on":""}" data-a="xpbn:${k}">${k}</button>`).join("")}${nb>1&&!FREQ[f][2].includes(nb)?`<button class="fchip ${n===nb?"on":""}" data-a="xpbn:${nb}">${nb} (by ${nice(due).replace(/^\w+, /,"")})</button>`:""}</div>
      ${n?`<div class="pprev"><b>${n} payments of ${fmt(per)}</b><small>${nice(ds[0])} to ${nice(ds[ds.length-1])}${due&&ds[ds.length-1]>due?" · ⚠️ ends after the "+nice(due).replace(/^\w+, /,"")+" due date":""}</small></div>`:""}`:""}
    ${f==="once"?`<label>Pay in full by<input id="pbs" type="date" value="${b.start}" min="${today()}"></label><div class="pprev"><b>1 payment of ${fmt(rest)}</b></div>`:""}
-   ${f==="none"?`<div class="pprev"><b>No schedule</b><small>Send what you can, when you can. Every payment counts toward the ${fmt(T)}${due?" due "+nice(due):""}. We'll show your running total here.</small></div>`:""}
+   ${f==="none"?`<div class="pprev"><b>Set with Coach</b><small>Custom. Work out the payments with Coach. Every payment counts toward the ${fmt(T)}${due?" due "+nice(due):""}, and your running total shows here.</small></div>`:""}
    <button class="cta" data-a="xpbsave:${p.id}" ${f&&(n||f==="none"||f==="once")?"":"disabled"}>Save my plan</button>${planOf(p.id)?`<button class="ghost" data-a="xpbx">Cancel</button>`:""}</div>`}
 
 /* --- coach: Money tab + record a payment --- */
 function moneyPanel(){const L=S.players.filter(p=>!p.tmp),T=DUES().total,col=L.reduce((s,p)=>s+paidOf(p.id),0),late=L.filter(p=>{const n=nextDue(p.id);return n&&!n.full&&n.days<0}).length;
   return `${fundCard(true)}<div class="tiles"><div><b>${fmtK(col)}</b><small>Collected</small></div><div><b>${fmtK(Math.max(0,L.length*T-col))}</b><small>Still owed</small></div><div><b>${late}</b><small>Behind</small></div></div>
-   <h3 class="sec">💵 Families <span>tap to record a payment</span></h3>${L.map(p=>{const pd=paidOf(p.id),nd=nextDue(p.id),pl=planOf(p.id),st=nd&&nd.full?["ok","Paid in full"]:!pl?["","No plan yet"]:pl.freq==="none"?["","Pays when they can"]:nd?[nd.days<0?"late":"",fmt(nd.amt)+" "+(nd.days<0?"late since "+nice(nd.d):"due "+nice(nd.d))]:["",""];
+   <h3 class="sec">💵 Families <span>tap to record a payment</span></h3>${L.map(p=>{const pd=paidOf(p.id),nd=nextDue(p.id),pl=planOf(p.id),st=nd&&nd.full?["ok","Paid in full"]:!pl?["","No plan yet"]:pl.freq==="none"?["","Set with Coach (custom)"]:nd?[nd.days<0?"late":"",fmt(nd.amt)+" "+(nd.days<0?"late since "+nice(nd.d):"due "+nice(nd.d))]:["",""];
     return `<button class="mny" data-a="xpopen:${p.id}" style="--c:${p.col}">${avatar(p)}<span class="dtx"><b>${esc(p.n)}</b><small class="st2 ${st[0]}">${st[1]}</small><span class="xp"><i style="width:${Math.min(100,pd/T*100)}%"></i></span><small>${fmt(pd)} of ${fmt(T)} · ${esc(planName(pl))}</small></span><span class="padd">＋</span></button>`}).join("")||`<div class="empty">Add players in the Masterfile first.</div>`}
    <h3 class="sec">Season fee</h3><div class="form"><div class="two"><label>Per player<input id="duT" inputmode="decimal" value="${T}"></label><label>Paid in full by<input id="duD" type="date" value="${DUES().due}"></label></div><button class="ghost" data-a="xdues">Save</button><p class="pgs">Leave the date blank until it's set. Families see "TBD".</p></div>
    <p class="fine">Only you can record payments. Families can see their own player's payments and nobody else's.</p>`}
