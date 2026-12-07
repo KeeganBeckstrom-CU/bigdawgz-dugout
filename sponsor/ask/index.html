@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="bp-build" content="20261207214702">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3c1e0c">
+<title>Businesses to ask · Basepaths</title>
+<meta name="description" content="Local businesses BigDawgz families can ask to sponsor the 2027 Cooperstown trip.">
+<link rel="icon" href="../../assets/img/team-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/wip.css">
+<style>
+/* Sponsor page: the 2027 sponsorship sheet in the painted park style. Scrolls, unlike the other wip pages. */
+html,body{height:auto;min-height:100%}
+.app{height:auto;min-height:100dvh;overflow:visible;justify-content:flex-start;padding-top:calc(env(safe-area-inset-top, 0px) + 84px);padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 32px)}
+.fill{position:fixed;inset:-40px;z-index:-1}
+.back{position:fixed}
+.panel{margin-top:56px;max-width:440px;text-align:left}
+.panel h1,.panel>p.lead,.panel .tag{text-align:center}
+.panel .tag{display:grid;width:230px}
+h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
+.lead{font-size:16.5px}
+.tier{position:relative;margin:0 0 10px;padding:14px 14px 12px;border-radius:18px;background:rgba(40,20,8,.28);box-shadow:inset 0 0 0 2px rgba(255,232,190,.12)}
+.tier.top{background:linear-gradient(180deg,rgba(255,214,90,.22),rgba(40,20,8,.28));box-shadow:inset 0 0 0 2px #e9b949}
+.tier .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.tier .hd img{width:40px;height:40px;object-fit:contain;flex:none}
+.tier .nm{font-weight:700;font-size:19px;line-height:1.1}
+.tier .nm small{display:block;font-weight:600;font-size:12.5px;color:#ffe27a;letter-spacing:.02em}
+.tier .pr{margin-left:auto;font-weight:700;font-size:24px;color:#ffe27a;text-shadow:0 2px 0 #4a2a14}
+.tier ul{margin:0;gap:5px}
+.tier li{padding:6px 10px;font-size:14.5px;background:rgba(40,20,8,.22)}
+.tier li::before{content:"";width:8px;height:8px;border-radius:50%;background:#ffe27a;flex:none}
+.steps{counter-reset:s;margin:0 0 14px}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ffe27a;color:#4a2a14;font-weight:700;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin:0 0 10px;padding:10px 16px;border:0;border-radius:16px;font:700 17px Fredoka,system-ui,sans-serif;color:#4a2a14;background:#ffe27a;box-shadow:0 4px 0 #b8862a;cursor:pointer;text-align:center}
+.btn.alt{background:rgba(40,20,8,.35);color:#fff4dc;box-shadow:inset 0 0 0 2px rgba(255,232,190,.35)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b8862a}
+.btn:focus-visible{outline:3px solid #fff4dc;outline-offset:3px}
+.mail{display:block;text-align:center;font-weight:600;font-size:17px;color:#ffe27a;text-decoration:underline;margin:0 0 14px;word-break:break-all}
+.note{font-size:14px;color:#f3e2c0;text-align:center;margin:4px 0 0}
+.ideas li{font-size:14.5px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom, 0px) + 24px);transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:#2a1608;color:#fff4dc;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+
+.panel{max-width:520px}
+.srch{width:100%;min-height:48px;padding:10px 14px;border:0;border-radius:14px;font:600 16px Fredoka,system-ui,sans-serif;color:#4a2a14;background:#fff4dc;margin:0 0 10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;padding:6px 12px;border:0;border-radius:999px;font:600 14px Fredoka,system-ui,sans-serif;color:#fff4dc;background:rgba(40,20,8,.35);box-shadow:inset 0 0 0 2px rgba(255,232,190,.25);cursor:pointer}
+.chip[aria-pressed=true]{background:#ffe27a;color:#4a2a14;box-shadow:none}
+.cnt{font-size:14px;color:#f3e2c0;margin:0 0 8px;text-align:center}
+.biz{margin:0 0 10px;padding:12px 14px;border-radius:18px;background:rgba(40,20,8,.32);box-shadow:inset 0 0 0 2px rgba(255,232,190,.12)}
+.biz .top{display:flex;gap:8px;align-items:flex-start}
+.biz .nm{font-weight:700;font-size:18px;line-height:1.15;flex:1}
+.biz .lv{flex:none;font-weight:700;font-size:12.5px;padding:3px 9px;border-radius:999px;background:#ffe27a;color:#4a2a14}
+.biz .meta{font-size:13.5px;color:#ffe27a;margin:2px 0 6px}
+.biz .row{display:flex;gap:8px;font-size:14.5px;margin:4px 0;line-height:1.3}
+.biz .row b{flex:none;width:58px;font-weight:600;color:#f3e2c0}
+.biz .row a{color:#fff4dc;text-decoration:underline;word-break:break-word}
+.biz .why{font-size:13.5px;color:#f3e2c0;margin:6px 0 0}
+.biz .warn{font-size:13.5px;margin:6px 0 0;padding:6px 10px;border-radius:10px;background:rgba(255,120,80,.22)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.acts a,.acts button{flex:1 1 auto;min-height:42px;display:flex;align-items:center;justify-content:center;padding:6px 10px;border:0;border-radius:12px;font:700 14.5px Fredoka,system-ui,sans-serif;color:#4a2a14;background:#ffe27a;text-decoration:none;cursor:pointer}
+.acts .ghost{background:rgba(40,20,8,.35);color:#fff4dc;box-shadow:inset 0 0 0 2px rgba(255,232,190,.3)}
+.st{display:flex;gap:6px;margin-top:8px}
+.st button{flex:1;min-height:36px;border:0;border-radius:10px;font:600 13.5px Fredoka,system-ui,sans-serif;color:#fff4dc;background:rgba(40,20,8,.3);cursor:pointer}
+.st button[aria-pressed=true]{background:#fff4dc;color:#4a2a14}
+</style>
+</head>
+<body>
+<main class="app">
+  <img class="fill" src="../../assets/img/park.jpg" alt="">
+  <a class="back" id="back" href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</a>
+  <section class="panel">
+    <img class="hero" src="../../assets/img/chest-open.png" alt="">
+    <div class="tag"><img src="../../assets/img/plank.png" alt=""><span>Sponsors · For families</span></div>
+    <h1>Businesses to ask</h1>
+    <p class="lead">Local businesses near TOCA Wixom that are a good fit to sponsor our Cooperstown trip. Tap a business to call, email, get directions or send them our sponsor page.</p>
+    <p class="note" style="margin-bottom:14px">A business you already know is your best bet. Hours can change, so call first if you plan to stop in.</p>
+    <input class="srch" id="q" type="search" placeholder="Search by name or town" aria-label="Search businesses">
+    <div class="chips" id="cats" role="group" aria-label="Filter by type"></div>
+    <div class="chips" id="sorts" role="group" aria-label="Sort"></div>
+    <p class="cnt" id="cnt"></p>
+    <div id="list"></div>
+    <p class="note">Info comes from each business's website and public maps, gathered December 2026. Your "asked" marks stay on this phone only.</p>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../../assets/sponsor-list.js"></script>
+<script>
+(function () {
+  var D = window.BD_PROSPECTS || [];
+  var KEY = 'bd_spon_ask_v1';
+  var mark = {}; try { mark = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  var cat = 'All', sort = 'Closest', q = '';
+  var CATS = ['All', 'My list'].concat(Array.from(new Set(D.map(function (x) { return x.c; }))).sort());
+  var LV = { 'Home Run': 4, 'Triple': 3, 'Double': 2, 'Single': 1, 'In-kind': 0 };
+  var PRICE = { 'Home Run': 'Home Run $1,000', 'Triple': 'Triple $500', 'Double': 'Double $250', 'Single': 'Single $100', 'In-kind': 'In-kind' };
+  var ST = [['ask', 'Asking'], ['yes', 'Said yes'], ['no', 'Not now']];
+  var SPON = new URL('../', location.href).href;
+  function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function chips(el, arr, cur, fn) {
+    el.innerHTML = arr.map(function (c) { return '<button class="chip" type="button" aria-pressed="' + (c === cur) + '">' + esc(c) + '</button>'; }).join('');
+    Array.prototype.forEach.call(el.children, function (b, i) { b.onclick = function () { fn(arr[i]); }; });
+  }
+  function card(x, i) {
+    var tel = (x.p || '').replace(/[^0-9]/g, '');
+    var maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(x.n + ', ' + x.a);
+    var host = ''; try { host = new URL(x.w).hostname.replace(/^www\./, ''); } catch (e) {}
+    var r = '<article class="biz"><div class="top"><div class="nm">' + esc(x.n) + '</div><span class="lv">' + esc(PRICE[x.t]) + '</span></div>';
+    r += '<div class="meta">' + esc(x.c) + ' · ' + x.mi.toFixed(1) + ' mi from TOCA</div>';
+    r += '<div class="row"><b>Address</b><a href="' + maps + '" target="_blank" rel="noopener">' + esc(x.a) + '</a></div>';
+    r += '<div class="row"><b>Hours</b><span>' + esc(x.h || 'Not posted. Call or check their website.') + '</span></div>';
+    if (x.p) r += '<div class="row"><b>Phone</b><a href="tel:' + tel + '">' + esc(x.p) + '</a></div>';
+    if (x.e) r += '<div class="row"><b>Email</b><a href="mailto:' + esc(x.e) + '">' + esc(x.e) + '</a></div>';
+    if (x.w) r += '<div class="row"><b>Website</b><a href="' + esc(x.w) + '" target="_blank" rel="noopener">' + esc(host) + '</a></div>';
+    var soc = [];
+    if (x.fb) soc.push('<a href="' + esc(x.fb) + '" target="_blank" rel="noopener">Facebook</a>');
+    if (x.ig) soc.push('<a href="' + esc(x.ig) + '" target="_blank" rel="noopener">Instagram</a>');
+    if (x.ct) soc.push('<a href="' + esc(x.ct) + '" target="_blank" rel="noopener">Contact form</a>');
+    if (x.g) soc.push('<a href="' + esc(x.g) + '" target="_blank" rel="noopener">Giving page</a>');
+    if (soc.length) r += '<div class="row"><b>Online</b><span>' + soc.join(' · ') + '</span></div>';
+    r += '<p class="why">' + esc(x.why) + '</p>';
+    if (x.note) r += '<p class="warn">' + esc(x.note) + '</p>';
+    r += '<div class="acts">';
+    if (x.p) r += '<a href="tel:' + tel + '">Call</a>';
+    if (x.e) r += '<a href="mailto:' + esc(x.e) + '?subject=' + encodeURIComponent('Sponsoring the BigDawgz 12U') + '&body=' + encodeURIComponent('Hi,\n\nMy child plays for the BigDawgz 12U travel baseball team in Walled Lake/Novi/Wixom. We are raising money for our trip to Cooperstown in summer 2027 and would love to have ' + x.n + ' as a sponsor. Levels start at $100.\n\nHere is our sponsor page: ' + SPON + '\n\nThank you!') + '">Email</a>';
+    r += '<a class="ghost" href="' + maps + '" target="_blank" rel="noopener">Directions</a>';
+    r += '<button class="ghost" type="button" data-share="' + i + '">Send our page</button></div>';
+    r += '<div class="st" role="group" aria-label="My status">' + ST.map(function (s) { return '<button type="button" data-st="' + i + '" data-v="' + s[0] + '" aria-pressed="' + (mark[x.n] === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>';
+    return r + '</article>';
+  }
+  function draw() {
+    chips(document.getElementById('cats'), CATS, cat, function (c) { cat = c; draw(); });
+    chips(document.getElementById('sorts'), ['Closest', 'Biggest ask', 'A to Z'], sort, function (s) { sort = s; draw(); });
+    var t = q.toLowerCase();
+    var L = D.map(function (x, i) { return [x, i]; }).filter(function (p) {
+      var x = p[0];
+      if (cat === 'My list') { if (!mark[x.n]) return false; } else if (cat !== 'All' && x.c !== cat) return false;
+      return !t || (x.n + ' ' + x.a + ' ' + x.c).toLowerCase().indexOf(t) >= 0;
+    });
+    L.sort(function (a, b) { a = a[0]; b = b[0];
+      var fa = /open\b/.test(a.note || ''), fb = /open\b/.test(b.note || '');
+      if (fa !== fb) return fa ? 1 : -1;
+      if (sort === 'A to Z') return a.n.localeCompare(b.n);
+      if (sort === 'Biggest ask') return (LV[b.t] - LV[a.t]) || a.mi - b.mi;
+      return a.mi - b.mi; });
+    document.getElementById('cnt').textContent = L.length + (L.length === 1 ? ' business' : ' businesses');
+    document.getElementById('list').innerHTML = L.length ? L.map(function (p) { return card(p[0], p[1]); }).join('') : '<p class="note">' + (cat === 'My list' ? 'Tap Asking, Said yes or Not now on a business to add it to your list.' : 'No businesses match.') + '</p>';
+  }
+  var toast = document.getElementById('toast');
+  function say(s) { toast.textContent = s; toast.classList.add('on'); setTimeout(function () { toast.classList.remove('on'); }, 2200); }
+  document.getElementById('list').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.share != null) {
+      var x = D[+b.dataset.share];
+      var data = { title: 'Sponsor the BigDawgz', text: 'Hi ' + x.n + '! Would you consider sponsoring the BigDawgz 12U on their trip to Cooperstown in 2027? Levels start at $100.', url: SPON };
+      if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+      if (navigator.clipboard) { navigator.clipboard.writeText(data.text + ' ' + SPON).then(function () { say('Message copied'); }, function () { say(SPON); }); return; }
+      say(SPON); return;
+    }
+    if (b.dataset.st != null) {
+      var n = D[+b.dataset.st].n, v = b.dataset.v;
+      if (mark[n] === v) delete mark[n]; else mark[n] = v;
+      try { localStorage.setItem(KEY, JSON.stringify(mark)); } catch (e2) {}
+      var y = window.scrollY; draw(); window.scrollTo(0, y);
+    }
+  });
+  document.getElementById('q').addEventListener('input', function (e) { q = e.target.value; draw(); });
+  var back = document.getElementById('back');
+  back.addEventListener('click', function (e) {
+    if (document.referrer && document.referrer.indexOf(location.origin) === 0 && history.length > 1) { e.preventDefault(); history.back(); }
+  });
+  draw();
+})();
+</script>
+<script src="../../assets/auto-update.js"></script>
+</body>
+</html>

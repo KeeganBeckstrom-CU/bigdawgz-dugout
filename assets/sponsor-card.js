@@ -13,6 +13,11 @@
   function card(coach) {
     return '<a class="zsp" href="../sponsor/"><img src="' + I + 'trophy.png" alt=""><span><b>Sponsor the BigDawgz</b>' +
       '<small>' + (coach ? 'The sponsor page parents see: levels from $100 to $1,000 for Cooperstown. Open it to share with a business.' : 'Levels from $100 to $1,000 for the Cooperstown trip. Share it with a business you know.') +
+      '</small></span><span class="arr">›</span></a>' + ask(coach);
+  }
+  function ask(coach) {
+    return '<a class="zsp" href="../sponsor/ask/"><img src="' + I + 'chest-open.png" alt=""><span><b>Businesses to ask</b>' +
+      '<small>' + (coach ? '73 local businesses with phone, email, hours, address and a suggested level. Parents see this list too.' : '73 local businesses with phone, email, hours and directions. Find one you know and send them our page.') +
       '</small></span><span class="arr">›</span></a>';
   }
   function parent() { try { return isParent(); } catch (e) { return false; } }
@@ -21,7 +26,7 @@
       var _m = moneyHTML;
       moneyHTML = function () {
         var h = _m.apply(this, arguments);
-        if (!parent() || typeof h !== 'string' || h.indexOf('zsp') >= 0) return h;
+        if (!parent() || typeof h !== 'string' || h.indexOf('class="zsp"') >= 0) return h;
         var i = h.indexOf('<main>');
         return i >= 0 ? h.slice(0, i + 6) + card() + h.slice(i + 6) : h;
       };
@@ -30,7 +35,7 @@
       var _f = famHTML;
       famHTML = function () {
         var h = _f.apply(this, arguments);
-        if (!parent() || typeof h !== 'string' || h.indexOf('zsp') >= 0) return h;
+        if (!parent() || typeof h !== 'string' || h.indexOf('class="zsp"') >= 0) return h;
         var i = h.lastIndexOf('</main>');
         return i >= 0 ? h.slice(0, i) + card() + h.slice(i) : h;
       };
