@@ -123,7 +123,7 @@
   if (typeof teamHTML !== 'function') return;
   var I = '../assets/img/', prev = teamHTML;
   /* Dec 7, 2026: Sponsors up top; Watch time lives under Activity; Masterfile, Money and Families live under Team; no Assign tab */
-  var TABS = [['players', 'team-logo', 'Players'], ['hw', 'chest', 'Homework'], ['act', 'cat/run', 'Activity'], ['spon', 'trophy', 'Sponsors'], ['cal', 'scoreboard', 'Calendar'], ['meet', 'cat/iq', 'Meetings'], ['book', 'museum', 'Playbook'], ['settings', 'cat/star', 'Team']];
+  var TABS = [['players', 'team-logo', 'Players'], ['hw', 'chest', 'Homework'], ['act', 'cat/run', 'Activity'], ['spon', 'trophy', 'Sponsors'], ['cal', 'scoreboard', 'Calendar'], ['meet', 'cat/iq', 'Meetings'], ['book', 'museum', 'Parent Guide'], ['settings', 'cat/star', 'Team']];
   var GROUP = { watch: 'act', master: 'settings', money: 'settings', families: 'settings' };
   function famOn() { try { return !!bwOn(); } catch (e) { return false; } }
   function subTabs(ct, L) {

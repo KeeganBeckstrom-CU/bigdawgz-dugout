@@ -63,3 +63,4 @@ Assign uses a due-date picker (no "due in N days"); tap-to-open packs with sprea
 - **Sponsor page** `sponsor/index.html`: the 2027 sponsorship levels (from the Drive sheet), email the team, share link, tips for parents. Only the team gmail is shown (no personal emails on the public page).
 - `assets/sponsor-card.js` (loads after nov30.js): sponsor card at the top of a parent's Payments and bottom of My Player; `zSponHTML` for Coach's View → **Sponsors**; removes the old app's Families button from the Coach's View tab row.
 - **Coach's View tabs** (`assets/app-screens.js`): Players, Homework, Activity, Sponsors, Calendar, Meetings, Playbook, Team. Watch time is a sub-tab of Activity; Masterfile, Money and Families (online only) are sub-tabs of Team. Assign tab removed (`ct:assign` links still open it).
+- Playbook renamed **Parent Guide** (tab, button, page title); folder is still `playbook/`.
