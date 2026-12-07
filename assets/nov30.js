@@ -281,16 +281,35 @@
     B.style.setProperty('--ta', bd ? '#FFC93D' : hex(b.accent) || '#3D8BFF');
     var ph = document.querySelector('#app .ph'); if (!ph || ph.classList.contains('tband')) return;
     var name = safe(function () { return BP.org ? BP.org.name + (BP.org.age ? ' ' + BP.org.age : '') : S.team; }, '') || 'Your team';
-    var logo = safe(function () { return LOGOF || LOGO; }, '');
     ph.classList.add('tband');
-    if (logo) ph.insertAdjacentHTML('afterbegin', '<img class="tblogo" src="' + E(logo) + '" alt="">');
     var h = ph.querySelector('h1'); if (h) h.insertAdjacentHTML('beforebegin', '<small class="tbteam">' + E(name) + '</small>');
     var kids = [].slice.call(ph.children).filter(function (c) { return !/^(IMG)$/.test(c.tagName); });
     if (!ph.querySelector('.tbtx')) { var w = document.createElement('div'); w.className = 'tbtx'; kids.forEach(function (c) { w.appendChild(c); }); ph.appendChild(w); }
+    /* Dec 7, 2026: the parents-only chat sits where the big team logo was */
+    ph.insertAdjacentHTML('beforeend', '<a class="tbchat" href="../parents-chat/" aria-label="Parents chat"><span class="ic">💬</span><b>Parents<br>chat</b><i class="dot" hidden></i></a>');
+    pchatPeek();
+  }
+
+  /* unread messages in the parents chat (checked at most once a minute) */
+  var pcAt = 0, pcN = 0;
+  function pchatPeek() {
+    var dot = function () { var d = document.querySelector('#app .tbchat .dot'); if (d) { d.hidden = !pcN; d.textContent = pcN > 9 ? '9+' : pcN || ''; } };
+    dot();
+    if (Date.now() - pcAt < 60000) return; pcAt = Date.now();
+    safe(function () {
+      if (typeof NET === 'undefined' || !NET || !TOK || !isParent()) return;
+      var seen = +(localStorage.getItem('bd_pchat_seen') || 0);
+      rpc('dz_pchat_get', { p_tok: TOK, p_after: seen }).then(function (r) {
+        pcN = (r.msgs || []).filter(function (m) { return !m.mine; }).length; dot();
+      }).catch(function () {});
+    });
   }
 
   var st = document.createElement('style');
   st.textContent =
+    'body.pv.zteam .tbchat{position:relative;z-index:1;margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:74px;min-height:64px;padding:8px 10px;border-radius:16px;text-decoration:none;color:#fff;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ta) 55%,transparent)}' +
+    'body.pv.zteam .tbchat .ic{font-size:22px;line-height:1}body.pv.zteam .tbchat b{font-size:12px;font-weight:700;line-height:1.1;text-align:center}' +
+    'body.pv.zteam .tbchat .dot{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ff4d4f;color:#fff;font:700 12px/20px system-ui,sans-serif;font-style:normal;text-align:center}body.pv.zteam .tbchat .dot[hidden]{display:none}' +
     /* team look for parents (Dec 1) */
     'body.pv.zteam{--pvbg:color-mix(in srgb,var(--tp) 14%,#07060b);--pvs:color-mix(in srgb,var(--tp) 18%,#100e17);--pvs2:color-mix(in srgb,var(--tp) 26%,#14111d);--pvl:color-mix(in srgb,var(--tp) 38%,#24202e);--pvm:color-mix(in srgb,var(--tp) 22%,#a7a3b4);--pva:var(--ta);background:radial-gradient(120% 40% at 50% -6%,color-mix(in srgb,var(--tp) 45%,transparent),transparent 70%),var(--pvbg)!important;background-attachment:fixed!important}' +
     'body.pv.zteam .top{background:color-mix(in srgb,var(--tp) 16%,rgba(8,7,12,.92))!important;border-bottom-color:var(--pvl)!important}' +
