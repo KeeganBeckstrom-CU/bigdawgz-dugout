@@ -32,18 +32,12 @@
 
   /* ---------- Playbook ---------- */
   function bookBtn(sub) {
-    return '<a class="zbk" href="../playbook/"><img src="' + I + 'museum-icon.png" alt=""><span><b>Parent Guide</b><small>' + sub + '</small></span><span class="arr">›</span></a>';
+    return '<button class="zbk" data-a="go:pguide"><img src="' + I + 'museum-icon.png" alt=""><span><b>Parent Guide</b><small>' + sub + '</small></span><span class="arr">›</span></button>';
   }
   window.zBookHTML = function () {
     return bookBtn('How to use the app, plus how kids 8–13 learn and the guardrails Basepaths follows.');
   };
-  /* parents: on My Player */
-  try {
-    if (typeof famHTML === 'function') {
-      var _fam = famHTML;
-      famHTML = function () { var h = _fam(); return h.indexOf('</main>') > 0 ? h.replace('</main>', bookBtn('How to use Basepaths, plus the science behind how it's built for your kid.') + '</main>') : h; };
-    }
-  } catch (e) {}
+  /* parents: the Parent Guide is in their bottom bar (assets/parent-guide.js) */
 
   /* ---------- Meetings ---------- */
   var EV = [['armBest', 'Arm velo', 'mph', 1, 0], ['pitchBest', 'Pitch velo', 'mph', 1, 0], ['popBest', 'Pop time', 's', 0, 2], ['h1Best', 'Home to 1st', 's', 0, 2], ['stealBest', 'Steal time', 's', 0, 2], ['shuttleBest', 'Shuttle', 's', 0, 2], ['dash60', '60 yd dash', 's', 0, 2]];
