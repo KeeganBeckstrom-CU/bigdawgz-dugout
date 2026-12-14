@@ -35,13 +35,13 @@
     return '<a class="zbk" href="../playbook/"><img src="' + I + 'museum-icon.png" alt=""><span><b>Parent Guide</b><small>' + sub + '</small></span><span class="arr">›</span></a>';
   }
   window.zBookHTML = function () {
-    return bookBtn('How kids 8–13 learn, what keeps them coming back, and the guardrails Basepaths follows. Parents see this too.');
+    return bookBtn('How to use the app, plus how kids 8–13 learn and the guardrails Basepaths follows.');
   };
   /* parents: on My Player */
   try {
     if (typeof famHTML === 'function') {
       var _fam = famHTML;
-      famHTML = function () { var h = _fam(); return h.indexOf('</main>') > 0 ? h.replace('</main>', bookBtn('How Basepaths is built for your kid: rewards, screen time, sleep and safety.') + '</main>') : h; };
+      famHTML = function () { var h = _fam(); return h.indexOf('</main>') > 0 ? h.replace('</main>', bookBtn('How to use Basepaths, plus the science behind how it's built for your kid.') + '</main>') : h; };
     }
   } catch (e) {}
 
