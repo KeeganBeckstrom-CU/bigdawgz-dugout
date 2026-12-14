@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="paint" lang="en"><head><meta name="bp-build" content="20261213190442"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html class="paint" lang="en"><head><meta name="bp-build" content="20261213192855"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Basepaths</title><meta name="theme-color" content="#0C0F16">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100,500..700;1,100..125,700..800&family=Inter:wght@400;500;600;700&family=Bungee&family=Press+Start+2P&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -3543,6 +3543,7 @@ function cguideHTML(){const S0=CARDS.find(c=>c.r==="S"&&c.pos!=="SP")||CARDS[0],
    <h3 class="sec">Packs <span>better packs = fewer, better cards</span></h3><div class="cgpk">${PACKS.map(pk=>`<div>${packArt(pk)}<span><b>${esc(pk.n)}</b><small>${esc(pk.sub)}</small><em>⚡ ${pk.cost.toLocaleString("en-US")} XP</em></span></div>`).join("")}</div>
    <button class="cta" data-a="go:cards">Back to cards</button></main>`+nav()}
 {const _r=render;render=function(){if(view==="cguide"&&S.who&&!(NET&&!ME)){$("#app").innerHTML=cguideHTML();$("#sheet").innerHTML="";$("#sheet").className="";document.body.classList.remove("lock");return}return _r()}}
+{const _r=render;render=function(){if(view==="pguide"&&window.zGuideHTML&&S.who&&!(NET&&!ME)){$("#app").innerHTML=zGuideHTML();$("#sheet").innerHTML="";$("#sheet").className="";document.body.classList.remove("lock");return}return _r()}} /* Parent Guide: assets/parent-guide.js */
 {const _c=cardsHTML;cardsHTML=function(){return _c().replace('<div class="seg three">','<button class="cgbtn" data-a="go:cguide">📘 Card guide: rarity, parallels, autographs and stats</button><div class="seg three">')}}
 {const st=document.createElement("style");st.textContent=`.cgbtn{width:100%;text-align:left;background:rgba(0,0,0,.25);border:1.5px dashed var(--amber);border-radius:14px;padding:10px 12px;font-weight:800;font-size:14px}
 .cgx{display:grid;gap:12px}.cgcard{position:relative;width:min(78vw,300px);margin:0 auto}.cgp{position:absolute;z-index:9;width:26px;height:26px;border-radius:50%;background:#fff;color:#000;font:900 14px/26px var(--fb);text-align:center;font-style:normal;box-shadow:0 0 0 3px #F0484B,0 4px 10px rgba(0,0,0,.5)}
@@ -6470,7 +6471,7 @@ body.bpvon{overflow:hidden}#bpvov{position:fixed;inset:0;z-index:80;background:r
 .bpvrow{display:flex;gap:12px;align-items:center;width:100%;padding:12px;background:none;border:0;color:inherit;text-align:left;font:inherit;cursor:pointer}.bpvrow .dic{font-size:22px}.bpvrow small{display:block;opacity:.7}.bpvrow .arr{margin-left:auto}
 .bpvbody{padding:0 12px 14px}.bpvbody video{width:100%;max-height:56vh;border-radius:12px;background:#000;display:block}.bpvload{opacity:.7;font-size:13px}
 .bpvlab{display:block;margin:12px 0;font-weight:700;font-size:14px}.bpvlab small{font-weight:500;opacity:.65}.bpvlab input{display:block;width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#120a1f;color:#f3eefc;font-size:16px}`;document.head.appendChild(st)}
-</script><script src="../assets/pack-open.js"></script><script src="../assets/moments.js"></script>
+</script><script src="../assets/parent-guide.js"></script><script src="../assets/pack-open.js"></script><script src="../assets/moments.js"></script>
 <script src="../assets/history-plan.js"></script>
 <script src="../assets/app-screens.js"></script><script src="../assets/film-list.js"></script><script src="../assets/coach-cal.js"></script><script src="../assets/film-hw.js"></script><script src="../assets/date-pick.js"></script><script src="../assets/team-sync.js"></script><script src="../assets/activity.js"></script><script src="../assets/coach-extra.js"></script><script src="../assets/test-import.js"></script><script src="../assets/watch-time.js"></script><script src="../assets/hw-track.js"></script><script src="../assets/qrcode.js"></script><script src="../assets/siblings.js"></script><script src="../assets/launch.js"></script><script src="../assets/app-paint.js"></script><script src="../assets/test-clean.js"></script><script src="../assets/search.js"></script><script src="../assets/nov30.js"></script><script src="../assets/sponsor-card.js"></script>
 <script src="../assets/pay-log.js"></script>
