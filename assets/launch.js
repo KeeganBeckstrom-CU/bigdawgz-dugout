@@ -233,7 +233,7 @@
   function go(c) {
     ssSet('bp-want', { uid: c.row.id, org: null, park: true });   /* lands on My teams: they pick the team */
     L.busy = true; render();
-    var needPin = safe(function () { return bwAdult(c.row) && bwMulti(); }, false);
+    var needPin = safe(function () { return bwNeedPin(c.row); }, false);
     if (needPin) { L = { step: 'role' }; view = 'bwwho'; BW.pinFor = c.row.id; BW.fg = null; BW.pinv = ''; BW.pin1 = ''; BW.setPw = ''; render(); return; }
     bwOpenRow(c.row);
   }
