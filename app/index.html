@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="paint" lang="en"><head><meta name="bp-build" content="20261213202850"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html class="paint" lang="en"><head><meta name="bp-build" content="20261216195541"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Basepaths</title><meta name="theme-color" content="#0C0F16">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100,500..700;1,100..125,700..800&family=Inter:wght@400;500;600;700&family=Bungee&family=Press+Start+2P&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -4920,6 +4920,7 @@ function bwChRow(c){const g=GAMES.find(x=>x[0]===c.game)||["","🎮",c.game],ago
    <h3 class="sec">More</h3><div class="pvl"><button class="pvi" data-a="bpteams"><span class="av pvq"><b>⇄</b></span><span class="dtx"><b>Switch team</b><small>Back to My teams</small></span><span class="arr">›</span></button>
    ${adm?`<button class="pvi" data-a="bwtest"><span class="av pvq"><b>🧪</b></span><span class="dtx"><b>Test sign-up</b><small>Sign up like a new person. The account is deleted when you finish.</small></span><span class="arr">›</span></button>`:""}</div></div>`}}
 
+Object.assign(NERR,{bad_reset_code:"That code isn't right. Check the newest email.",code_expired:"That code ran out. Send a new one.",code_wait:"We just sent one. Wait a minute, then try again.",code_limit:"That's the most codes for today. Use your password, or try tomorrow.",email_failed:"We couldn't send the email. Try again, or use your password."});
 /* --- profiles: every account on this phone, plus kids a parent gave permission for. Grown-ups need a PIN when the phone has more than one profile. --- */
 const bwAccts=()=>{try{return JSON.parse(localStorage.getItem("bp-accts")||"[]").filter(a=>a&&a.tok&&a.id)}catch(e){return[]}};
 const bwSaveAccts=A=>{try{localStorage.setItem("bp-accts",JSON.stringify(A.map(a=>({tok:a.tok,id:a.id,name:a.name,role:a.role,kid:!!a.kid,email:a.email||""}))))}catch(e){}};
@@ -4935,25 +4936,53 @@ function bwPinPad(title,sub,act){const v=BW.pinv||"";return `<div class="bwpin">
   <div class="bwpad">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(d=>d===""?`<span></span>`:`<button data-a="bwpn:${d==="⌫"?"del":d}:${act}" ${BW.busy?"disabled":""}>${d}</button>`).join("")}</div></div>`}
 function bwWhoHTML(){const D=BW.dev,cur=BW.cur;if(!D)return `<div class="bp bpc"><div class="bpbrand sm">${BPMARK(44)}${BPWM}</div><div class="bpspin"></div></div>`;
   const f=BW.pinFor?D.find(x=>x.id===BW.pinFor):null;
+  if(f&&BW.fg)return bwFgHTML(f);
   if(f){const need=!f.pin;return `<div class="bp bpc"><div class="bpbrand sm">${BPMARK(44)}${BPWM}</div><button class="bpback" data-a="bwpinx">‹ Back</button>
     ${need?(BW.setPw?bwPinPad(BW.pin1?"Type it again":"Make a 4-digit PIN for "+f.name.split(" ")[0],BW.pin1?"So we know it's right":"You'll use it to open your profile on this phone","set"):`<h2 class="bpt2">Set up a PIN</h2><p class="bps" style="text-align:center">This phone has more than one profile, so ${esc(f.name.split(" ")[0])} needs a PIN. Type your password once to make one.</p><div class="bpform"><label class="bpf">Password for ${esc(f.email||f.name)}<input id="bwpw" type="password" autocomplete="current-password"></label><button class="bpb pri" data-a="bwpwok" ${BW.busy?"disabled":""}>Next</button></div>`)
-     :bwPinPad("Hi "+f.name.split(" ")[0]+", type your PIN","","chk")}</div>`}
+     :bwPinPad("Hi "+f.name.split(" ")[0]+", type your PIN","","chk")+`<button class="bplink bwfgl" data-a="bwfg" ${BW.busy?"disabled":""}>Forgot your PIN?</button>`}</div>`}
   return `<div class="bp bpc"><div class="bpbrand sm">${BPMARK(44)}${BPWM}</div><h2 class="bpt2">Who's using Basepaths?</h2>
    <div class="bwpf">${D.map(t=>`<button class="bwpt ${t.id===cur?"on":""}" data-a="bwpick:${t.id}"><span class="bwav">${esc(bpInit(t.name))}${bwAdult(t)&&bwMulti()?`<i aria-hidden="true">🔒</i>`:""}</span><b>${esc(t.name.split(" ")[0])}</b><small>${bwAdult(t)?(t.role==="coach"?"Coach":"Parent"):"Player"}</small></button>`).join("")}
     <button class="bwpt add" data-a="bwadd"><span class="bwav">＋</span><b>Add</b><small>Another account</small></button></div>
    <p class="bpfine">Grown-ups open with a PIN. Kids open their own profile, so their drills, games and cards stay theirs.</p></div>`}
-async function bwEnter(tok,row){clearTimeout(netT);TOK=tok;try{localStorage.setItem("dz-token",tok)}catch(e){}ME=null;S=emptyS();sheet=null;G=null;BP.res=null;BP.lk=null;BP.sa=null;BP.home=null;BW.un=null;BW.pinFor="";BW.pinv="";BW.pin1="";BW.setPw="";BW.busy=false;bwClose();bpClearTheme();
+/* forgot PIN: email a one-time code (supabase/functions/pin-reset), or use the account password. Until the email side is set up, only the password way shows.
+   BW.fg.step: wait (checking if email works) · menu · code · pw · new (the new-PIN pad) */
+async function bwFgCall(body){let r;try{r=await fetch(NET.url.replace(/\/$/,"")+"/functions/v1/pin-reset",{method:"POST",headers:{"Content-Type":"application/json",apikey:NET.key},body:JSON.stringify(body)})}catch(e){throw new Error("offline")}
+  const j=await r.json().catch(()=>null);if(!r.ok||!j||j.error)throw new Error((j&&j.error)||"email_failed");return j}
+function bwFgHTML(f){const g=BW.fg,n=f.name.split(" ")[0],em=esc(f.email||"your email"),dis=BW.busy?"disabled":"";
+  const pw=`<button class="bplink bwfgl" data-a="bwfgpw" ${dis}>Use my password instead</button>`;
+  const body=g.step==="wait"?`<div class="bpspin"></div>`
+   :g.step==="new"?bwPinPad(BW.pin1?"Type it again":"Make a new 4-digit PIN",BW.pin1?"So we know it's right":"You'll use it to open your profile on this phone",g.code?"rst":"set")
+   :g.step==="menu"?`<h2 class="bpt2">Forgot your PIN?</h2><p class="bps" style="text-align:center">We'll email a 6-digit code to <b>${em}</b>. Type it here to make a new PIN.</p><button class="bpb pri" data-a="bwfgsend" ${dis}>${BW.busy?"Sending…":"Email me a code"}</button>${pw}`
+   :g.step==="code"?`<h2 class="bpt2">Check your email</h2><p class="bps" style="text-align:center">We sent a code to <b>${em}</b>. It works for 15 minutes. If you don't see it, look in spam.</p><div class="bpform"><label class="bpf">6-digit code<input id="bwfgc" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="${esc(g.typed||"")}"></label><button class="bpb pri" data-a="bwfgcode" ${dis}>Next</button></div><button class="bplink bwfgl" data-a="bwfgsend" ${dis}>Send a new code</button>${pw}`
+   :`<h2 class="bpt2">Make a new PIN</h2><p class="bps" style="text-align:center">Hi ${esc(n)}, type your Basepaths password and you can pick a new PIN.</p><div class="bpform"><label class="bpf">Password for ${esc(f.email||f.name)}<input id="bwpw" type="password" autocomplete="current-password"></label><button class="bpb pri" data-a="bwfgpwok" ${dis}>Next</button></div><p class="bps" style="text-align:center">Forgot your password too? Ask your coach to reset it.</p>`;
+  return `<div class="bp bpc"><div class="bpbrand sm">${BPMARK(44)}${BPWM}</div><button class="bpback" data-a="bwpinx">‹ Back</button>${body}</div>`}
+async function bwFgTap(k){const r=(BW.dev||[]).find(x=>x.id===BW.pinFor);if(!r||BW.busy)return;
+  const focus=id=>setTimeout(()=>{const i=$("#"+id);if(i)i.focus()},60);
+  if(k==="bwfg"){const g=BW.fg={step:"wait"};BW.pinv="";BW.pin1="";BW.setPw="";render();let ok=false;try{ok=!!(await bwFgCall({action:"ready"})).ready}catch(e){}if(BW.fg!==g)return;g.step=ok?"menu":"pw";render();if(!ok)focus("bwpw");return}
+  const g=BW.fg;if(!g)return;
+  if(k==="bwfgpw"){g.step="pw";g.code="";render();focus("bwpw");return}
+  const val=k==="bwfgpwok"?(($("#bwpw")||{}).value||""):k==="bwfgcode"?(($("#bwfgc")||{}).value||"").replace(/\D/g,""):"";
+  if(k==="bwfgpwok"&&!val){toast("Type the password.");return}
+  if(k==="bwfgcode"){g.typed=val;if(val.length!==6){toast("The code is 6 numbers.");return}}
+  BW.busy=true;render();let err="";
+  try{if(k==="bwfgsend"){await bwFgCall({action:"send",tok:r.tok});g.step="code";g.typed=""}
+    else if(k==="bwfgpwok"){await rpc("dz_pw_check",{p_tok:r.tok,p_pw:val});BW.setPw=val;g.step="new"}
+    else{const x=await rpc("dz_pin_reset",{p_tok:r.tok,p_code:val});if(x.ok){g.code=val;g.step="new"}else{err=x.err;g.typed=""}}}catch(e){err=e.message}
+  BW.busy=false;if(err==="signed_out"){bwForget(r.id);toast("That sign-in expired. Sign in again.");return bwWhoGo()}
+  if(err)toast(nmsg({message:err}));else if(k==="bwfgsend")toast("Code sent.");if(BW.fg!==g)return;render();if(g.step==="code")focus("bwfgc");if(g.step==="pw")focus("bwpw")}
+async function bwEnter(tok,row){clearTimeout(netT);TOK=tok;try{localStorage.setItem("dz-token",tok)}catch(e){}ME=null;S=emptyS();sheet=null;G=null;BP.res=null;BP.lk=null;BP.sa=null;BP.home=null;BW.un=null;BW.pinFor="";BW.fg=null;BW.pinv="";BW.pin1="";BW.setPw="";BW.busy=false;bwClose();bpClearTheme();
   BP.out=true;view="bphome";render();scrollTo(0,0);try{const h=await bpLoadHome();bwRemember(tok,h.user);BW.cur=h.user.id;toast("Hi "+h.user.name.split(" ")[0]+"!")}catch(e){if(e.message==="signed_out"&&row){bwForget(row.id);toast("That sign-in expired. Sign in again.");return bwWhoGo()}toast(nmsg(e))}render()}
 async function bwOpenRow(r){if(r.tok)return bwEnter(r.tok,r);if(!r.via)return;BW.busy=true;render();try{const x=await rpc("dz_profile_open",{p_tok:r.via,p_kid:r.id});await bwEnter(x.token)}catch(e){BW.busy=false;toast(nmsg(e));render()}}
-async function bwPick(id){const r=(BW.dev||[]).find(x=>x.id===id);if(!r||BW.busy)return;if(bwAdult(r)&&bwMulti()){BW.pinFor=id;BW.pinv="";BW.pin1="";BW.setPw="";render();setTimeout(()=>{const i=$("#bwpw");if(i)i.focus()},60);return}bwOpenRow(r)}
+async function bwPick(id){const r=(BW.dev||[]).find(x=>x.id===id);if(!r||BW.busy)return;if(bwAdult(r)&&bwMulti()){BW.pinFor=id;BW.fg=null;BW.pinv="";BW.pin1="";BW.setPw="";render();setTimeout(()=>{const i=$("#bwpw");if(i)i.focus()},60);return}bwOpenRow(r)}
 async function bwPinKey(d,act){if(BW.busy)return;const r=(BW.dev||[]).find(x=>x.id===BW.pinFor);if(!r)return;if(d==="del"){BW.pinv=(BW.pinv||"").slice(0,-1);render();return}
   BW.pinv=((BW.pinv||"")+d).slice(0,4);render();if(BW.pinv.length<4)return;const v=BW.pinv;
   if(act==="chk"){BW.busy=true;render();try{const x=await rpc("dz_pin_check",{p_tok:r.tok,p_pin:v});if(x.ok){await bwEnter(r.tok,r);return}BW.busy=false;BW.pinv="";toast(x.err==="pin_locked"?"Too many tries. Wait 5 minutes.":"Wrong PIN. Try again.");render()}catch(e){BW.busy=false;BW.pinv="";if(e.message==="signed_out"){bwForget(r.id);toast("That sign-in expired. Sign in again.");return bwWhoGo()}toast(nmsg(e));render()}return}
   if(!BW.pin1){BW.pin1=v;BW.pinv="";render();return}
   if(BW.pin1!==v){BW.pin1="";BW.pinv="";toast("Those didn't match. Start over.");render();return}
-  BW.busy=true;render();try{await rpc("dz_pin_set",{p_tok:r.tok,p_pw:BW.setPw,p_pin:v});r.pin=true;toast("PIN set.");await bwEnter(r.tok,r)}catch(e){BW.busy=false;BW.pin1="";BW.pinv="";if(e.message==="bad_password")BW.setPw="";toast(nmsg(e));render()}}
+  if(act==="rst"){BW.busy=true;render();try{const x=await rpc("dz_pin_reset",{p_tok:r.tok,p_code:(BW.fg||{}).code||"",p_pin:v});if(!x.ok)throw new Error(x.err);r.pin=true;toast("New PIN set.");await bwEnter(r.tok,r)}catch(e){BW.busy=false;BW.pin1="";BW.pinv="";if(e.message==="signed_out"){bwForget(r.id);toast("That sign-in expired. Sign in again.");return bwWhoGo()}if(/code/.test(e.message)&&BW.fg){BW.fg.code="";BW.fg.typed="";BW.fg.step="menu"}toast(nmsg(e));render()}return}
+  BW.busy=true;render();try{await rpc("dz_pin_set",{p_tok:r.tok,p_pw:BW.setPw,p_pin:v});r.pin=true;toast("PIN set.");await bwEnter(r.tok,r)}catch(e){BW.busy=false;BW.pin1="";BW.pinv="";if(e.message==="bad_password"){BW.setPw="";if(BW.fg)BW.fg.step="pw"}toast(nmsg(e));render()}}
 async function bwWhoGo(){if(ME&&!BP.out){try{await netFlush()}catch(e){}}clearTimeout(netT);const u=BP.home&&BP.home.user;if(u)BW.cur=u.id;
-  TOK=null;ME=null;S=emptyS();sheet=null;G=null;BP.home=null;BP.out=true;bwClose();bpClearTheme();BW.pinFor="";BW.dev=null;view="bwwho";render();scrollTo(0,0);
+  TOK=null;ME=null;S=emptyS();sheet=null;G=null;BP.home=null;BP.out=true;bwClose();bpClearTheme();BW.pinFor="";BW.fg=null;BW.dev=null;view="bwwho";render();scrollTo(0,0);
   await bwDevLoad();if(!BW.dev.length){view="auth";auth={mode:"in",msg:"",busy:false,pw:"",role:null};render();return}render()}
 /* sign in: remember the account, and a grown-up on a shared phone sets a PIN first */
 {const _na=netAuth;netAuth=async function(up){const pw=auth.pw||(($("#ap")||{}).value||"");await _na(up);if(BW.test&&TOK&&TOK!==BW.test.tok&&!BW.test.main){BW.test.main=TOK;try{localStorage.setItem("bp-test",JSON.stringify(BW.test))}catch(e){}}if(!bwOn()||!TOK||!BP.out||BW.test)return;const u=BP.home&&BP.home.user;if(!u)return;bwRemember(TOK,u);BW.cur=u.id;
@@ -5019,7 +5048,8 @@ document.addEventListener("click",e=>{const ov=document.getElementById("bwov");i
   if(k==="bwwho"){bwWhoGo();return}
   if(k==="bwpick"){bwPick(v);return}
   if(k==="bwpn"){const q=v.split(":");bwPinKey(q[0],q[1]);return}
-  if(k==="bwpinx"){BW.pinFor="";BW.pinv="";BW.pin1="";BW.setPw="";render();return}
+  if(/^bwfg/.test(k)){bwFgTap(k);return}
+  if(k==="bwpinx"){if(BW.busy)return;if(BW.fg){BW.fg=null;BW.pinv="";BW.pin1="";BW.setPw="";render();return}BW.pinFor="";BW.pinv="";BW.pin1="";BW.setPw="";render();return}
   if(k==="bwpwok"){const pw=(($("#bwpw")||{}).value||"");if(!pw){toast("Type the password.");return}BW.setPw=pw;BW.pinv="";BW.pin1="";render();return}
   if(k==="bwadd"){TOK=null;BP.home=null;view="auth";auth={mode:"in",msg:"",busy:false,pw:"",role:null,keep:{}};BK.by="";render();scrollTo(0,0);return}
   if(k==="bwbackwho"){bwWhoGo();return}
@@ -5028,7 +5058,7 @@ document.addEventListener("click",e=>{const ov=document.getElementById("bwov");i
 },true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("bwov")&&document.getElementById("bwov").className==="on"){bwClose();return}
   const n=e.target.closest&&e.target.closest("[data-bw]");if(n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();bwTapNum(n)}
-  if(e.key==="Enter"&&e.target.id==="bwpw"){e.preventDefault();bwPwGo()}});
+  if(e.key==="Enter"&&(e.target.id==="bwpw"||e.target.id==="bwfgc")){e.preventDefault();const b=document.querySelector('[data-a="'+(e.target.id==="bwfgc"?"bwfgcode":BW.fg?"bwfgpwok":"bwpwok")+'"]');if(b)b.click()}});
 
 /* --- tab bar: keep it in place on iPhone. It hides while the keyboard is up, and the page snaps back when the keyboard closes. --- */
 (function(){const typing=el=>el&&el.matches&&el.matches("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),textarea,select");
@@ -5159,6 +5189,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
 .bwpin{display:grid;justify-items:center;gap:10px;margin-top:10px}.bwpin>b{font:800 italic 22px Archivo,system-ui;text-align:center}.bwpin>small{color:#9AA3B2;text-align:center}
 .bwdots{display:flex;gap:16px;margin:8px 0 6px}.bwdots i{width:16px;height:16px;border-radius:50%;border:2px solid #3D8BFF}.bwdots i.on{background:#3D8BFF;box-shadow:0 0 10px rgba(61,139,255,.7)}
 .bwpad{display:grid;grid-template-columns:repeat(3,76px);gap:12px}.bwpad button{height:76px;border-radius:50%;background:#151A24;border:1.5px solid #252C3A;color:#F2F4F8;font:700 28px Inter,system-ui;cursor:pointer}.bwpad button:active{background:#3D8BFF}
+.bwpad button{display:grid;place-items:center;padding:0;text-align:center}.bp .bplink.bwfgl{display:block;width:100%;text-align:center;color:#F2F4F8;font-size:16px;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .bwpt.add .bwav{background:#151A24!important;border:2px dashed #3D4659;color:#9AA3B2;font-style:normal}`;document.head.appendChild(st)}
 
 /* ===== BASEPATHS 3d: BigDawgz look = deep black with the logo glowing behind everything ===== */
