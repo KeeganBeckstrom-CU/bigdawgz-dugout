@@ -234,7 +234,7 @@
     ssSet('bp-want', { uid: c.row.id, org: null, park: true });   /* lands on My teams: they pick the team */
     L.busy = true; render();
     var needPin = safe(function () { return bwAdult(c.row) && bwMulti(); }, false);
-    if (needPin) { L = { step: 'role' }; view = 'bwwho'; BW.pinFor = c.row.id; BW.pinv = ''; BW.pin1 = ''; BW.setPw = ''; render(); return; }
+    if (needPin) { L = { step: 'role' }; view = 'bwwho'; BW.pinFor = c.row.id; BW.fg = null; BW.pinv = ''; BW.pin1 = ''; BW.setPw = ''; render(); return; }
     bwOpenRow(c.row);
   }
   /* after the profile opens (it lands on "My teams"), open the team that was picked */
