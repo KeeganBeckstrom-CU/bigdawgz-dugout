@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="paint" lang="en"><head><meta name="bp-build" content="20261216200500"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html class="paint" lang="en"><head><meta name="bp-build" content="20261216201619"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Basepaths</title><meta name="theme-color" content="#0C0F16">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100,500..700;1,100..125,700..800&family=Inter:wght@400;500;600;700&family=Bungee&family=Press+Start+2P&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -6411,7 +6411,7 @@ function bpTop3(h){if(isCoach())return h;const tp=document.createElement("templa
    Live backend: supabase/basepaths-videos.sql + the drill-videos Edge Function. Demo mode keeps clips in memory. ===== */
 var BPV={mode:"do",pre:null,busy:false,list:null,loading:false,open:false,cur:null,url:{},blobs:{}};
 const BPV_MODES=[["watch","👀","Just watch the video"],["do","💪","Do the drill"],["video","🎥","Do it + send me a video"]];
-const BPV_MAXMB=100,BPV_MAXSEC=60;
+const BPV_MAXMB=50,BPV_MAXSEC=60;
 function bpvMode(h){return (h&&h.mode)||"do"}
 
 /* --- talking to the backend (live) --- */
@@ -6420,7 +6420,7 @@ async function bpvCall(body){const r=await fetch(NET.url.replace(/\/$/,"")+"/fun
 function bpvPut(url,f){return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open("PUT",url);x.setRequestHeader("x-upsert","false");if(NET)x.setRequestHeader("apikey",NET.key);const fd=new FormData();fd.append("cacheControl","3600");fd.append("",f);
   x.upload.onprogress=e=>{if(e.lengthComputable)toast("Sending your video… "+Math.round(e.loaded/e.total*100)+"%")};
   x.onload=()=>x.status<300?res():rej(new Error("upload_failed"));x.onerror=()=>rej(new Error("upload_failed"));x.send(fd)})}
-const BPV_ERR={too_big:"That video is too big. Keep it under "+BPV_MAXSEC+" seconds.",players_only:"Only players can send drill videos.",not_claimed:"Make your player profile first.",not_coach:"Only coaches can do that.",storage_full:"Coach's video space is full. Tell your coach.",too_many:"That's 10 videos today. Try again tomorrow.",signed_out:"Sign in again."};
+const BPV_ERR={too_big:"That video is too big. Trim it shorter and try again.",players_only:"Only players can send drill videos.",not_claimed:"Make your player profile first.",not_coach:"Only coaches can do that.",storage_full:"Coach's video space is full. Tell your coach.",too_many:"That's 10 videos today. Try again tomorrow.",signed_out:"Sign in again."};
 const bpvMsg=e=>BPV_ERR[e&&e.message]||"Couldn't send the video. Try again on Wi-Fi.";
 
 /* --- player: pick and send a clip --- */
@@ -6429,7 +6429,7 @@ function bpvPick(hwI,id){const inp=document.createElement("input");inp.type="fil
   inp.onchange=()=>{const f=inp.files&&inp.files[0];inp.remove();if(f)bpvUpload(f,hwI,id)};inp.click()}
 async function bpvUpload(f,hwI,id){const p=me();if(!p||p.tmp||BPV.busy)return;
   if(!/^video\//.test(f.type||"")){toast("That's not a video. Pick a video from your camera roll.");return}
-  if(f.size>BPV_MAXMB*1048576){toast(BPV_ERR.too_big);return}
+  if(f.size>BPV_MAXMB*1048576){toast("That video is "+Math.ceil(f.size/1048576)+" MB and the limit is "+BPV_MAXMB+". Trim it shorter and try again.");return}
   const sec=await bpvDur(f);if(sec>BPV_MAXSEC+1){toast("That clip is "+Math.round(sec)+" seconds. Trim it under "+BPV_MAXSEC+" and try again.");return}
   const h=hwI!=null&&hwI>=0?p.hw[hwI]:null;BPV.busy=true;toast("Sending your video…");
   try{let vid;
