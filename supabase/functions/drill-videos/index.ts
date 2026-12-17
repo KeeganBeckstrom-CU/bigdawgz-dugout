@@ -1,7 +1,7 @@
 // Basepaths: drill videos. Players upload a clip, coaches watch it, then it's deleted.
 // Deploy: Supabase > Edge Functions > Deploy a new function > name it "drill-videos" > paste this file.
-// Then open the function's settings and turn OFF "Verify JWT" (the app signs in with its own tokens,
-// and every action below checks that token in the database first).
+// "Verify JWT" can stay on: the app's publishable key passes it, and every action below checks the
+// player's or coach's own token in the database first.
 // Needs supabase/basepaths-videos.sql to have been run.
 import { createClient } from "npm:@supabase/supabase-js@2";
 

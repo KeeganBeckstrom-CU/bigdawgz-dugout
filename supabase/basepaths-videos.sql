@@ -6,7 +6,7 @@
 -- Then deploy the Edge Function in supabase/functions/drill-videos (see README).
 --
 --  * Coach assigns homework as "Just watch", "Do the drill" or "Do it + send me a video".
---  * A player uploads a clip (up to 60 seconds, 100 MB) into a PRIVATE storage bucket.
+--  * A player uploads a clip (up to 60 seconds, 50 MB) into a PRIVATE storage bucket.
 --  * Only coaches on that team can watch it, through a link that expires in 1 hour.
 --  * When the coach marks it watched, the file is deleted.
 --  * Clips that never finished uploading are cleaned up after a day.
@@ -32,9 +32,9 @@ create index if not exists dg_videos_acct on dg_videos(account_id, created_at);
 alter table dg_videos enable row level security;
 revoke all on dg_videos from anon, authenticated;
 
--- private bucket: video files only, 100 MB each
+-- private bucket: video files only, 50 MB each
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('drill-videos', 'drill-videos', false, 104857600, array['video/*'])
+values ('drill-videos', 'drill-videos', false, 52428800, array['video/*'])
 on conflict (id) do update set public = false,
   file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
@@ -47,7 +47,7 @@ begin
   if a.role <> 'player' or a.status <> 'active' then raise exception 'players_only'; end if;
   select * into pl from dg_players where claimed_by = a.id;
   if pl.id is null then raise exception 'not_claimed'; end if;
-  if coalesce(p_size, 0) <= 0 or p_size > 104857600 then raise exception 'too_big'; end if;
+  if coalesce(p_size, 0) <= 0 or p_size > 52428800 then raise exception 'too_big'; end if;
   if (select count(*) from dg_videos where account_id = a.id and created_at > now() - interval '1 day') >= 10 then
     raise exception 'too_many';
   end if;
