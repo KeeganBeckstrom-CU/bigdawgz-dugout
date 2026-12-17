@@ -8,8 +8,7 @@
 //       GMAIL_USER          the Gmail address the codes come from
 //       GMAIL_APP_PASSWORD  the 16-letter app password
 //  4. Supabase > Edge Functions > Deploy a new function > name it "pin-reset" > paste this file.
-//  5. Open the function's settings and turn OFF "Verify JWT" (the app signs in with its own
-//     tokens, and the database checks that token before anything is sent).
+//  "Verify JWT" can stay on: the app's publishable key passes it (tested Dec 16, 2026).
 // The app shows "Email me a code" by itself once all of that is done.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6";
