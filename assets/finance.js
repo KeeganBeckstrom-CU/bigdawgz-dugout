@@ -123,8 +123,8 @@ function tfView(p){
   S.camps.forEach(c => { agg.raised[c.id] = raisedIn(c.id);
     if (c.board){ const rows = S.players.map(q => ({q, a: famIn(c.id, q.id)})).filter(x => x.a > 0).sort((a, b) => b.a - a.a);
       agg.boards[c.id] = {n: rows.length, me: rows.findIndex(x => x.q.id === p.id), top: rows.slice(0, 3).map(x => ({n: fam(x.q.id), i: initials(x.q.id)}))}; } });
-  /* Dec 19: the top five families by total raised, names only (no amounts), for the parents' leaderboard */
-  agg.top5 = S.players.map(q => ({q, a: famRaised(q.id)})).filter(x => x.a > 0).sort((x, y) => y.a - x.a).slice(0, 5).map(x => ({n: fam(x.q.id), i: initials(x.q.id)}));
+  /* Dec 19: the top five families by total raised, with amounts (Keegan asked for amounts on Dec 19), for the parents' leaderboard */
+  agg.top5 = S.players.map(q => ({q, a: famRaised(q.id)})).filter(x => x.a > 0).sort((x, y) => y.a - x.a).slice(0, 5).map(x => ({n: fam(x.q.id), i: initials(x.q.id), a: x.a}));
   return {teamName: S.teamName, trip: S.trip, payHow: S.payHow, list: S.list, near: S.near, page: S.page, found: S.found || [], pickOn: true,
     camps: S.camps.filter(c => !c.internal && (c.ok !== false || c.lead === p.id)),
     players: [p], duesLog: S.duesLog.filter(x => x.f === p.id), entries: S.entries.filter(e => e.p === p.id), pending: S.pending.filter(q => q.p === p.id),
@@ -864,7 +864,7 @@ function parentHome(){
   const live = S.camps.filter(c => !['done', 'pend'].includes(status(c)) && !c.internal);
   const mine = S.entries.filter(e => e.p === me);
   const wait = S.pending.filter(q => q.p === me);
-  const T5 = S.agg ? (S.agg.top5 || []) : S.players.map(q => ({q, a: famRaised(q.id)})).filter(x => x.a > 0).sort((x, y) => y.a - x.a).slice(0, 5).map(x => ({n: fam(x.q.id), i: initials(x.q.id)}));
+  const T5 = S.agg ? (S.agg.top5 || []) : S.players.map(q => ({q, a: famRaised(q.id)})).filter(x => x.a > 0).sort((x, y) => y.a - x.a).slice(0, 5).map(x => ({n: fam(x.q.id), i: initials(x.q.id), a: x.a}));
   return `
   <div class="tf-card tf-hero">
     <div style="display:flex;justify-content:space-between;align-items:center"><div class="tf-kick">${esc(famShort(P(me)))}’s dues</div><button class="tf-edit" data-a="tab:dues">Details</button></div>
@@ -881,7 +881,7 @@ function parentHome(){
     ${g ? `<div class="tf-bar" style="margin:8px 0"><i class="b" style="width:${pct(r, g)}%"></i></div><small class="tf-mu">${r >= g ? 'Goal reached. Thank you!' : fmt(g - r) + ' to go'}</small>` : ''}
     <div class="tf-tgoal"><div class="tf-tgl"><span>${S.trip.tgoal ? 'Team goal' : 'Team total raised'}</span><b>${fmt(teamRaised())}${S.trip.tgoal ? ' of ' + fmt(S.trip.tgoal) : ''}</b></div>${S.trip.tgoal ? `<div class="tf-bar"><i class="b" style="width:${pct(teamRaised(), S.trip.tgoal)}%"></i></div>` : ''}<small class="tf-mu" style="display:block;margin-top:6px">Everyone’s fundraising added together. Each family’s amount stays private.</small></div>
   </div>
-  ${T5.length ? `<div class="tf-sec">Fundraising leaderboard <span>top 5 families</span></div>` + T5.map((x, i) => `<div class="tf-row"><span class="tf-rank ${i ? '' : 'g'}">${i + 1}</span><span class="tf-av">${esc(x.i)}</span><span class="tx"><b>${esc(x.n)}</b></span></div>`).join('') + `<div style="height:12px"></div>` : ''}
+  ${T5.length ? `<div class="tf-sec">Fundraising leaderboard <span>top 5 families</span></div>` + T5.map((x, i) => `<div class="tf-row"><span class="tf-rank ${i ? '' : 'g'}">${i + 1}</span><span class="tf-av">${esc(x.i)}</span><span class="tx"><b>${esc(x.n)}</b></span>${x.a != null ? `<span class="amt">${fmt(x.a)}</span>` : ''}</div>`).join('') + `<div style="height:12px"></div>` : ''}
   <div class="tf-two"><button class="tf-cta" data-a="report">${ic('plus', 16)} I raised money</button><button class="tf-cta alt" data-a="reportdues">${ic('plus', 16)} I paid dues</button></div>
   <button class="tf-cta sm alt" style="margin-top:10px" data-a="stmt:${me}">${ic('doc', 16)} Our statement</button>
   ${wait.length ? `<div class="tf-sec">Waiting for the coach <span>${wait.length}</span></div>` + wait.map(q => `<div class="tf-row"><span class="tf-ico">${ic('clock', 20)}</span><span class="tx"><b>${fmt(q.amt)} · ${q.k === 'dues' ? 'Dues' : esc(C(q.c).name)}</b><small>Sent ${day(q.sent)}. It counts once the coach checks it.</small></span></div>`).join('') : ''}
