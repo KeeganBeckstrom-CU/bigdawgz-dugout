@@ -368,7 +368,7 @@ function coachHome(){
   const byFam = S.entries.filter(e => e.p).reduce((a, e) => a + e.amt, 0), byTeam = raised - byFam;
   const withGoal = S.players.filter(p => famGoal(p.id) > 0), atGoal = withGoal.filter(p => famRaised(p.id) >= famGoal(p.id)).length;
   const live = S.camps.filter(c => !['done', 'pend'].includes(status(c)));
-  const top = S.players.map(p => ({p, a: famRaised(p.id)})).filter(x => x.a > 0).sort((a, b) => b.a - a.a).slice(0, 5);
+  const top = S.players.map(p => ({p, a: famRaised(p.id)})).sort((a, b) => b.a - a.a);   /* Dec 19: every family, not only the top five */
   return `
   <div class="tf-card tf-hero">
     <div style="display:flex;justify-content:space-between;align-items:center"><div class="tf-kick">Fundraising${S.trip.name ? ' · ' + esc(S.trip.name) : ''}</div><button class="tf-edit" data-a="goal">Edit goals</button></div>
@@ -385,8 +385,8 @@ function coachHome(){
     <div class="btns"><button class="tf-cta sm" data-a="campok:${c.id}">✓ Approve</button><button class="tf-cta sm alt" data-a="editcamp:${c.id}">Edit</button><button class="tf-cta sm alt" data-a="campno:${c.id}">Not now</button></div></div>`).join('')}
   <div class="tf-sec">Campaigns <button data-a="tab:camps">See all</button></div>
   ${live.map(c => campCard(c)).join('') || `<div class="tf-empty">No live campaigns. <button class="tf-link" style="display:inline;margin:0" data-a="newcamp">Start one</button></div>`}
-  <div class="tf-sec">Top families <span>all campaigns</span></div>
-  ${top.length ? '' : `<div class="tf-empty">No fundraising recorded yet.</div>`}
+  <div class="tf-sec">Raised by each family <span>all campaigns</span></div>
+  ${top.some(x => x.a > 0) ? '' : `<div class="tf-empty">No fundraising recorded yet.</div>`}
   ${top.map((x, i) => `<button class="tf-row" data-a="fam:${x.p.id}"><span class="tf-rank ${i ? '' : 'g'}">${i + 1}</span><span class="tf-av">${initials(x.p.id)}</span><span class="tx"><b>${esc(fam(x.p.id))}</b></span><span class="amt">${fmt(x.a)}</span></button>`).join('')}
   ${moneyCard()}
   <div class="tf-sec">Recent fundraising <button data-a="ledger:fund">See all &amp; edit</button></div>
