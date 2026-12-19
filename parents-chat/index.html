@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script src="../assets/net.js"></script><meta name="bp-build" content="20261219063643">
+<head><script src="../assets/net.js"></script><meta name="bp-build" content="20261219063849">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3c1e0c">
@@ -82,6 +82,32 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
 #rev .r b{display:block;font-size:13px;opacity:.85}#rev .r p{margin:4px 0;font-size:15.5px;white-space:pre-wrap;word-break:break-word}#rev .r small{display:block;font-size:12.5px;opacity:.75;margin-bottom:8px}
 #rev .r div{display:flex;flex-wrap:wrap;gap:6px}#rev .r button{flex:1 1 auto;min-height:44px;border:0;border-radius:12px;padding:8px 12px;font:700 14px Inter,-apple-system,sans-serif;cursor:pointer;background:rgba(255,255,255,.16);color:inherit}
 #rev .r button.warn{background:#E5484D;color:#fff}
+
+/* Dec 19: chat restyle, modeled on the big messaging apps: a slim header, a full-width thread, round bubbles (yours on the right in the team color), a pill box with a round send button */
+html.simple body .app{padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important;padding-left:0!important;padding-right:0!important;align-items:stretch!important}
+html.simple body .panel{margin:0 auto!important;width:100%!important;max-width:640px!important;padding:6px 14px 18px!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+html.simple body .panel h1{text-align:left!important;margin:0 0 8px!important;font:800 24px/1.15 Inter,-apple-system,system-ui,sans-serif!important;letter-spacing:-.01em;text-shadow:none!important;color:#fff!important}
+html.simple body .sub{text-align:left;font-size:13px;line-height:1.35;margin:0 0 2px;color:rgba(255,255,255,.72)}
+html.simple body .rules{text-align:left;font-size:12.5px;line-height:1.35;margin:0 0 12px;color:rgba(255,255,255,.55);opacity:1}
+html.simple body .rooms{padding:3px;border-radius:12px;background:rgba(255,255,255,.08);margin:0 0 10px}
+html.simple body .rooms button{min-height:40px;border-radius:9px;font:600 14px Inter,-apple-system,system-ui,sans-serif;color:rgba(255,255,255,.8)}
+html.simple body .rooms button[aria-selected="true"]{background:rgba(255,255,255,.16);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+html.simple body #msgs{gap:10px;padding-top:6px;border-top:1px solid rgba(255,255,255,.08)}
+html.simple body .m{max-width:78%;padding:9px 13px 7px;border-radius:20px 20px 20px 6px;background:rgba(255,255,255,.1);color:#fff;box-shadow:none}
+html.simple body .m.me{border-radius:20px 20px 6px 20px;background:var(--ta,#3D8BFF);color:#fff}
+html.simple.ztc-ld body .m.me,html.simple body .m.me.lt{color:#10131c}
+html.simple body .m .by{font:700 12.5px/1.2 Inter,-apple-system,system-ui,sans-serif;color:var(--ta,#8fb8ff);margin-bottom:3px}
+html.simple body .m .tx{font:400 16px/1.38 Inter,-apple-system,system-ui,sans-serif}
+html.simple body .m .tm{font:500 11px/1.2 Inter,-apple-system,system-ui,sans-serif;opacity:.65;margin-top:4px}
+html.simple body .m .del,html.simple body .m .rep{font:600 11.5px Inter,-apple-system,system-ui,sans-serif;text-decoration:none;opacity:.85}
+html.simple body .m .del,html.simple body .m .rep{min-height:28px;padding:4px 0 2px 8px;margin-left:4px}
+html.simple body .day{font:600 11.5px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.5);background:none;margin:10px 0 0;padding:0}
+html.simple body .empty{color:rgba(255,255,255,.6);font-size:15px;margin:22vh 0 0}
+html.simple body .bar{gap:8px;align-items:flex-end;padding-top:8px;padding-left:12px;padding-right:12px;background:rgba(12,14,22,.92)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -1px 0 rgba(255,255,255,.08)}
+html.simple body .bar textarea{min-height:44px;padding:11px 16px;border-radius:22px;font:400 16px/1.35 Inter,-apple-system,system-ui,sans-serif;background:rgba(255,255,255,.1)!important;box-shadow:none}
+html.simple body .bar button{position:relative;min-width:44px;width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;background:var(--ta,#3D8BFF);color:transparent;font-size:0;overflow:hidden}
+html.simple body .bar button::before{content:"";position:absolute;inset:0;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5 12 5l6.5 6.5'/%3E%3C/svg%3E") center/22px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5 12 5l6.5 6.5'/%3E%3C/svg%3E") center/22px no-repeat}
+html.simple body .bar button:disabled{opacity:.4}
 </style>
 <link rel="stylesheet" href="../assets/simple.css">
 <style>/* Dec 18 audit: easier to tap */.del{min-height:36px;padding:8px 8px!important;font-size:13px!important}</style></head>
@@ -102,7 +128,7 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
 </main>
 <form class="bar" id="bar" hidden>
   <textarea id="tx" rows="1" maxlength="1000" placeholder="Message" aria-label="Message"></textarea>
-  <button type="submit" id="send">Send</button>
+  <button type="submit" id="send" aria-label="Send">Send</button>
 </form>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
