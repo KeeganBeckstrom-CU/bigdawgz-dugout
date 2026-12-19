@@ -1,0 +1,604 @@
+/* Simpler layout (Dec 2026), layered on top of the existing app.
+   One bottom bar on every page. Player: Today, Drills, Play, Me. Parent: Home, Schedule, Payments, Chat, More.
+   Coach: Today, Calendar, Players, Chat, More.
+   It only moves, folds or hides what the app already draws, and every button calls the app's own actions, so no
+   saved data changes shape. Turn it off with localStorage 'bp-simple' = '0' and the old design is back.
+   Load last (just before auto-update.js). Styles: assets/simple.css. */
+(function () {
+  try { if (localStorage.getItem('bp-simple') === '0') return; } catch (e) {}
+  try { var jh = /[#&]join=([0-9a-f-]{8,})(?:&t=([^&]*))?/i.exec((window.ZHASH || '') + location.hash); if (jh) { sessionStorage.setItem('bp-join', JSON.stringify({ id: jh[1], t: decodeURIComponent(jh[2] || '') })); history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
+  var H = document.documentElement, ROOT = document.currentScript.src.replace(/assets\/simple\.js.*$/, ''), IMG = ROOT + 'assets/img/';
+  var page = location.href.replace(ROOT, '').replace(/[?#].*$/, '').replace(/index\.html$/, '');
+  var APP = page === 'app/' && typeof render === 'function' && typeof S !== 'undefined';
+  function safe(f, d) { try { return f(); } catch (e) { return d; } }
+  function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $1(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
+  function role() {
+    var w = APP ? safe(function () { return S.who; }, null) : safe(function () { return (JSON.parse(localStorage.getItem('dugout12u-v3') || 'null') || {}).who; }, null);
+    return !w || w === 'pending' || w === 'claim' ? '' : w === 'coach' ? 'coach' : w === 'parent' ? 'parent' : 'player';
+  }
+
+  /* Pages the bottom bar replaces: the park (signed in) and the Clubhouse room */
+  if (role() && page === '') { location.replace(ROOT + 'app/#go=' + (role() === 'coach' ? 'ztoday' : role() === 'parent' ? 'fam' : 'home')); return; }
+  if (page === 'clubhouse/') { location.replace(ROOT + 'play/'); return; }
+  if (!role() && page === 'more/') { location.replace(ROOT + 'app/'); return; }   /* Dec 18: nobody lands on the old More page */
+  if (role() && page === 'more/') { location.replace(ROOT + 'app/#go=' + (role() === 'player' ? 'me' : 'zmore')); return; }   /* the old second More page */
+  if (role() && /^(cards|packs)\//.test(page)) { location.replace(ROOT + 'app/#go=' + (role() === 'player' ? 'me' : role() === 'coach' ? 'ztoday' : 'fam')); return; }
+  H.classList.add('simple');
+
+  /* ---------- icons ---------- */
+  var P = {
+    today: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+    drills: '<path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12 7l5 5"/>',
+    play: '<rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M18 13.5h.01"/>',
+    me: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.2-4 4.200-5.500 8-5.500s6.800 1.500 8 5.500"/>',
+    cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+    pay: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.500h18M7 15h4"/>',
+    chat: '<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',
+    more: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    team: '<circle cx="9" cy="9" r="3.500"/><path d="M2.500 19c.8-3.500 3.200-5 6.500-5s5.700 1.500 6.500 5"/><path d="M15.500 5.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500c2.200.6 3.500 2 4 4.500"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    star: '<path d="M12 4l2.500 5.200 5.500.7-4 3.900 1 5.700-5-2.800-5 2.800 1-5.700-4-3.900 5.500-.7z"/>',
+    book: '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/>',
+    gear: '<circle cx="12" cy="12" r="3.200"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>'
+  };
+  function svg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + P[k] + '</svg>'; }
+
+  /* ---------- the bottom bar ---------- */
+  var A = function (v) { return ROOT + 'app/#go=' + v; };
+  var TABS = {
+    player: [['today', 'Today', A('home'), 'home'], ['drills', 'Drills', ROOT + 'bullpen/'], ['play', 'Play', ROOT + 'play/'], ['me', 'Me', A('me'), 'me']],
+    parent: [['today', 'Home', A('fam'), 'fam'], ['cal', 'Schedule', A('sched'), 'sched'], ['pay', 'Payments', ROOT + 'finance/'], ['chat', 'Chat', ROOT + 'parents-chat/'], ['more', 'More', A('zmore'), 'zmore']],
+    coach: [['today', 'Today', A('ztoday'), 'ztoday'], ['cal', 'Calendar', A('team&a=ct:cal'), 'ct:cal'], ['team', 'Players', A('team&a=ct:players'), 'ct:players'], ['chat', 'Chat', ROOT + 'parents-chat/'], ['more', 'More', A('zmore'), 'zmore']]
+  };
+  var VTAB = {
+    player: { home: 'today', sched: 'today', me: 'me', xp: 'me', cards: 'me', cguide: 'me', locker: 'me', trade: 'me', osp: 'me', acct: 'me', hsp: 'play', boards: 'play', duel: 'play', chal: 'play', live: 'play', game: 'play', reels: 'drills', path: 'drills' },
+    parent: { fam: 'today', sched: 'cal', money: 'pay', live: 'more' },
+    coach: { ztoday: 'today', assign: 'today', plans: 'cal', live: 'more' }
+  };
+  function ct() { return safe(function () { return window._ct || 'players'; }, 'players'); }
+  function tabNow() {
+    var r = role();
+    if (!APP) {
+      if (/^finance\//.test(page)) return r === 'parent' ? 'pay' : 'more';
+      if (/^play\/|^clubhouse\/(leaders|soon)/.test(page)) return r === 'player' ? 'play' : 'more';
+      if (/^(bullpen|museum)\/|^clubhouse\/film/.test(page)) return r === 'player' ? 'drills' : 'more';
+      if (/^parents-chat/.test(page)) return 'chat';
+      return r === 'player' ? 'me' : 'more';
+    }
+    if (r === 'coach' && view === 'team') return ct() === 'cal' ? 'cal' : /^(players|hw|act|watch)$/.test(ct()) ? 'team' : 'more';
+    return (VTAB[r] || {})[view] || (r === 'player' ? 'me' : 'more');
+  }
+  function rootView() {          /* the first screen of a tab: no back arrow */
+    var r = role(); if (!APP) return /^(bullpen\/|play\/|parents-chat\/|clubhouse\/film\.html|museum\/)$/.test(page);
+    if (r === 'player') return view === 'home' || view === 'me';
+    if (r === 'parent') return /^(fam|sched|money|zmore)$/.test(view);
+    return view === 'ztoday' || view === 'zmore' || (view === 'team' && /^(players|hw|act|watch|cal)$/.test(ct()));
+  }
+  function goTo(v) {
+    if (v === 'ct:money' || v === 'ct:spon') { location.href = ROOT + 'finance/'; return; }   /* Dec 18: Team Finance replaced the old Money and Sponsors screens */
+    if (/^ct:/.test(v)) { window._ct = v.slice(3); v = 'team'; }
+    if (v === 'fam') window._ptab = window._ptab && window._ptab !== 'today' ? 'today' : window._ptab;
+    go(v);
+  }
+  function bar() {
+    var r = role(), el = document.getElementById('zbar');
+    var hide = !r || (APP && safe(function () { return view === 'pick' || view === 'auth' || view === 'zsign' || view === 'zlaunch' || view === 'bwwho' || view === 'bphome' || /^bp/.test(view) || (NET && (!ME || BP.out)) || (view === 'game' && G); }, false));
+    if (hide) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('nav'); el.id = 'zbar'; el.setAttribute('aria-label', 'Main'); document.body.appendChild(el); }
+    var t = tabNow(), key = r + t + badge();
+    if (el.dataset.k === key) return; el.dataset.k = key; el.className = r;
+    el.innerHTML = '<div>' + TABS[r].map(function (x) {
+      return '<a href="' + x[2] + '" data-sm="' + (x[3] || '') + '"' + (x[0] === t ? ' class="on" aria-current="page"' : '') + '>' + svg(x[0]) + '<b>' + x[1] + '</b>' + (x[0] === 'chat' && badge() ? '<i>' + badge() + '</i>' : '') + '</a>';
+    }).join('') + '</div>';
+  }
+  function badge() { var d = $1('#app .tbchat .dot, #app .zchat .dot'); return d && !d.hidden ? (d.textContent.trim() || '1') : ''; }
+  /* a page opened from More gets a "‹ More" button back (sessionStorage 'sm-from' = that page) */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('a'); if (!t) return;
+    if (t.closest('#zbar')) { safe(function () { sessionStorage.removeItem('sm-from'); }); return; }
+    if (t.classList.contains('sm-row') && APP && view === 'zmore') safe(function () { sessionStorage.setItem('sm-from', t.href.replace(ROOT, '').replace(/[?#].*$/, '').replace(/index\.html$/, '')); });
+  }, true);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-sm]'); if (!a) return;
+    var v = a.dataset.sm; if (!v) return;                    /* a plain link to another page */
+    if (!APP) return;
+    e.preventDefault(); e.stopImmediatePropagation(); goTo(v);
+  }, true);
+
+  function row(o) {               /* o: img or ic, t, s, go | a | href, tag */
+    var head = o.img ? '<img src="' + IMG + o.img + '.png" alt="">' : svg(o.ic), body = head + '<span><b>' + o.t + '</b>' + (o.s ? '<small>' + o.s + '</small>' : '') + '</span>' + (o.tag ? '<em>' + o.tag + '</em>' : '');
+    return o.href ? '<a class="sm-row" href="' + o.href + '">' + body + '</a>' : '<button type="button" class="sm-row" ' + (o.go ? 'data-sm="' + o.go + '"' : 'data-a="' + o.a + '"') + '>' + body + '</button>';
+  }
+  function sec(t, rows) { return '<h2 class="sm-sec">' + t + '</h2><div class="sm-list">' + rows.join('') + '</div>'; }
+  function title(t, back, sub) { return '<div class="sm-title">' + (back ? '<button type="button" data-sm="' + back + '" aria-label="Back">' + svg('back') + '</button>' : '') + '<div><h1>' + t + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div></div>'; }
+  var OPEN = {};
+  function fold(k, t, nodes) {    /* tuck existing pieces of a screen under one button; stays open while you work in it */
+    nodes = nodes.filter(Boolean); if (!nodes.length) return null;
+    var d = document.createElement('details'); d.className = 'sm-fold'; d.open = !!OPEN[k];
+    d.innerHTML = '<summary>' + t + '</summary><div></div>'; nodes.forEach(function (n) { d.lastChild.appendChild(n); });
+    d.addEventListener('toggle', function () { OPEN[k] = d.open; });
+    return d;
+  }
+  function el(h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; }
+  function drop(m, s) { $$(':scope > ' + s, m).forEach(function (x) { x.remove(); }); }
+  function kid(m, s) { return $1(':scope > ' + s, m); }
+
+  /* ================= the team app ================= */
+  if (APP) {
+    var _home = homeView; homeView = function () { return isCoach() ? 'ztoday' : _home(); };
+    tutMark = function () {};                                /* no step-by-step checklist, so no pop-ups about it */
+    var MINE = { ztoday: 'coach', zmore: 'coach parent', zreq: 'coach' };
+    var NOCARDS = /^(cards|trade|cguide|prog)$/;   /* + the old throwing program screen (removed Dec 17) */                 /* cards are left out for now; everyone's saved cards stay as they are */
+    var _r = render;
+    render = function () {
+      var r = role();
+      if (MINE[view] && MINE[view].indexOf(r || '-') < 0) view = r ? homeView() : view;
+      var ready = safe(function () { return S.who && !(NET && (!ME || BP.out)); }, false);
+      if (MINE[view] && r && ready) {
+        $1('#app').innerHTML = topbar() + '<main class="zmain">' + (view === 'ztoday' ? coachToday() : view === 'zreq' ? reqPage() : r === 'coach' ? coachMore() : parentMore()) + '</main>';
+        /* a drill, player or video sheet opened from here is drawn by the app's own code */
+        if (typeof sheet !== 'undefined' && sheet) {
+          var keep = $1('#app').innerHTML, v0 = view; view = 'team'; _r(); view = v0; $1('#app').innerHTML = keep;
+        } else { $1('#sheet').innerHTML = ''; $1('#sheet').className = ''; document.body.classList.remove('lock'); }
+        safe(chromeFix); after(); return;
+      }
+      _r.apply(this, arguments); after();
+    };
+
+    /* ---- coach: Today ---- */
+    function coachToday() {
+      var t = today(), U = safe(upcoming, [])[0], PL = S.players.filter(function (p) { return !p.tmp; });
+      var act = PL.filter(function (p) { return p.last === t; }).length, dn = 0, op = 0, late = 0;
+      PL.forEach(function (p) { dn += hwDone(p).length; op += hwOpen(p).length; if (hwOpen(p).some(function (h) { return h.due && h.due < t; })) late++; });
+      var ann = (S.ann || []).slice(-1)[0];
+      return title('Today', '', nice(t) + ' · ' + E(S.team)) + safe(startCard, '') +
+        '<div class="sm-two"><button type="button" class="sm-big" data-zx="assign"><img src="' + IMG + 'chest-open.png" alt="">Assign homework</button>' +
+        '<button type="button" class="sm-big alt" data-zx="ann" aria-expanded="' + !!OPEN.ann + '"><img src="' + IMG + 'cat/star.png" alt="">Post announcement</button></div>' +
+        (OPEN.ann ? '<div class="sm-fold"><div style="padding-top:12px"><label for="annt">Everyone on the team sees this</label><textarea id="annt" maxlength="280" placeholder="No practice Saturday."></textarea><button class="cta" data-a="annadd">Post to everyone</button></div></div>' : '') +
+        '<div class="sm-tiles"><button type="button" data-sm="ct:hw"><b>' + dn + '/' + (dn + op) + '</b><small>Homework done</small></button><button type="button" data-sm="ct:hw"><b>' + late + '</b><small>Players behind</small></button><button type="button" data-sm="ct:act"><b>' + act + '/' + PL.length + '</b><small>Active today</small></button></div>' +
+        '<h2 class="sm-sec">Next up</h2>' + (U ? row({ img: 'scoreboard', t: E(U.t), s: (U.d === t ? 'Today' : nice(U.d)) + (U.time ? ' · ' + E(U.time) : '') + (U.at ? ' · ' + E(U.at) : ''), go: 'ct:cal' }) : row({ img: 'scoreboard', t: 'Nothing scheduled', s: 'Add a practice or game', go: 'ct:cal' })) +
+        '<div class="sm-list" style="margin-top:8px">' + row({ img: 'cat/film', t: 'Player videos', s: 'Clips waiting for you to watch', a: 'bpvopen' }) + '</div>' +
+        (function () { var n = safe(reqCount, 0); return n ? '<div class="sm-list" style="margin-top:8px">' + row({ ic: 'team', t: n + ' team request' + (n === 1 ? '' : 's'), s: 'Tap to approve or match them', go: 'zreq' }) + '</div>' : ''; })() +
+        safe(nudgeHTML, '') +
+        (ann ? '<h2 class="sm-sec">Last announcement</h2><div class="annrow form"><span class="dtx"><b>' + E(ann.t) + '</b><small>' + nice(ann.at) + '</small></span><button class="lnk" data-a="anndel:' + ann.id + '">Delete</button></div>' : '');
+    }
+    /* ---- coach: "Get your team started" (Dec 18): shows on Today until the basics are done, or the coach hides it ---- */
+    function startSteps() {
+      var real = safe(function () { return !!(NET && TOK); }, false), b = safe(function () { return BP.brand || {}; }, {});
+      var hasLogo = !!(b.logo), hasPl = (S.players || []).some(function (p) { return !p.tmp; }), hasEv = safe(function () { return schedList().length > 0; }, false), hasAnn = (S.ann || []).length > 0;
+      return [
+        { ok: hasLogo, t: 'Add your logo and colors', s: 'Make the app look like your team', a: 'data-a="zlook"' },
+        { ok: hasPl, t: 'Add your players', s: 'Build the roster, then families can join', a: 'data-sm="ct:master"' },
+        { ok: hasEv, t: 'Put your first practice on the calendar', s: 'It can repeat every week', a: 'data-sm="ct:cal"' },
+        { ok: hasAnn || !!S.invited, t: 'Invite your families', s: 'Send them the link to join your team', a: 'data-zx="invite"' }
+      ];
+    }
+    function startCard() {
+      if (S.startHide || safe(function () { return BP.brand && BP.brand.preset === 'bigdawgz'; }, false)) return '';
+      var L = startSteps(), done = L.filter(function (x) { return x.ok; }).length; if (done === L.length) return '';
+      if (!safe(function () { return NET && TOK; }, false) && (S.players || []).length > 3) return '';   /* the sample team is already set up */
+      return '<section class="sm-start" aria-label="Get your team started"><div class="sm-start-h"><b>Get your team started</b><small>' + done + ' of ' + L.length + ' done</small></div>' +
+        '<div class="sm-start-bar"><i style="width:' + Math.round(done / L.length * 100) + '%"></i></div>' +
+        L.map(function (x, i) { return '<button type="button" class="sm-start-r' + (x.ok ? ' ok' : '') + '" ' + x.a + '><i aria-hidden="true">' + (x.ok ? '✓' : i + 1) + '</i><span><b>' + x.t + '</b><small>' + (x.ok ? 'Done' : x.s) + '</small></span><em aria-hidden="true">›</em></button>'; }).join('') +
+        '<button type="button" class="sm-start-x" data-zx="starthide">Hide this</button></section>';
+    }
+    window.zInviteText = function () { var nm = safe(function () { return S.team; }, 'our team'), u = safe(function () { return inviteUrl(); }, location.origin + location.pathname); return { title: 'Join ' + nm + ' on Basepaths', text: 'Join ' + nm + ' on Basepaths. Tap the link, make your account, and ask to join the team.', url: u }; };
+    function inviteUrl() { var o = safe(function () { return BP.org; }, null), base = location.href.replace(/[?#].*$/, ''); return o && o.id ? base + '#join=' + o.id + '&t=' + encodeURIComponent(o.name || '') : base; }
+    /* ---- invite families (Dec 18): a link and a QR code that open the app on this team's join screen ---- */
+    function inviteOpen() {
+      var iv = zInviteText(), old = document.getElementById('sm-inv'); if (old) old.remove();
+      var real = safe(function () { return !!(NET && TOK && BP.org && BP.org.id); }, false);
+      var d = document.createElement('div'); d.id = 'sm-inv'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Invite your families');
+      d.innerHTML = '<div class="sm-inv-c"><button type="button" class="sm-inv-x" data-zx="invclose" aria-label="Close">✕</button><h2>Invite your families</h2>' +
+        '<p>Parents and players open this link, make an account and ask to join. You approve them in <b>Team requests</b>.</p>' +
+        (real ? '<div class="sm-inv-qr" id="sm-inv-qr" aria-label="QR code for the invite link"></div><p class="sm-inv-u">' + E(iv.url) + '</p>' : '<p class="sm-inv-u">The invite link and QR code work with real sign-in. This is the sample team.</p>') +
+        '<button type="button" class="cta" data-zx="invshare">Send the invite</button><button type="button" class="ghost" data-zx="invcopy">Copy the message</button></div>';
+      document.body.appendChild(d);
+      if (real) {
+        var put = function () { var q = window.zQR && zQR(iv.url), box = document.getElementById('sm-inv-qr'); if (q && box) box.innerHTML = q; else if (box) box.remove(); };
+        if (window.zQR) put(); else { var sc = document.createElement('script'); sc.src = ROOT + 'assets/qr-lib.js'; sc.onload = put; sc.onerror = put; document.head.appendChild(sc); }
+      }
+    }
+    window.zInviteOpen = inviteOpen;
+    /* ---- coach: More ---- */
+    /* ---- coach: Team requests (Dec 17): everyone waiting on the coach, in one place, with Refresh ---- */
+    function reqs() {
+      var A = safe(accts, []) || [], Ls = safe(links, []) || [], L = (S.players || []).filter(function (p) { return !p.tmp; }), took = {};
+      L.forEach(function (p) { if (p.claimed) took[p.claimed] = 1; });
+      return {
+        coach: A.filter(function (a) { return a.role === 'coach' && a.status === 'pending'; }),
+        join: A.filter(function (a) { return a.status === 'pending' && a.role !== 'coach'; }),
+        par: Ls.filter(function (l) { return l.status === 'pending'; }),
+        match: A.filter(function (a) { return a.role === 'player' && a.status !== 'pending' && !took[a.id]; }),
+        open: L.filter(function (p) { return !p.claimed; }), A: A, L: L
+      };
+    }
+    function reqCount() { var q = reqs(); return q.coach.length + q.join.length + q.par.length + q.match.length; }
+    window.zReqCount = reqCount;
+    /* Dec 18: "My teams" in the top-left of each main screen, to switch teams (parents and coaches on more than one team) */
+    var _rt = render;
+    render = function () {
+      _rt.apply(this, arguments);
+      /* Dec 18: the old Payments, Money and Sponsors screens are gone: Team Finance does all of it */
+      try { if (role() && (view === 'money' || (view === 'team' && (window._ct === 'money' || window._ct === 'spon')))) { location.replace(ROOT + 'finance/'); return; } } catch (e) {}
+      /* Dec 18: an invite link (#join=<team id>&t=<name>) lands on Find your team with that team found */
+      try {
+        var jn = JSON.parse(sessionStorage.getItem('bp-join') || 'null');
+        if (jn && safe(function () { return NET && TOK && view === 'bphome' && BP.home && BP.home.user; }, false)) {
+          sessionStorage.removeItem('bp-join');
+          if ((BP.home.orgs || []).some(function (o) { return o.id === jn.id; })) toast('You\u2019re already on ' + (jn.t || 'that team') + '.');
+          else { BP.q = jn.t || ''; BP.joinId = jn.id; view = 'bpfind'; _rt.apply(this, arguments); var qi = document.getElementById('bpq'); if (qi) { qi.value = jn.t || ''; safe(function () { bpSearch(); }); } }
+        }
+        if (view === 'bpfind' && BP.joinId) { var jc = document.querySelector('[data-a="bpjoin:' + BP.joinId + '"]'); if (jc) { var card = jc.closest('.bpo,.bpr,.form,div'); if (card && !card.classList.contains('sm-joinme')) { card.classList.add('sm-joinme'); card.scrollIntoView({ block: 'center' }); } } }
+      } catch (e) {}
+      /* Dec 18: the team's other logo as a faint stamp in the corner of the Today card */
+      try {
+        var l3 = safe(function () { return LOGO3; }, '');
+        if (l3 && ['home', 'ztoday', 'fam'].indexOf(view) >= 0) { var mm = $1('#app main'), hero = $1('#app main .zhero'); if (mm && !$1('.sm-stamp', mm)) {
+          if (hero) { hero.classList.add('sm-stamped'); hero.insertAdjacentHTML('afterbegin', '<img class="sm-stamp" src="' + E(l3) + '" alt="" aria-hidden="true">'); }
+          else { mm.classList.add('sm-topstamp'); mm.insertAdjacentHTML('afterbegin', '<img class="sm-stamp sm-stamp-top" src="' + E(l3) + '" alt="" aria-hidden="true">'); } } }
+      } catch (e) {}
+      try {
+        var m = $1('#app main'); if (!m || !rootView() || !role() || $1('.sm-teams', m)) return;
+        if (safe(function () { return S.peek || (NET && (!ME || BP.out || BP.legacy)); }, false)) return;   /* not while previewing as a player or parent */
+        var lg = safe(function () { return LOGO2 || LOGO; }, IMG + 'team-logo.png');   /* the second logo when the team has one */
+        m.insertAdjacentHTML('afterbegin', '<button type="button" class="sm-teams" data-smteams="1" aria-label="My teams: switch team"><img src="' + E(lg) + '" alt=""><span>My teams</span><i aria-hidden="true">⇄</i></button>');
+      } catch (e) {}
+    };
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-smteams]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+      if (safe(function () { return !!(NET && TOK); }, false)) { bpGoHome(true); return; }
+      toast('My teams works with real sign-in. Here it\u2019s one sample team.');
+    }, true);
+    var REQ = { t: 0, busy: false };
+    function reqPage() {
+      var q = reqs(), n = q.coach.length + q.join.length + q.par.length + q.match.length;
+      var nm = function (id) { return q.A.filter(function (a) { return a.id === id; })[0] || { name: 'Someone', email: '' }; };
+      var kid = function (id) { return (q.L.filter(function (p) { return p.id === id; })[0] || {}).n || 'a player'; };
+      var card = function (b, sm, btns) { return '<div class="sm-req"><span><b>' + b + '</b>' + (sm ? '<small>' + sm + '</small>' : '') + '</span><div>' + btns + '</div></div>'; };
+      var yesno = function (yes, no) { return '<button type="button" class="sm-ok" data-a="' + yes + '">Approve</button><button type="button" class="sm-no" data-a="' + no + '">Deny</button>'; };
+      var h = title('Team requests', 'zmore', n ? n + ' waiting on you' : 'All caught up') +
+        '<button type="button" class="sm-refresh" data-zr="refresh"' + (REQ.busy ? ' disabled' : '') + '>' + (REQ.busy ? 'Checking…' : '↻ Refresh') + '</button>' +
+        (REQ.t ? '<p class="sm-upd">Checked ' + new Date(REQ.t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '</p>' : '');
+      if (!n) return h + '<div class="sm-none">Nobody is waiting. New requests show up here when you tap Refresh.</div>';
+      if (q.join.length) h += sec('Want to join the team', q.join.map(function (u) { return card(E(u.name) + ' · ' + E(safe(function () { return bpRole(u.role); }, u.role)), E(u.email), yesno('xapr:' + u.id, 'xrm:' + u.id)); }));
+      if (q.coach.length) h += sec('Want to be a coach', q.coach.map(function (u) { return card(E(u.name), E(u.email), yesno('xapr:' + u.id, 'xrm:' + u.id)); }));
+      if (q.par.length) h += sec('Parents of a player', q.par.map(function (l) { var u = nm(l.parent); return card(E(u.name) + ' says they\u2019re ' + E(kid(l.kid)) + '\u2019s parent', E(u.email), yesno('xlok:' + l.parent + ':' + l.kid, 'xunl:' + l.parent + ':' + l.kid)); }));
+      if (q.match.length) h += sec('Players to add to the roster', q.match.map(function (u) {
+        return card(E(u.name), E(u.email), q.open.length ? '<select class="mfas2" data-uid="' + u.id + '" aria-label="Which player is ' + E(u.name) + '?"><option value="">Which player is this?</option>' + q.open.map(function (p) { return '<option value="' + p.id + '">' + E(p.n) + (p.num ? ' #' + p.num : '') + '</option>'; }).join('') + '</select>'
+          : '<button type="button" class="sm-no" data-sm="ct:master">Add them in Roster</button>');
+      }));
+      return h;
+    }
+    document.addEventListener('click', async function (e) {
+      var b = e.target.closest && e.target.closest('[data-zr="refresh"]'); if (!b || REQ.busy) return; e.preventDefault(); e.stopImmediatePropagation();
+      REQ.busy = true; render();
+      try { if (typeof netPull === 'function' && NET) await netPull(false); } catch (x) {}
+      REQ.busy = false; REQ.t = Date.now(); render(); toast('Up to date');
+    }, true);
+    function coachMore() {
+      var bookish = typeof famOn === 'function' && safe(famOn, false);
+      var rq = safe(reqCount, 0);
+      return title('More') +
+        sec('Team', [row({ ic: 'team', t: 'Team requests', s: 'People asking to join, parents and new players', go: 'zreq', tag: rq ? rq + ' waiting' : '' }), row({ ic: 'team', t: 'Invite families', s: 'A link and QR code to join your team', a: '" data-zx="invite' }), row({ img: 'cat/star', t: 'Team logo and colors', s: 'Logos, colors and team name', a: 'zlook' }), row({ img: 'coin', t: 'Team Venmo', s: 'Where parents send dues. Each team adds its own.', a: 'zlook:venmo' }), row({ img: 'coin', t: 'Team Finance', s: 'Dues, fundraising and sponsors', href: ROOT + 'finance/' }), row({ img: 'binder', t: 'Roster and logins', s: 'Players, parents and approvals', go: 'ct:master' }), row({ img: 'cat/iq', t: 'Parent meetings', s: 'Your private notes', go: 'ct:meet' })]) +   /* Dec 18: Team settings removed: everything in it lives somewhere else (the throwing lock moved to Drills and arms) */
+        sec('Team game night', [row({ img: 'scoreboard', t: 'Basepaths Live', s: 'Host live team trivia. Everyone plays on their own phone.', go: 'live' })]) +
+        sec('Drills and arms', [row({ img: 'bats', t: 'Drill library', s: 'Every drill, with videos', href: ROOT + 'bullpen/' }), row({ img: 'cat/arm', t: 'Throwing drills for players', s: S.throwOpen ? 'Players can see them. Tap to hide them.' : 'Hidden from players (what you assign still shows). Tap to unlock.', a: 'tlock', tag: S.throwOpen ? '🔓 Unlocked' : '🔒 Locked' }), row({ img: 'cat/arm', t: 'Arm care', s: 'Pitch counts and who can pitch', go: 'arm' }), row({ img: 'cat/goal', t: 'Review videos', s: 'One at a time', go: 'vrev' }), row({ img: 'chest-open', t: 'Drill inbox', s: 'Clips you saved from social media', go: 'inbox' }), row({ img: 'cat/hit', t: 'Add a drill', s: 'Paste a video link', go: 'qdrill' }), row({ img: 'cat/film', t: 'Who watched what', s: 'Every video and its views', go: 'vdb' })]) +
+        sec('What the kids use', [row({ img: 'glove', t: 'Arcade', href: ROOT + 'play/' }), row({ img: 'scoreboard', t: 'High scores', go: 'hstab' }), row({ img: 'cat/path', t: 'Film Room', href: ROOT + 'clubhouse/film.html' }), row({ img: 'museum-icon', t: 'Baseball history', href: ROOT + 'museum/' })]) +
+        sec('See the app as someone else', [row({ ic: 'me', t: 'Player or parent view', s: 'Nothing you tap there is saved', a: 'pvopen' })]) +
+        sec('Help and account', [row({ ic: 'book', t: 'Parent guide', go: 'pguide' }), row({ ic: 'gear', t: 'My settings', go: 'acct' })]);
+    }
+    /* ---- parent: More ---- */
+    function parentMore() {
+      return title('More') +
+        sec('For your player', [row({ ic: 'drills', t: 'Drills', s: 'Every drill, with videos', href: ROOT + 'bullpen/' }), row({ ic: 'star', t: 'Leaderboards', s: 'Team top scores', go: 'boards' }), row({ img: 'scoreboard', t: 'Basepaths Live', s: 'Watch the team\u2019s live trivia game', a: 'xlive' })]) +
+        sec('Help the team', [row({ ic: 'pay', t: 'Team Finance', s: 'Your dues, fundraising and sponsors', href: ROOT + 'finance/' })]) +
+        sec('Help and account', [row({ ic: 'book', t: 'Parent guide', s: 'How the app works', go: 'pguide' }), row({ ic: 'gear', t: 'Account and players', s: 'Passwords, add a player, sign out', go: 'acct' })]);
+    }
+    /* Players don't pick their name from the roster (Dec 17). They wait; the coach matches them in Roster and logins. */
+    if (typeof claimHTML === 'function') claimHTML = function () {
+      return '<div class="pick authp"><div class="glow"></div><div class="lgp"><img src="' + LOGOF + '" alt=""></div><div class="form"><b class="pgn">You asked to join, ' + E(String(ME.name || '').split(' ')[0]) + '!</b>' +
+        '<p class="pgs">Your coach adds you to the team. Once they do, tap Check again and you\u2019re in.</p><button class="cta" data-a="nref">Check again</button><button class="ghost" data-a="auout">Sign out</button></div></div>';
+    };
+    if (typeof masterPanel === 'function') { var mp0 = masterPanel; masterPanel = function () {
+      var h = mp0.apply(this, arguments);
+      try {
+        var A = accts(), L = S.players.filter(function (p) { return !p.tmp; }), took = {}; L.forEach(function (p) { if (p.claimed) took[p.claimed] = 1; });
+        var free = A.filter(function (a) { return a.role === 'player' && !took[a.id]; }), open = L.filter(function (p) { return !p.claimed; });
+        h = h.replace('Players pick their name from this list when they sign up.', 'Players ask to join, then you match them to their name here.');
+        if (!free.length) return h;
+        var box = '<h3 class="sec">✋ Players asking to join <span>' + free.length + '</span></h3>' + free.map(function (a) {
+          return '<div class="fam pend"><span class="dtx"><b>' + E(a.name) + '</b><small>' + E(a.email || '') + '</small></span>' +
+            (open.length ? '<select class="mfas2" data-uid="' + a.id + '" aria-label="Which player is ' + E(a.name) + '?"><option value="">Which player is this?</option>' + open.map(function (p) { return '<option value="' + p.id + '">' + E(p.n) + (p.num ? ' #' + p.num : '') + '</option>'; }).join('') + '</select>'
+              : '<small>Add them to the roster below, then match them here.</small>') + '</div>';
+        }).join('');
+        return box + h;
+      } catch (e) { return h; }
+    }; }
+    document.addEventListener('change', function (e) {
+      var t = e.target; if (!t || !t.classList || !t.classList.contains('mfas2') || !t.value) return;
+      safe(function () { xcall('dz_admin', { p_action: 'claim', p_uid: t.value, p_val: t.dataset.uid }, 'Added to the team'); });
+    });
+    /* Find your team (and the admin's people search): matches show while you type, no Search button needed */
+    var liveT = 0, liveN = 0;
+    document.addEventListener('input', function (e) {
+      var i = e.target; if (!i || (i.id !== 'bpq' && i.id !== 'saq')) return;
+      clearTimeout(liveT); var q = i.value.trim(), id = i.id;
+      liveT = setTimeout(async function () {
+        var n = ++liveN;
+        if (id === 'bpq') {
+          BP.q = q;
+          if (q.length < 2) { BP.res = null; }
+          else { try { var r = await rpc('dz_org_search', { p_tok: TOK, p_q: q }); if (n !== liveN) return; BP.res = r.orgs || []; } catch (x) { return; } }
+        } else { BP.saQ = q; try { await bpSaUsers(); } catch (x) {} if (n !== liveN) return; }
+        var cur = document.getElementById(id), pos = cur ? cur.selectionStart : null, val = cur ? cur.value : '';
+        render();
+        var nw = document.getElementById(id); if (nw) { if (nw.value !== val) nw.value = val; nw.focus(); try { nw.setSelectionRange(pos, pos); } catch (x) {} }
+      }, 250);
+    }, true);
+    /* Team logo, colors and Venmo: the Team look screen (needs the team database) */
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-a^="zlook"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+      if (!safe(function () { return NET && ME && !BP.legacy; }, false)) { toast(window.BP_TEST ? 'Team look needs real sign-in. Gold tag → Real sign-in.' : 'Sign in to change your team\u2019s look.'); return; }
+      BP.lk = null; go('bplook'); window._zlkBack = 'zmore';
+      if (b.dataset.a === 'zlook:venmo') setTimeout(function () { var i = document.getElementById('lk-venmo'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } }, 120);
+    }, true);
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-zx]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+      var k = b.dataset.zx;
+      if (k === 'assign') { if (window.zCalAssign) zCalAssign([]); else go('assign'); }
+      if (k === 'ann') { OPEN.ann = !OPEN.ann; render(); var t = $1('#annt'); if (t) t.focus(); }
+      if (k === 'starthide') { S.startHide = 1; safe(function () { save(); }); render(); }
+      if (k === 'invite') { safe(inviteOpen); }
+      if (k === 'invcopy') { var iv = zInviteText(); try { navigator.clipboard.writeText(iv.text + ' ' + iv.url); toast('Copied. Paste it in a text or email.'); } catch (x) { toast('Press and hold the link to copy it.'); } S.invited = 1; safe(function () { save(); }); }
+      if (k === 'invshare') { var iv2 = zInviteText(); if (navigator.share) navigator.share(iv2).catch(function () {}); else { try { navigator.clipboard.writeText(iv2.text + ' ' + iv2.url); toast('Copied. Paste it in a text or email.'); } catch (x) {} } S.invited = 1; safe(function () { save(); }); }
+      if (k === 'invclose') { var ivb = document.getElementById('sm-inv'); if (ivb) ivb.remove(); render(); }
+      if (k === 'vn' || k === 'vp') { VR += k === 'vn' ? 1 : -1; oneVideo(); scrollTo(0, 0); }
+    }, true);
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-a="annadd"]')) { var t = $1('#annt'); if (!t || t.value.trim()) OPEN.ann = false; } }, true);
+
+    /* ---- reshape the screens the app draws ---- */
+    function after() {
+      var r = role();
+      if (view === 'more' && r) { setTimeout(function () { go(r === 'player' ? 'me' : 'zmore'); }, 0); return; }   /* the old app's own More screen */
+      if (NOCARDS.test(view) && r) { setTimeout(function () { go(r === 'player' ? 'me' : homeView()); }, 0); return; }
+      bar(); safe(chromeFix);
+      $$('#app [data-a="go:cards"], #app [data-a="go:trade"], #app .cardsbtn, #app [data-a="prog:"], #app [data-a="go:prog"]').forEach(function (b) { b.remove(); });
+      H.classList.toggle('sm-coins', r === 'player' && /^(locker)$/.test(view));
+      var m = $1('#app > main'); if (!m || m.dataset.smok) return; m.dataset.smok = 1;
+      drop(m, '.tutc'); drop(m, '.tuttip');
+      if (view === 'live') liveAuto(r);
+      if (r === 'player') { if (view === 'home') playerToday(m); else if (view === 'me') playerMe(m); else if (view === 'locker') m.classList.add('sm-lock'); }
+      if (r === 'parent') { if (view === 'fam') parentHome(m); else if (view === 'money') parentPay(m); else if (view === 'acct') parentAcct(m); }
+      if (r === 'coach') { if (view === 'team') coachTeam(m); else if (view === 'vrev') oneVideo(); }
+      m.classList.add('sm-done');
+    }
+    /* the app adds its back-to-the-park arrow after drawing: hide it on a tab's first screen, else make it go back to the tab */
+    function chromeFix() {
+      $$('#app .top .parkb').forEach(function (a) {
+        a.classList.toggle('sm-hide', rootView() || (view === 'team'));
+        a.setAttribute('aria-label', 'Back'); var x = TABS[role()].filter(function (y) { return y[0] === tabNow(); })[0] || TABS[role()][0];
+        a.setAttribute('href', x[2]); a.dataset.sm = x[3] || '';
+      });
+      $$('#app .backclub, #app main > .back').forEach(function (b) { b.style.display = 'none'; });
+    }
+    new MutationObserver(function () { if (role()) safe(chromeFix); }).observe($1('#app'), { childList: true, subtree: true });
+
+    /* Dec 19: "Coach is live" on the player's Today, so nobody has to hunt for the game */
+    var LVF = { at: 0, pin: '' };
+    function liveNow(m) {
+      if (!safe(function () { return !!(NET && TOK) && !S.peek; }, false)) return;
+      if (LVF.pin) { var t = m.querySelector('.sm-teamtop'), b = el('<button class="sm-livenow" data-a="xlive"><i></i><span><b>Coach is live now</b><small>Basepaths Live \u00B7 Tap to join the game</small></span><em>Join</em></button>'); if (t) t.after(b); else m.prepend(b); }
+      if (Date.now() - LVF.at < 20000) return; LVF.at = Date.now();
+      safe(function () { rpc('dz_live_find', { p_tok: TOK }).then(function (r) { var pin = r && r.pin && r.phase !== 'done' ? String(r.pin) : ''; if (pin !== LVF.pin) { LVF.pin = pin; if (view === 'home') render(); } }).catch(function () {}); });
+    }
+    var LVA = 0;
+    function liveAuto(r) {            /* opened by a link: look for Coach's game right away (the old screen waited for a tap) */
+      if (r === 'coach' || Date.now() - LVA < 8000) return;
+      if (safe(function () { return !!(NET && TOK) && !LV.pin && !(LV.found && LV.found.pin); }, false)) { LVA = Date.now(); safe(function () { lvFind(); }); }
+    }
+    function playerToday(m) {
+      var hero = kid(m, '.zhero'), next = kid(m, '.nextev'), week = kid(m, '.wkc');
+      var log = fold('log', 'Log other practice', [kid(m, '.xtc'), kid(m, '.qsport'), kid(m, '.osbtn')]);
+      drop(m, '.zdd'); drop(m, 'h2.zh2'); drop(m, '.ztip'); drop(m, '.zsibinv'); drop(m, '[data-a="go:finder"]'); drop(m, '.reelc');
+      var safeNote = kid(m, '.safe');
+      /* Dec 18 design: the team's own header (logo, name, colors) in place of the ballpark painting */
+      m.prepend(el('<div class="sm-teamtop"><img src="' + E(safe(function () { return LOGO; }, IMG + 'team-logo.png')) + '" alt=""><span><b>' + E(safe(function () { return S.team; }, 'Your team')) + '</b></span></div>')); liveNow(m);
+      var at = hero; [next, week, log, safeNote].forEach(function (x) { if (x && at) { at.after(x); at = x; } });
+      var me0 = me(), none = me0 && !(me0.hw || []).some(function (h) { return !h.done; });
+      if (none && hero) hero.after(el('<div class="sm-two" style="margin:12px 0"><a class="sm-big" href="' + ROOT + 'bullpen/"><img src="' + IMG + 'bats.png" alt="">Pick a drill</a><a class="sm-big alt" href="' + ROOT + 'play/"><img src="' + IMG + 'ball.png" alt="">Play a game</a></div>'));
+    }
+    function playerMe(m) {
+      var q = kid(m, '.zquick'), tut = kid(m, '[data-a="ztreplay"]'); if (tut) tut.remove();
+      var L = el('<div class="sm-list" style="margin:14px 0">' + [
+        row({ ic: 'chat', t: 'Team chat', s: 'Talk with your team and coaches', href: ROOT + 'parents-chat/' }),
+        row({ img: 'glove', t: 'Locker', s: 'Jersey and gear', go: 'locker' }),
+        row({ img: 'coin', t: 'My XP', s: 'Level and how to earn more', go: 'xp' }),
+        row({ img: 'trophy', t: 'My high scores', go: 'x:hsp' }),
+        row({ img: 'scoreboard', t: 'Team schedule', go: 'sched' })].join('') + '</div>');
+      var hs = $1('[data-sm="x:hsp"]', L); if (hs) { hs.removeAttribute('data-sm'); hs.dataset.a = 'hsp:me'; }
+      if (q) q.replaceWith(L); else m.append(L);
+      var b = $$(':scope > .zboard', m); if (b[1]) { var f = fold('skills', 'My skills', [b[1]]); if (b[0]) b[0].after(f); }
+      m.append(row2Invite());
+    }
+    function row2Invite() { return el(row({ ic: 'team', t: 'Invite a brother or sister', s: 'They can play every game', a: 'zsib:inv' })); }
+
+    function parentHome(m) {
+      var kids = kid(m, '.seg.kids'), hero = kid(m, '.phero'), tiles = kid(m, '.tiles.four'), tabs = kid(m, '.ptabs');
+      $$(':scope > a.zsp', m).forEach(function (x) { x.remove(); });
+      var isToday = tabs && $1('button.on', tabs) && /Today/i.test($1('button.on', tabs).textContent);
+      if (!isToday) return;                                  /* Week, Arm care and Screen time keep their own layout */
+      var next = kid(m, '.nextev'), todo = kid(m, '.todo-box'), pid = safe(function () { return (kidsOf().filter(function (p) { return p.id === window._kid; })[0] || kidsOf()[0]).id; }, '');
+      var nd = safe(function () { return planOf(pid) && planOf(pid).freq !== 'none' ? nextDue(pid) : null; }, null), pay = null;
+      pay = el(row({ ic: 'pay', t: 'Dues and fundraising', s: 'What you owe, what you\u2019ve raised, and sponsors', href: ROOT + 'finance/' }));   /* Dec 18: Team Finance */
+      var cheerH = $$(':scope > h3.sec', m).filter(function (h) { return /Cheer/i.test(h.textContent); })[0], cheer = fold('cheer', 'Cheer them on', [kid(m, '.shq')]);
+      if (cheerH) cheerH.remove();
+      var log = fold('plog', 'Log other practice', [kid(m, '.xtc'), kid(m, '.qsport'), kid(m, '[data-a^="zopar"]')]);
+      if (tabs) tabs.remove();
+      var rest = [kids, next, pay, todo, hero, tiles, log, cheer].filter(Boolean); rest.reverse().forEach(function (x) { m.prepend(x); });
+      [next, pay].forEach(function (x) { if (x) x.style.margin = '0 0 10px'; });
+    }
+    function parentPay(m) {
+      $$(':scope > a.zsp', m).forEach(function (x) { x.remove(); });
+      var k = kid(m, '.seg.kids'), n = kid(m, '.nxt'), v = kid(m, '.venmo'), h = kid(m, '.mhero');
+      [k, n, v, h].filter(Boolean).reverse().forEach(function (x) { m.prepend(x); });
+      $$('.mhero div', m).forEach(function (d) { if (/^\s*TBD\s*DUE DATE\s*$/i.test(d.textContent) || (/TBD/.test(d.textContent) && d.children.length <= 2 && /due/i.test(d.textContent))) d.remove(); });
+    }
+    function parentAcct(m) {
+      $$('.acc', m).forEach(function (a, i) {
+        var inp = $1('input', a), un = $$('button', a).filter(function (b) { return /unlink/i.test(b.textContent); })[0];
+        if (!inp) return; var line = inp.parentElement === a ? inp : inp.parentElement, bits = [line];
+        if (line === inp) $$('button', a).forEach(function (b) { if (/reset/i.test(b.textContent)) bits.push(b); });
+        if (un) { un.textContent = 'Remove this player from my account'; un.style.cssText = 'width:100%;min-height:44px'; bits.push(un); }
+        var f = fold('acc' + i, 'Password and settings', bits); f.style.gridColumn = '1/-1'; f.style.width = '100%'; a.append(f);
+      });
+      $$('[data-a="ztreplay"]', m).forEach(function (x) { x.remove(); });
+    }
+    var CTN = { cal: 'Calendar', players: 'Players', hw: 'Players', act: 'Players', watch: 'Players', money: 'Money', master: 'Roster and logins', settings: 'Team settings', spon: 'Sponsors', meet: 'Parent meetings', book: 'Parent guide', families: 'Families' };
+    function coachTeam(m) {
+      var c = ct(), group = /^(players|hw|act|watch)$/.test(c);
+      $$(':scope > .zsub', m).forEach(function (x) { if (!group) x.remove(); });
+      var chips = group ? '<div class="sm-chips">' + [['players', 'Progress'], ['hw', 'Homework'], ['act', 'Activity']].map(function (x) { return '<button type="button" data-sm="ct:' + x[0] + '" class="' + (c === x[0] || (c === 'watch' && x[0] === 'act') ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' : '';
+      var h = document.createElement('div'); h.innerHTML = title(CTN[c] || 'Team', group || c === 'cal' ? '' : 'zmore') + chips; m.prepend(h);
+      if (c === 'players') { drop(m, '.zcstats'); drop(m, '[data-a="bpvopen"]'); var sib = kid(m, '.zsib'); if (sib) { var f = fold('sib', 'Brothers and sisters', [sib]); m.append(f); } $$(':scope > h3.sec, :scope > .nudges', m).forEach(function (x) { if (x.className === 'nudges' || /nudge/i.test(x.textContent)) x.remove(); }); }
+      if (c === 'settings') $$(':scope > h3.sec', m).forEach(function (s) {
+        if (/Schedule/.test(s.textContent)) { var n = s.nextElementSibling; if (n && n.classList.contains('form')) n.replaceWith(el(row({ img: 'scoreboard', t: 'Edit the schedule', s: 'Games and practices are on the Calendar', go: 'ct:cal' }))); }
+      });
+    }
+    var VR = 0;
+    function oneVideo() {
+      var m = $1('#app > main'), L = $$('.ibc', m); if (!m || !L.length) return;
+      VR = Math.max(0, Math.min(VR, L.length - 1)); L.forEach(function (x, i) { x.style.display = i === VR ? '' : 'none'; });
+      var b = $1('.sm-one', m); if (!b) { b = document.createElement('div'); b.className = 'sm-one'; L[0].before(b); }
+      b.innerHTML = '<button type="button" data-zx="vp"' + (VR ? '' : ' disabled') + '>Previous</button><span>' + (VR + 1) + ' of ' + L.length + '</span><button type="button" data-zx="vn"' + (VR < L.length - 1 ? '' : ' disabled') + '>Next</button>';
+    }
+    if (view === 'team' && role() === 'coach' && !/go=/.test(window.ZHASH || '')) view = 'ztoday';
+    var t0 = $1('#toast'); if (t0 && /Tutorial/.test(t0.textContent)) { t0.className = ''; t0.textContent = ''; }
+    render();
+    return;
+  }
+
+  /* ================= the other pages ================= */
+  function ready(f) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); }
+  /* pages that don't load the team's colors themselves (chat, sponsors, and every page for parents) */
+  function colors(force) {
+    if (!force && getComputedStyle(document.body).getPropertyValue('--tp').trim()) return;
+    if (force && H.classList.contains('ztc')) return;   /* team-colors.js already repainted this page */
+    var J = function (k) { return safe(function () { return JSON.parse(localStorage.getItem(k) || 'null'); }, null) || {}; };
+    var hex = function (v) { return /^#[0-9a-f]{6}$/i.test(v || '') ? v : ''; }, last = J('bp-last').org, c = last ? J('bp-brand-' + last) : {}, b = c.b || {};
+    var bd = b.preset === 'bigdawgz' || (!c.b && /big\s*dawgz/i.test(J('dugout12u-v3').team || ''));
+    H.style.setProperty('--tp', bd ? '#6A3BD6' : hex(b.primary) || '#24406E'); H.style.setProperty('--ta', bd ? '#FFC93D' : hex(b.accent) || '#3D8BFF');
+  }
+  window.zSimpleColors = function () { colors(true); };
+  ready(function () {
+    var r = role(); if (!r) return; colors(); bar();
+    if (/^(parents-chat|sponsor)\//.test(page)) H.classList.add('sm-tc');
+    function heads() {
+      $$('.ghead .gx').forEach(function (a) {
+        if (a.tagName !== 'A') return; var h = a.getAttribute('href') || '';
+        a.classList.toggle('sm-hide', rootView() && !/^#/.test(h) && !location.hash.replace('#', ''));
+        if (/clubhouse\/?$/.test(h)) a.href = ROOT + 'play/';
+        if (h === '../' && rootView() && location.hash.replace('#', '')) a.href = '#';
+      });
+      $$('.ghead > span:not(.coins)').forEach(function (s) { if (/^(Park|Clubhouse)$/.test(s.textContent.trim()) && rootView()) s.style.visibility = 'hidden'; });
+    }
+    heads();
+    if (r !== 'player' && safe(function () { return sessionStorage.getItem('sm-from'); }, '') === page) {
+      var bm = el('<a class="sm-backmore" href="' + A('zmore') + '">' + svg('back') + '<b>More</b></a>');
+      document.body.insertBefore(bm, document.body.firstChild);
+      H.classList.add('sm-frommore');
+    }
+    var LEARN = { 'bullpen/': 0, 'clubhouse/film.html': 1, 'museum/': 2 };
+    function learn() {            /* Drills | Videos | History, at the top of all three pages */
+      return '<div class="sm-chips" style="margin-top:8px">' + [['Drills', 'bullpen/'], ['Videos', 'clubhouse/film.html'], ['History', 'museum/']].map(function (x, i) { return '<a href="' + ROOT + x[1] + '"' + (LEARN[page] === i ? ' class="on" aria-current="page"' : '') + '>' + x[0] + '</a>'; }).join('') + '</div>';
+    }
+    if (page === 'bullpen/') {
+      var app = $1('#app'), busy = false, openF = false, openW = false;
+      var shape = function () {
+        if (busy) return; busy = true; heads();
+        var hd = $1('.ghead', app), q = $1('#q', app);
+        if (q && !$1('.sm-chips', app)) {
+          if (r === 'player') hd.after(el(learn()));
+          $$('.hubtitle h1', app).forEach(function (h) { h.textContent = 'Drills'; }); $$('.tband b', app).forEach(function (h) { if (h.textContent === 'Bullpen') h.textContent = 'Drills'; });
+          if (r !== 'player') hd.after(el('<div class="sm-chips" hidden></div>'));
+          var w = $1('.wrow', app), fr = $1('.fr', app);
+          if (w) { var f = el('<details class="sm-fold"><summary>Filters</summary><div></div></details>'); f.open = openF || !!$1('.fr .on', app) || !!$$('.wrow .on', app).filter(function (x) { return !/Anywhere/.test(x.textContent); }).length; w.before(f); f.lastChild.append(w); if (fr) f.lastChild.append(fr); f.addEventListener('toggle', function () { openF = f.open; }); }
+          var bits = [$1('section.shelf', app)].filter(Boolean);
+          if (bits.length) { var g = el('<details class="sm-fold"><summary>Skill paths</summary><div></div></details>'); g.open = openW; bits[0].before(g); bits.forEach(function (b) { g.lastChild.append(b); }); g.addEventListener('toggle', function () { openW = g.open; }); }
+        }
+        busy = false;
+      };
+      shape(); new MutationObserver(function () { if (!busy) shape(); }).observe(app, { childList: true });
+      window.addEventListener('hashchange', function () { setTimeout(shape, 30); });
+    }
+    if (page === 'clubhouse/film.html') {
+      var ap = $1('#app'), b2 = false;
+      var film = function () {
+        if (b2) return; b2 = true; heads();
+        if (!$1('.sm-chips', ap) && r === 'player') $1('.ghead', ap).after(el(learn()));
+        $$('.hubtitle h1', ap).forEach(function (h) { if (h.textContent !== 'Videos') h.textContent = 'Videos'; });
+        var secs = $$('.fmsec', ap);
+        if (secs.length > 2) secs.forEach(function (s) {   /* one pick per topic; the rest open with Show all */
+          if (s.dataset.smok) return; s.dataset.smok = 1; var more = $1('.fmore:not(.fless)', s); if (!more) return;
+          $$('article.film', s).slice(1).forEach(function (a) { a.style.display = 'none'; });
+        });
+        b2 = false;
+      };
+      film(); new MutationObserver(function () { if (!b2) film(); }).observe(ap, { childList: true, subtree: true });
+    }
+    if (page === 'museum/' && r === 'player') { var sh = $1('#shell .hd'); if (sh) { var L2 = el(learn()); L2.style.margin = '8px 12px 0'; sh.after(L2); } var zb = $1('#zBack'); if (zb) zb.addEventListener('click', function (e) { if (!$1('.modal.on') && location.hash.length < 2) { e.stopImmediatePropagation(); location.href = ROOT + 'bullpen/'; } }); }
+    if (page === 'play/') {
+      var hub = $1('#hub'), cards = $$('.gcard', hub), key = function (a) { return (a.getAttribute('href').match(/g=(\w+)/) || [])[1]; };
+      cards.forEach(function (a) { a.href = a.getAttribute('href') + '&quick=1'; });
+      var pick = ['derby', 'play', 'trivia', 'glove', 'signs', 'bases'].map(function (k) { return cards.filter(function (a) { return key(a) === k; })[0]; }).filter(Boolean);
+      var all = el('<details class="sm-fold"><summary>All ' + cards.length + ' games</summary><div></div></details>');
+      while (hub.firstChild) all.lastChild.appendChild(hub.firstChild);
+      var feat = el('<div class="cards" style="margin-top:6px"></div>'); pick.forEach(function (a) { var c = a.cloneNode(true); c.classList.remove('big'); feat.append(c); });
+      hub.append(feat, all);
+      if (r !== 'parent') hub.prepend(el('<a class="sm-livecard" href="' + A('live') + '"><img src="' + IMG + 'scoreboard.png" alt=""><span><b>Basepaths Live</b><small>' + (r === 'coach' ? 'Host live team trivia on everyone\u2019s phone' : 'Coach\u2019s live team trivia. Tap to join the game.') + '</small></span><i>\u203A</i></a>'));
+      if (r !== 'parent') {
+        hub.append(el('<details class="sm-fold"><summary>Play a teammate</summary><div class="sm-list">' + row({ img: 'glove', t: 'Head-to-Head', s: 'Same game, same time', href: A('duel') }) + row({ img: 'bats', t: 'Challenges', s: 'Beat a teammate\u2019s score', href: A('chal') }) + row({ img: 'scoreboard', t: 'Basepaths Live', s: 'Join Coach\u2019s live game', href: A('live') }) + '</div></details>'));
+        hub.append(el('<div class="sm-list">' + row({ img: 'trophy', t: 'Leaderboards', s: 'Team top scores', href: A('boards') }) + '</div>'));
+      }
+      $$('.hubtitle h1').forEach(function (h) { h.textContent = 'Play'; }); $$('.legend').forEach(function (x) { all.lastChild.prepend(x); });
+    }
+    if (/^play\//.test(page) && window.Sound) {             /* mute, on the Play page and in every game (it used to live on the Park) */
+      var mutePaint = function (b) { b.classList.toggle('muted', Sound.muted); b.setAttribute('aria-pressed', String(Sound.muted)); b.setAttribute('aria-label', Sound.muted ? 'Turn sound on' : 'Mute sound'); };
+      var muteAdd = function () {
+        $$('.ghead').forEach(function (h) {
+          if ($1('.sm-mute', h)) return;
+          var b = el('<button type="button" class="gx sm-mute"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button>');
+          b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); Sound.setMuted(!Sound.muted); mutePaint(b); if (!Sound.muted) Sound.pop(); });
+          mutePaint(b); h.append(b);
+        });
+      };
+      muteAdd(); new MutationObserver(muteAdd).observe(document.body, { childList: true, subtree: true });
+    }
+    if (/^play\/(game|fx)\.html$/.test(page)) {            /* start at the level they played last; the back arrow still opens the level list */
+      var inGame = function () { document.body.classList.toggle('sm-nobar', !$1('[data-a^="lv:"]')); };   /* no bar in the middle of a game */
+      inGame(); new MutationObserver(inGame).observe(document.body, { childList: true, subtree: true });
+      var gk = new URLSearchParams(location.search).get('g') || '', LK = 'bp-lastlv';
+      document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-a^="lv:"]'); if (b) { var o = safe(function () { return JSON.parse(localStorage.getItem(LK) || '{}'); }, {}); o[gk] = b.dataset.a.slice(3); safe(function () { localStorage.setItem(LK, JSON.stringify(o)); }); } }, true);
+      var last = safe(function () { return JSON.parse(localStorage.getItem(LK) || '{}')[gk]; }, null);
+      if (/[?&]quick=1/.test(location.search)) {
+        history.replaceState(null, '', location.pathname + '?g=' + gk);
+        var lb = last != null && !(window.zLimit && zLimit.blocked()) && $1('[data-a="lv:' + last + '"]');
+        if (lb) lb.click();
+      }
+    }
+    if (page === 'parents-chat/') { var st = document.createElement('style'); st.textContent = 'html.simple .bar{bottom:calc(env(safe-area-inset-bottom,0px) + 78px)!important;border-radius:18px 18px 0 0}html.simple body{padding-bottom:170px!important}html.simple .back{display:none!important}'; document.head.appendChild(st); }
+    if (page === 'sponsor/ask/') {
+      var list = $1('#list'), N = 10, b3 = false;
+      var cut = function () {
+        if (b3) return; b3 = true; var K = [].slice.call(list.children).filter(function (x) { return !x.classList.contains('sm-more'); }), old = $1('.sm-more', list); if (old) old.remove();
+        K.forEach(function (x, i) { x.style.display = i < N ? '' : 'none'; });
+        if (K.length > N) { var b = el('<button type="button" class="sm-more">Show 10 more of ' + K.length + '</button>'); b.onclick = function () { N += 10; cut(); }; list.append(b); }
+        setTimeout(function () { b3 = false; }, 0);
+      };
+      cut(); new MutationObserver(function () { if (!b3) { N = Math.max(10, N); cut(); } }).observe(list, { childList: true });
+      $$('#tabs,#cats,#sorts').forEach(function (x) { x.addEventListener('click', function () { N = 10; }, true); });
+    }
+    
+  });
+})();

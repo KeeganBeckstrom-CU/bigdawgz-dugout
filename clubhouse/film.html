@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="bp-build" content="20261217194246">
+<head><script src="../assets/net.js"></script><meta name="bp-build" content="20261219000812">
 <meta charset="utf-8">
 <script src="../assets/peek.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -50,7 +50,10 @@
 .fmnone{margin:20px 6px;text-align:center;font:500 14px Fredoka,sans-serif;color:#f3d9ae}
 .fmlock{margin:0 2px 8px;padding:8px 12px;border-radius:12px;background:rgba(255,138,61,.15);box-shadow:inset 0 0 0 1.5px rgba(255,138,61,.5);font:500 13px/1.35 Fredoka,sans-serif;color:#ffd2b0}
 </style>
-</head>
+<link rel="stylesheet" href="../assets/team-colors.css">
+<script>window.ZTC_STYLE = 'full';</script><script src="../assets/team-colors.js"></script>
+<link rel="stylesheet" href="../assets/simple.css">
+<style>/* Dec 18 audit: easier to tap */.fmchips button{min-height:40px}</style></head>
 <body>
 <img class="bgfill" src="../assets/img/park.jpg" alt="">
 <div class="app" id="app"></div>
@@ -103,7 +106,8 @@
       var lim = searching || st.sec || st.more[s[0]] ? S2.length : 4;
       h += '<section class="fmsec"><div class="fmsh"><img src="../assets/img/' + s[3] + '" alt=""><div><h2>' + esc(s[1]) + '</h2><p>' + esc(s[2]) + '</p></div><span>' + S2.length + '</span></div>' +
         (s[0] === 'grown' ? '<p class="fmlock">Players can\'t see these in the Film Room. Watch one first; if it\'s right for your team, assign it as homework.</p>' : '') +
-        S2.slice(0, lim).map(card).join('') + (S2.length > lim ? '<button class="fmore" data-more="' + s[0] + '">Show all ' + S2.length + '</button>' : '') + '</section>';
+        S2.slice(0, lim).map(card).join('') + (S2.length > lim ? '<button class="fmore" data-more="' + s[0] + '">Show all ' + S2.length + '</button>' : '') +
+        (st.more[s[0]] && !searching && !st.sec && S2.length > 4 ? '<button class="fmore fless" data-less="' + s[0] + '">Show less ▲</button>' : '') + '</section>';   /* Dec 18: fold it back up */
     });
     if (!any) h += '<p class="fmnone">' + (st.un ? 'You\'ve watched every video here. Nice work!' : 'No videos match “' + esc(st.q) + '”.') + '</p>';
     app.innerHTML = h; scrollTo(0, y);
@@ -116,6 +120,7 @@
     var c = e.target.closest('[data-sec]'); if (c) { st.sec = c.dataset.sec; draw(); var top = document.querySelector('.fmtools'); if (top) scrollTo(0, top.offsetTop - 4); return; }
     if (e.target.closest('[data-un]')) { st.un = !st.un; draw(); return; }
     var m = e.target.closest('[data-more]'); if (m) { st.more[m.dataset.more] = 1; draw(); return; }
+    var lz = e.target.closest('[data-less]'); if (lz) { delete st.more[lz.dataset.less]; draw(); var sec = lz.dataset.less, el2 = [].filter.call(document.querySelectorAll('.fmsec'), function (x) { return x.querySelector('[data-more="' + sec + '"]'); })[0]; if (el2) scrollTo(0, el2.getBoundingClientRect().top + scrollY - 70); return; }
     var b = e.target.closest('[data-play]'); if (b) { st.open = b.dataset.play; draw(); return; }
     var s = e.target.closest('[data-seen]');
     if (s && !p.seen[s.dataset.seen]) { p.seen[s.dataset.seen] = Profile.today(); hw(s.dataset.seen).forEach(function (h) { h.done = Profile.today(); h.watched = 1; }); var up = Profile.award(10); Sound.tone(880, .1, 'triangle', .07); t.textContent = up ? 'Level up! You\'re ' + up + '.' : 'Nice! +10 XP'; t.classList.add('on'); setTimeout(function () { t.classList.remove('on'); }, 2200); draw(); }
@@ -129,6 +134,6 @@
 })();
 </script>
 <script src="../assets/search.js"></script>
-<script src="../assets/auto-update.js"></script>
+<script src="../assets/simple.js"></script><script src="../assets/auto-update.js"></script>
 </body>
 </html>

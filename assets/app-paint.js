@@ -3,6 +3,7 @@
    and the new Bullpen, Arcade, Clubhouse and Film Room pages instead of the old ones. */
 (function () {
   var I = '../assets/img/';
+  function TLOGO() { try { if (typeof LOGO === 'string' && LOGO) return LOGO; } catch (e) {} return I + 'team-logo.png'; }   /* Dec 18 */
   var M = {
     '💪': 'cat/arm', '🎯': 'cat/throw', '⚾': 'cat/pitch', '🏏': 'cat/hit', '🧤': 'cat/field', '🌤️': 'cat/of', '🌤': 'cat/of', '🛡️': 'cat/catch', '🛡': 'cat/catch',
     '💨': 'cat/run', '⚡': 'cat/ath', '🧠': 'cat/iq', '🎉': 'cat/fun', '🛋️': 'cat/inside', '🛋': 'cat/inside', '🎬': 'cat/film', '🏆': 'trophy', '🃏': 'binder',
@@ -16,7 +17,7 @@
       if (e.dataset.pi) return;
       var t = (e.textContent || '').trim(), k = M[t] || M[t.replace(/️/g, '')];
       if (!k || e.children.length || k === 'park-home') return;
-      e.dataset.pi = 1; e.innerHTML = '<img class="pi" src="' + I + k + '.png" alt="">';
+      e.dataset.pi = 1; e.innerHTML = '<img class="pi" src="' + (k === 'team-logo' ? TLOGO() : I + k + '.png') + '" alt="">';
     });
   }
   var link = document.querySelector('link[href$="app-theme.css"]');
@@ -47,7 +48,7 @@
     var players = (S.players || []).filter(function (p) { return !p.tmp; });
     var big = function (a, img, b, s) { return '<button class="zzsgn" ' + a + '><img src="' + I + img + '" alt=""><span><b>' + b + '</b><small>' + s + '</small></span><i>›</i></button>'; };
     var h = '<div class="zzpk"><div class="zzhd"><a class="zzback" href="../" aria-label="Back to the park"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span>Park</span></div>' +
-      '<div class="zzhero"><img src="' + I + 'team-logo.png" alt="BigDawgz logo"><h1>' + esc(S.team) + '</h1><p>Drills, games and baseball smarts</p></div>';
+      '<div class="zzhero"><img src="' + TLOGO() + '" alt="Team logo"><h1>' + esc(S.team) + '</h1><p>Drills, games and baseball smarts</p></div>';
     if (pickMode !== 'player') {
       h += '<h2 class="zzq">Who\'s signing in?</h2><div class="zzsgns">' +
         big('data-zk="player"', 'cat/hit.png', 'Player', 'Drills, games and your own player card') +
@@ -74,7 +75,7 @@
     var top = app.querySelector('.top');
     if (top && !top.querySelector('.parkb')) top.insertAdjacentHTML('afterbegin', '<a class="parkb" href="../" aria-label="Back to the park"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>');
     var ph = app.querySelector('.ph');
-    if (ph && !ph.querySelector('.phi')) { var k = TI[view] || 'team-logo'; ph.insertAdjacentHTML('afterbegin', '<img class="phi" src="' + I + k + '.png" alt="">'); }
+    if (ph && !ph.querySelector('.phi')) { var k = TI[view] || 'team-logo'; ph.insertAdjacentHTML('afterbegin', '<img class="phi" src="' + (k === 'team-logo' ? TLOGO() : I + k + '.png') + '" alt="">'); }
     var nav = app.querySelector('.nav') || document.querySelector('nav.nav');
     if (nav && !nav.querySelector('.navpark')) nav.insertAdjacentHTML('afterbegin', '<a class="navpark" href="../"><span>⛳</span><small>Park</small></a>');
     if (window.zSteps) window.zSteps();
@@ -95,6 +96,8 @@
     if (ready()) { var h = pend; pend = ''; route(h); }
   }
   var _r2 = render; render = function () { _r2.apply(this, arguments); if (pend) setTimeout(later, 0); };
+  /* a link still waiting for the team to load is dropped once they tap something themselves (Dec 17) */
+  document.addEventListener('click', function () { if (pend && view !== 'auth' && view !== 'zsign') pend = ''; }, true);
   function fromHash() {
     var h = decodeURIComponent(location.hash.replace(/^#/, '')); if (!h) return;
     try {
@@ -121,6 +124,7 @@
     if (to) {
       if (isCoach() && ['home', 'me', 'xp', 'fam', 'sched'].indexOf(to) >= 0) to = to === 'sched' ? 'team' : 'team';
       if (isParent() && ['home', 'me', 'xp', 'locker', 'cards', 'cguide', 'team', 'more'].indexOf(to) >= 0) to = 'fam';
+      if (/^z(more|today)$/.test(to)) { view = to; render(); } else   /* the new design's own screens */
       try { _go(to); } catch (e) { try { _go(homeView()); } catch (e2) {} }
     }
     if (act) { var b = document.createElement('button'); b.dataset.a = act; b.style.display = 'none'; document.body.appendChild(b); b.click(); b.remove(); }

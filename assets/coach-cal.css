@@ -305,3 +305,28 @@ html.paint #zcsheet .zc-find input[type=search]{border:0!important;background:no
 .zc-empty.sm{margin:0;font-size:13px}.zc-sta{display:grid;gap:6px}
 .zc-step button{width:auto;flex:0 0 52px}
 .zc-st,.zc-stc,.zc-sta{grid-template-columns:minmax(0,1fr)}.zc-stc select,.zc-st select{max-width:100%;min-width:0}
+
+/* Dec 17: one time box, any minute */
+.zc-tp{position:relative;display:block}
+.zc-tp .zc-time{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;cursor:pointer;font-size:16px}
+.zc-tshow{display:flex;align-items:center;justify-content:center;min-height:56px;padding:0 16px;border-radius:14px;border:1.5px solid rgba(255,211,90,.45);background:rgba(0,0,0,.28);font:700 22px Fredoka,Inter,sans-serif;color:#fff}
+.zc-tshow.dim{font-size:17px;font-weight:600;opacity:.8}
+
+/* Dec 18: repeat (like Google Calendar) */
+.zc-rep select{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:2px solid rgba(255,211,90,.35);background:rgba(40,20,8,.55);color:#fff;font:600 15px Fredoka,sans-serif}
+.zc-repc{display:flex;align-items:center;gap:8px;margin-top:8px;color:#f3d9ae;font:600 15px Fredoka,sans-serif}
+.zc-repc input{width:64px;min-height:44px;text-align:center;border-radius:10px;border:2px solid rgba(255,211,90,.35);background:rgba(40,20,8,.55);color:#fff;font:700 16px Fredoka,sans-serif}
+.zc-repc .zc-unit{flex:1;margin:0}
+.zc-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:4px}
+.zc-wd button{aspect-ratio:1;min-height:40px;border-radius:50%;border:2px solid rgba(255,211,90,.35);background:rgba(40,20,8,.5);color:#f3d9ae;font:700 15px Fredoka,sans-serif;cursor:pointer}
+.zc-wd button.on{background:linear-gradient(180deg,#ffd35a,#e8a21c);color:#4a2a14;border-color:#ffd35a}
+.zc-ends{display:grid;gap:8px;margin-top:4px}
+.zc-end{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border-radius:12px;background:rgba(40,20,8,.45);color:#f3d9ae;font:600 15px Fredoka,sans-serif}
+.zc-end input[type=radio]{width:22px;height:22px;accent-color:#ffd35a;margin:0}
+.zc-end span:first-of-type{min-width:44px}
+.zc-end input[type=date],.zc-end input[type=number]{flex:1;min-height:40px;border-radius:10px;border:2px solid rgba(255,211,90,.35);background:rgba(20,10,4,.5);color:#fff;font:600 15px Fredoka,sans-serif;padding:4px 8px}
+.zc-end input[type=number]{flex:0 0 72px;text-align:center}
+.zc-end input:disabled{opacity:.45}
+.zc-repsum{margin-top:10px}
+.zc-delrep{display:grid;gap:6px;margin:-2px 0 8px;padding:10px;border-radius:12px;background:rgba(0,0,0,.28)}
+.zc-delrep b{color:#ffd35a;font:700 14px Fredoka,sans-serif}

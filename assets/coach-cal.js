@@ -20,7 +20,7 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
   /* event kinds for the schedule (the first five match the app's own) */
   var KINDS = [['practice', 'Baseball Practice', '⚾'], ['game', 'Game', '🏟️'], ['tourney', 'Tournament', '🏆'], ['bp', 'Batting Practice', '🏏'],
     ['pitch', 'Pitching Lessons', '🎯'], ['speed', 'Speed and Agility', '⚡'], ['class', 'Classroom Sessions', '🧠'], ['other', 'Other', '📅']];
-  var CC = { view: 'week', m: '', wk: '', sh: null, back: null, tab: 'plan', hw: null, ev: null, bx: -1, add: false, more: {}, newp: null, del: '', q: { hw: '', pl: '', st: '' }, sx: null };
+  var CC = { view: 'week', m: '', wk: '', sh: null, back: null, tab: 'ev', hw: null, ev: null, bx: -1, add: false, more: {}, newp: null, del: '', q: { hw: '', pl: '', st: '' }, sx: null };
 
   /* ---------- helpers ---------- */
   function safe(f, d) { try { return f(); } catch (e) { return d === undefined ? '' : d; } }
@@ -84,7 +84,7 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
   }
 
   /* ---------- what's on each day ---------- */
-  function phaseOf(d) { return C().phases.filter(function (p) { return p.start && p.end && p.start <= d && d <= p.end; })[0] || null; }
+  function phaseOf(d) { return null; }   /* Dec 17: Development plan removed (phases kept in the save, not shown) */
   function phaseOfWeek(m) { return phaseOf(m) || phaseOf(add(m, 6)); }
   function weekOf(m) { return C().weeks[m] || {}; }
   function focusOf(m) { var w = weekOf(m); if (w.focus && w.focus.length) return { f: w.focus, from: 'week' }; var p = phaseOfWeek(m); return { f: (p && p.focus) || [], from: p ? 'phase' : '' }; }
@@ -179,7 +179,7 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
     var P = window.BPH && BPH.on() ? BPH.plan() : null;
     var row = function (act, img, b, s) { return '<button class="zc-set" data-zc="' + act + '"><img src="' + I + img + '" alt=""><span><b>' + b + '</b><small>' + s + '</small></span><span class="arr">›</span></button>'; };
     return '<h2 class="zh2">Season setup</h2>' +
-      row('phases', 'cat/path.png', 'Development plan', c.phases.length ? plural(c.phases.length, 'phase') + (now ? ' · now: ' + E(now.n || 'untitled') : '') : 'Break the season into phases with a focus and goals') +
+      /* Dec 17: no Development plan */
       row('places', 'scoreboard.png', 'Saved places', c.places.length ? c.places.slice(0, 3).map(function (p) { return E(p.n); }).join(' · ') + (c.places.length > 3 ? ' +' + (c.places.length - 3) : '') : 'Fields and facilities you use for practices and games') +
       (P ? row('hist', 'museum-icon.png', 'History lessons', P.trip ? 'Lessons ' + P.days.map(function (d) { return DN[d - 1]; }).join(', ') + ' · Cooperstown ' + short(P.trip) : 'Set the Cooperstown date') : '');
   }
@@ -251,18 +251,9 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
     var L = Object.keys(n).sort(function (a, b) { return n[b] - n[a] || (a < b ? -1 : 1); }).slice(0, 6);
     return (L.length >= 3 ? L : L.concat(['09:00', '16:30', '17:00', '18:00', '18:30', '19:00'].filter(function (x) { return L.indexOf(x) < 0; })).slice(0, 6)).sort();
   }
-  function timePick(key, v) {
-    var more = CC.more[key], grid = '';
-    if (more) {
-      var rows = [['Morning', 7, 12], ['Afternoon', 12, 17], ['Evening', 17, 22]];
-      grid = rows.map(function (r) {
-        var b = ''; for (var h = r[1]; h < r[2]; h++) [0, 30].forEach(function (mm) { var x = ('0' + h).slice(-2) + ':' + (mm ? '30' : '00'); b += '<button class="' + (x === v ? 'on' : '') + '" data-zc="tset:' + key + ':' + x + '">' + clock(x).replace(/ [AP]M$/, '') + '</button>'; });
-        return '<small class="zc-tgl">' + r[0] + '</small><div class="zc-tg">' + b + '</div>';
-      }).join('');
-    }
-    return '<div class="zc-tp"><div class="zc-tv"><button data-zc="tstep:' + key + ':-15" aria-label="15 minutes earlier">−15</button><b>' + (v ? clock(v) : 'Pick a time') + '</b><button data-zc="tstep:' + key + ':15" aria-label="15 minutes later">+15</button></div>' +
-      '<div class="zc-tq">' + usedTimes().map(function (x) { return '<button class="' + (x === v ? 'on' : '') + '" data-zc="tset:' + key + ':' + x + '">' + clock(x) + '</button>'; }).join('') +
-      '<button class="more" data-zc="tmore:' + key + '">' + (more ? 'Fewer times' : 'Other times') + '</button></div>' + grid + '</div>';
+  function timePick(key, v) {   /* Dec 17: any time, down to the minute (the phone's own time wheel) */
+    return '<div class="zc-tp"><input class="zc-time" type="time" step="60" data-ztime="' + key + '" value="' + E(v || '') + '" aria-label="Time">' +
+      (v ? '<span class="zc-tshow">' + clock(v) + '</span>' : '<span class="zc-tshow dim">Tap to pick a time</span>') + '</div>';
   }
   /* --- type to find any drill (and, for homework, any Film Room video) --- */
   function findItems(kind, q) {
@@ -312,12 +303,11 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
     var h = '<header class="zc-hd"><small>' + (ph ? E(ph.n) + ' · ' : '') + (wk.theme ? E(wk.theme) : 'Week of ' + short(w)) + '</small><h2>' + long(d) + '</h2>' + focusChips(fo.f) +
       '<div class="zc-dnav"><button data-zc="dgo:-1">‹ ' + short(add(d, -1)) + '</button>' + (ed && (bl.length || ev.length || pl.time || pl.where || pl.note) ? '<button class="zc-clr" data-zc="dayclr">Clear day</button>' : '') + '<button data-zc="dgo:1">' + short(add(d, 1)) + ' ›</button></div></header>' +
       (ls.length ? '<div class="zc-lsn">' + ls.map(function (L) { return '<span><img src="' + I + 'museum-icon.png" alt="">' + (L.k === 'quiz' ? E(L.t) : 'History lesson: ' + E(L.t)) + '</span>'; }).join('') + '</div>' : '') +
-      '<div class="zc-tabs" role="tablist">' + [['plan', 'Practice', bl.length ? bl.reduce(function (a, b) { return a + (+b.min || 0); }, 0) + 'm' : ''], ['hw', 'Homework', nh || ''], ['ev', 'Schedule', ev.length || '']].map(function (x) {
+      '<div class="zc-tabs" role="tablist">' + [['ev', 'Schedule', ev.length || ''], ['hw', 'Homework', nh || '']].map(function (x) {
         return '<button role="tab" aria-selected="' + (CC.tab === x[0]) + '" class="' + (CC.tab === x[0] ? 'on' : '') + '" data-zc="tab:' + x[0] + '">' + x[1] + (x[2] ? '<i>' + x[2] + '</i>' : '') + '</button>';
       }).join('') + '</div>';
     if (CC.tab === 'hw') return h + hwTab(d, hw, fo, wk, ed);
-    if (CC.tab === 'ev') return h + evTab(d, ev, ed);
-    return h + planTab(d, pl, bl, fo, wk, ed);
+    return h + evTab(d, ev, ed);   /* Dec 17: the Practice tab is gone; Schedule does it */
   }
 
   /* ---------- stations: a block split into groups that rotate ---------- */
@@ -419,8 +409,9 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
   function evTab(d, ev, ed) {
     var h = ev.length ? '<div class="zc-card">' + ev.map(function (e) {
       var p = place(e.at), ad = e.addr || (p && p.addr);
-      return '<div class="zc-li"><i class="zc-em">' + E(e.e || '📅') + '</i><span><b>' + E(e.t) + '</b><small>' + E([e.time, e.at].filter(Boolean).join(' · ')) + (ad ? ' · <a class="zc-lnk" href="' + mapUrl(ad) + '" target="_blank" rel="noopener">Directions</a>' : '') + '</small></span>' +
-        (ed ? '<button class="zc-mini" data-zc="evdel:' + e.id + '">' + 'Delete' + '</button>' : '') + '</div>';
+      return '<div class="zc-li"><i class="zc-em">' + E(e.e || '📅') + '</i><span><b>' + E(e.t) + '</b><small>' + E([e.time, e.at].filter(Boolean).join(' · ')) + (e.rg ? ' · 🔁 ' + E(e.rs || 'Repeats') : '') + (ad ? ' · <a class="zc-lnk" href="' + mapUrl(ad) + '" target="_blank" rel="noopener">Directions</a>' : '') + '</small></span>' +
+        (ed ? '<button class="zc-mini" data-zc="evdel:' + e.id + '">' + 'Delete' + '</button>' : '') + '</div>' +
+        (ed && CC.delRep === e.id ? delRepHTML(e) : '');
     }).join('') + '</div>' : '<p class="zc-empty">Nothing on the team schedule this day.</p>';
     if (!ed) return h;
     var f = CC.ev, k = KINDS.filter(function (x) { return x[0] === f.kind; })[0] || KINDS[0], needT = f.kind === 'game' || f.kind === 'tourney' || f.kind === 'other';
@@ -430,7 +421,8 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
         (f.kind === 'game' ? '<div class="zc-seg"><button class="' + (f.away ? '' : 'on') + '" data-zc="eaway:0">Home (vs)</button><button class="' + (f.away ? 'on' : '') + '" data-zc="eaway:1">Away (@)</button></div>' : '') : '') +
       '<small class="zc-lbl">Time</small>' + timePick('et', f.time) +
       '<small class="zc-lbl">Where</small>' + placePick('ew', f.at) +
-      '<button class="zc-btn go" data-zc="eadd">Add ' + E(evTitle(f, k)) + (f.time ? ' at ' + clock(f.time) : '') + '</button></div>';
+      repPick(f) +
+      '<button class="zc-btn go" data-zc="eadd">' + addLabel(f, k) + '</button></div>';
     return h;
   }
   function evTitle(f, k) {
@@ -559,13 +551,92 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
     CC.hw = { d: d, ids: [], who: f.who, sel: f.sel, mode: f.mode, reps: '', note: '', due: f.due };
     refresh();
   }
+  /* ---------- Dec 18: repeating events, like Google Calendar ----------
+     f.rep: '' (does not repeat) | 'day' | 'week' | 'wkday' | 'custom'
+     custom: f.every (1-8) + f.unit ('w' weeks on f.days [1=Mon..7=Sun] | 'd' days)
+     ends:   f.end 'on' + f.until (date) | 'after' + f.count (times). Every date becomes its own event on the
+     schedule (so players and parents see them all), tied together with e.rg so the series can be deleted at once. */
+  var DLONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  function repDefaults(f) {
+    if (!f.until) f.until = add(f.d, 7 * 10 - 1); if (!f.count) f.count = 10; if (!f.end) f.end = 'on';
+    if (!f.every) f.every = 1; if (!f.unit) f.unit = 'w'; if (!f.days || !f.days.length) f.days = [dow(f.d)];
+  }
+  function repDates(f) {
+    if (!f.rep) return [f.d];
+    repDefaults(f);
+    var out = [], max = f.end === 'after' ? Math.max(1, Math.min(100, +f.count || 1)) : 100, last = f.end === 'on' ? (f.until < f.d ? f.d : f.until) : '9999-12-31';
+    var ok = function (d) { if (d < f.d || d > last || out.length >= max) return false; out.push(d); return true; };
+    if (f.rep === 'day' || (f.rep === 'custom' && f.unit === 'd')) {
+      var st = f.rep === 'day' ? 1 : Math.max(1, +f.every || 1);
+      for (var d = f.d; d <= last && out.length < max; d = add(d, st)) ok(d);
+      return out;
+    }
+    var days = f.rep === 'week' ? [dow(f.d)] : f.rep === 'wkday' ? [1, 2, 3, 4, 5] : f.days.slice().sort(), step = f.rep === 'custom' ? Math.max(1, +f.every || 1) : 1;
+    for (var m = mon(f.d), n = 0; m <= last && out.length < max && n < 600; m = add(m, 7 * step), n++) days.forEach(function (x) { ok(add(m, x - 1)); });
+    return out;
+  }
+  function dayList(days) {
+    var L = days.slice().sort().map(function (x) { return DLONG[x - 1]; });
+    if (L.length === 7) return 'every day'; if (days.length === 5 && days.slice().sort().join() === '1,2,3,4,5') return 'weekdays';
+    return L.length > 2 ? L.map(function (x) { return x.slice(0, 3); }).join(', ') : L.join(' and ');
+  }
+  function repText(f) {   /* "Every week on Tuesday and Thursday" */
+    if (!f.rep) return '';
+    repDefaults(f);
+    if (f.rep === 'day') return 'Every day';
+    if (f.rep === 'week') return 'Every week on ' + DLONG[dow(f.d) - 1];
+    if (f.rep === 'wkday') return 'Every weekday';
+    var n = Math.max(1, +f.every || 1);
+    if (f.unit === 'd') return n === 1 ? 'Every day' : 'Every ' + n + ' days';
+    return (n === 1 ? 'Every week' : 'Every ' + n + ' weeks') + ' on ' + dayList(f.days);
+  }
+  function repPick(f) {
+    var wd = DLONG[dow(f.d) - 1], h = '<small class="zc-lbl">Repeat</small><label class="zc-f zc-rep"><select data-zr="rep" aria-label="Repeat">' +
+      [['', 'Does not repeat'], ['day', 'Every day'], ['week', 'Every week on ' + wd], ['wkday', 'Every weekday (Monday to Friday)'], ['custom', 'Custom…']]
+        .map(function (o) { return '<option value="' + o[0] + '"' + ((f.rep || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+    if (!f.rep) return h;
+    repDefaults(f);
+    if (f.rep === 'custom') {
+      h += '<div class="zc-repc"><span>Every</span><input type="number" inputmode="numeric" min="1" max="8" data-zr="every" value="' + E(f.every) + '" aria-label="How often">' +
+        '<div class="zc-seg zc-unit"><button class="' + (f.unit === 'w' ? 'on' : '') + '" data-zc="runit:w">' + (+f.every > 1 ? 'weeks' : 'week') + '</button><button class="' + (f.unit === 'd' ? 'on' : '') + '" data-zc="runit:d">' + (+f.every > 1 ? 'days' : 'day') + '</button></div></div>' +
+        (f.unit === 'w' ? '<small class="zc-lbl">On</small><div class="zc-wd" role="group" aria-label="Days of the week">' + DLONG.map(function (n, i) { var on = f.days.indexOf(i + 1) >= 0; return '<button class="' + (on ? 'on' : '') + '" data-zc="rday:' + (i + 1) + '" aria-pressed="' + on + '" aria-label="' + n + '">' + n.slice(0, 1) + '</button>'; }).join('') + '</div>' : '');
+    }
+    var L = repDates(f);
+    h += '<small class="zc-lbl">Ends</small><div class="zc-ends">' +
+      '<label class="zc-end"><input type="radio" name="zcend" data-zr="end" value="on"' + (f.end === 'on' ? ' checked' : '') + '><span>On</span><input type="date" data-zr="until" min="' + f.d + '" value="' + E(f.until) + '"' + (f.end === 'on' ? '' : ' disabled') + ' aria-label="Last day"></label>' +
+      '<label class="zc-end"><input type="radio" name="zcend" data-zr="end" value="after"' + (f.end === 'after' ? ' checked' : '') + '><span>After</span><input type="number" inputmode="numeric" min="1" max="100" data-zr="count" value="' + E(f.count) + '"' + (f.end === 'after' ? '' : ' disabled') + ' aria-label="How many times"><span>times</span></label></div>' +
+      '<p class="zc-sub zc-repsum">🔁 ' + E(repText(f)) + (L.length ? ', ' + short(L[0]) + ' to ' + short(L[L.length - 1]) : '') + '. <b>' + plural(L.length, f.kind === 'practice' ? 'practice' : 'date') + '</b> on the schedule.' + (L.length >= 100 ? ' (100 is the most at once.)' : '') + '</p>';
+    return h;
+  }
+  function addLabel(f, k) {
+    var n = repDates(f).length, t = evTitle(f, k);
+    if (n > 1) return 'Add ' + n + ' ' + (f.kind === 'practice' ? 'practices' : E(t) + ' dates') + (f.time ? ' at ' + clock(f.time) : '');
+    return 'Add ' + E(t) + (f.time ? ' at ' + clock(f.time) : '');
+  }
+  function delRepHTML(e) {
+    var all = schedList().filter(function (x) { return x.rg === e.rg; }), after = all.filter(function (x) { return x.d >= e.d; });
+    return '<div class="zc-delrep" role="group" aria-label="Delete repeating event"><b>Delete a repeating event</b>' +
+      '<button class="zc-btn" data-zc="rdel:one:' + e.id + '">Just this one</button>' +
+      (after.length > 1 && after.length < all.length ? '<button class="zc-btn" data-zc="rdel:after:' + e.id + '">' + (after.length === 2 ? 'This one and the next one' : 'This one and the ' + (after.length - 1) + ' after it') + '</button>' : '') +
+      '<button class="zc-btn" data-zc="rdel:all:' + e.id + '">All ' + all.length + ' in the series</button>' +
+      '<button class="zc-lnk" data-zc="rdel:no:' + e.id + '">Cancel</button></div>';
+  }
   function addEvent() {
     var f = CC.ev, k = KINDS.filter(function (x) { return x[0] === f.kind; })[0] || KINDS[0];
     if (f.kind === 'other' && !f.title.trim()) { say('Say what it is first'); return; }
-    var p = place(f.at), e = { id: id(), d: f.d, time: f.time ? clock(f.time) : '', t: evTitle(f, k), e: k[2], at: f.at || '' };
-    if (p && p.addr) e.addr = p.addr;
-    S.sched = schedList().concat(e); commit();
-    say('Added ' + e.t + ' on ' + short(f.d));
+    var p = place(f.at), dates = repDates(f), rg = dates.length > 1 ? id() : '', rs = rg ? repText(f) : '', have = {}, list = [];
+    if (f.rep === 'custom' && f.unit === 'w' && !(f.days || []).length) { say('Pick at least one day'); return; }
+    schedList().forEach(function (x) { have[x.d + '|' + x.t + '|' + x.time] = 1; });
+    var tm = f.time ? clock(f.time) : '', t = evTitle(f, k);
+    dates.forEach(function (d) {
+      if (have[d + '|' + t + '|' + tm]) return;   /* already on the schedule */
+      var e = { id: id(), d: d, time: tm, t: t, e: k[2], at: f.at || '' };
+      if (p && p.addr) e.addr = p.addr; if (rg) { e.rg = rg; e.rs = rs; }
+      list.push(e);
+    });
+    if (!list.length) { say('Those are already on the schedule'); return; }
+    S.sched = schedList().concat(list); commit();
+    say(list.length > 1 ? 'Added ' + list.length + ' ' + (f.kind === 'practice' ? 'practices' : 'dates') + ', ' + short(list[0].d) + ' to ' + short(list[list.length - 1].d) : 'Added ' + t + ' on ' + short(list[0].d));
     CC.ev = { d: f.d, kind: f.kind, title: '', time: f.time, at: f.at, away: f.away };
     refresh();
   }
@@ -662,6 +733,15 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
     if (k === 'ekind') { CC.ev.kind = v; CC.ev.title = ''; draw(); return; }
     if (k === 'eaway') { CC.ev.away = v === '1'; draw(); return; }
     if (k === 'eadd') { addEvent(); return; }
+    if (k === 'runit') { CC.ev.unit = v; draw(); return; }
+    if (k === 'rday') { var dl = CC.ev.days = (CC.ev.days || []).slice(), x = +v, ix = dl.indexOf(x); if (ix >= 0) { if (dl.length > 1) dl.splice(ix, 1); } else dl.push(x); draw(); return; }
+    if (k === 'rdel') {
+      var how = a2[0], eid = a2[1], e0 = schedList().filter(function (e) { return e.id === eid; })[0]; CC.delRep = '';
+      if (how === 'no' || !e0) { draw(); return; }
+      var gone = function (e) { return how === 'one' ? e.id === eid : e.rg === e0.rg && (how === 'all' || e.d >= e0.d); }, cnt = schedList().filter(gone).length;
+      zap('Deleted ' + (cnt > 1 ? cnt + ' ' + e0.t + ' dates' : e0.t), function () { S.sched = schedList().filter(function (e) { return !gone(e); }); }); return;
+    }
+    if (k === 'evdel' && (schedList().filter(function (e) { return e.id === v; })[0] || {}).rg) { CC.delRep = CC.delRep === v ? '' : v; draw(); return; }
     if (k === 'evdel') { var en = (schedList().filter(function (e) { return e.id === v; })[0] || {}).t; zap('Deleted ' + (en || 'event'), function () { S.sched = schedList().filter(function (e) { return e.id !== v; }); }); return; }
     if (k === 'ld') { var hd = CC.hd; tog(hd.days, +v); if (hd.days.length > 2) hd.days.shift(); hd.days.sort(); draw(); return; }
     if (k === 'lq') { CC.hd.quiz = +v; draw(); return; }
@@ -689,10 +769,23 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
     if (el.dataset.zh) CC.hw[el.dataset.zh] = el.value;
     if (el.dataset.zs) { CC.q[el.dataset.zs] = el.value; var r = document.querySelector('#zcsheet [data-zsr="' + el.dataset.zs + '"]'); if (r) r.innerHTML = findHits(el.dataset.zs); }
   });
+  document.addEventListener('click', function (e) {   /* the time box opens the phone's time wheel (and the picker on a computer) */
+    var t = e.target.closest && e.target.closest('.zc-tp'); if (!t) return; var i = t.querySelector('.zc-time'); if (i && i.showPicker && e.target !== i) try { i.showPicker(); } catch (x) {}
+  });
   document.addEventListener('change', function (e) {
     var el = e.target, sh = CC.sh; if (!sh || !el.closest || !el.closest('#zcsheet')) return;
     var ds = el.dataset, v = el.value;
     if (ds.zh === 'due') { CC.hw.due = v < CC.hw.d ? CC.hw.d : v; draw(); return; }
+    if (ds.zr) {
+      var f = CC.ev;
+      if (ds.zr === 'rep') { f.rep = v; if (v === 'custom') { f.days = [dow(f.d)]; f.every = 1; f.unit = 'w'; } }
+      else if (ds.zr === 'every') f.every = Math.max(1, Math.min(8, parseInt(v, 10) || 1));
+      else if (ds.zr === 'count') f.count = Math.max(1, Math.min(100, parseInt(v, 10) || 1));
+      else if (ds.zr === 'until') f.until = v && v >= f.d ? v : f.d;
+      else if (ds.zr === 'end') f.end = v;
+      draw(); return;
+    }
+    if (ds.ztime) { if (canEdit()) setTime(ds.ztime, v); return; }
     if (ds.zn || ds.zh || ds.zs) return;
     if (ds.ze) { draw(); return; }
     if (ds.zl) { CC.hd[ds.zl] = v; draw(); return; }

@@ -8,7 +8,7 @@
     ['learn', 'Learn the game', 'Pitching, baserunning, umpires and how to think about stats', 'cat/iq.png'],
     ['history', 'Legends and history', 'Famous players, wild games and how baseball got here', 'museum-icon.png'],
     ['stars', "Today's stars", 'How big leaguers got good, and what makes them special', 'cat/star.png'],
-    ['teams', 'Great teams and wild seasons', 'Teams that surprised everyone, for better or worse', 'team-logo.png'],
+    ['teams', 'Great teams and wild seasons', 'Teams that surprised everyone, for better or worse', 'trophy.png'],
     ['october', 'Playoffs and World Series', 'The biggest games ever played', 'trophy.png'],
     ['world', 'Baseball around the world', 'Japan, the World Baseball Classic and international stars', 'cat/path.png'],
     ['office', 'Building a team', 'Trades, free agents and contracts: how teams get put together', 'binder.png'],

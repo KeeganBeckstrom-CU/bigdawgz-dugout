@@ -4,6 +4,7 @@
    and as its own Sponsors tab in Coach's View (window.zSponHTML, used by assets/app-screens.js). */
 (function () {
   if (typeof render !== 'function' || typeof S === 'undefined') return;
+  try { if (localStorage.getItem('bp-simple') !== '0') return; } catch (e) {}   /* Dec 18: the new design uses Team Finance instead */
   var I = '../assets/img/';
   var css = document.createElement('style');
   css.textContent = '.zsp{display:flex;align-items:center;gap:12px;margin:10px 0 14px;padding:12px 14px;border-radius:16px;text-decoration:none;background:linear-gradient(180deg,rgba(255,214,90,.22),rgba(40,20,8,.3));box-shadow:inset 0 0 0 2px #e9b949;color:#fff4dc}' +
