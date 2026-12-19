@@ -423,7 +423,7 @@
         var box = el('<div class="sm-rsvp"></div>');
         kids.forEach(function (k) {
           var out = rsvpIs(ev.id, k.id), who = kids.length > 1 ? E(String(k.n).split(' ')[0]) + ' ' : '';
-          box.append(el('<button type="button" class="sm-rsvp-b' + (out ? ' out' : '') + '" data-zx="rsvp" data-ev="' + E(ev.id) + '" data-day="' + E(ev.d) + '" data-kid="' + E(k.id) + '" aria-pressed="' + out + '">' + (out ? who + 'can\u2019t make it \u00B7 Undo' : (kids.length > 1 ? who + 'can\u2019t make it' : 'Can\u2019t make it')) + '</button>'));
+          box.append(el('<button type="button" class="sm-rsvp-b' + (out ? ' out' : '') + '" data-zx="rsvp" data-ev="' + E(ev.id) + '" data-day="' + E(ev.d) + '" data-kid="' + E(k.id) + '" aria-pressed="' + out + '">' + (out ? (who ? who + 'can\u2019t make it' : 'Can\u2019t make it') + ' \u00B7 Undo' : (kids.length > 1 ? who + 'can\u2019t make it' : 'Can\u2019t make it')) + '</button>'));
         });
         rowEl.after(box);
       });
