@@ -62,6 +62,8 @@
     save(); toast(on ? (p ? p.n.split(' ')[0] + ' is now a family member' : 'Done') : (p ? p.n.split(' ')[0] + ' is back on the roster' : 'Done')); render();
   }
 
+  window.zSetSib = setSib;   /* Team requests can approve someone straight in as a sibling */
+
   /* ---- coach: Family members on the Players tab ---- */
   function famHTML() {
     var sibs = S.players.filter(function (p) { return p.sib; }), roster = S.players.filter(function (p) { return !p.tmp; });

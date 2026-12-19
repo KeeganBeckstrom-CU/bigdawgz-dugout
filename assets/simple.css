@@ -206,3 +206,8 @@ html.simple .sm-bell:focus-visible{outline:3px solid var(--ta,#ffd35a);outline-o
 #sm-bellsh .sm-bell-r em{font-style:normal;font-size:20px;opacity:.6}
 #sm-bellsh .sm-bell-e{margin:14px 0;text-align:center;opacity:.85}
 #sm-bellsh .sm-bell-f{margin:6px 2px 0;font-size:12.5px;opacity:.65;text-align:center}
+
+/* Dec 19 morning: Team requests, approve straight onto the roster or as a sibling */
+.sm-req .sm-sib{min-height:46px;padding:0 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:inherit;font:700 15px Inter,sans-serif;cursor:pointer}
+.sm-req small br{display:block;content:"";margin-top:2px}
+.sm-req .sm-ok[disabled]{opacity:.6}
