@@ -37,7 +37,7 @@
     var c = CAT[x.c], n = p.done[x.id] || 0;
     return '<a class="drow" href="#d/' + x.id + '" style="--c:' + c.c + '">' + catIcon(x.c) +
       '<span class="dtx"><b>' + esc(x.n) + '</b>' + (x.aka ? '<small class="aka">aka ' + esc(x.aka) + '</small>' : '') +
-      '<small>' + esc(c.n) + ' · ' + x.t + ' min' + (x.cl ? ' · Cleary' : '') + (x.v ? ' · ▶ Video' : '') + '</small>' +
+      '<small>' + esc(c.n) + ' · ' + x.t + ' min' + (x.v ? ' · ▶ Video' : '') + '</small>' +
       '<small class="eqs">' + esc(x.eq || 'Nothing') + ' · ' + ({ solo: 'Solo', partner: 'With a helper' }[x.who] || 'Group') + '</small></span>' +
       (extra || (n ? '<span class="dn">✓' + (n > 1 ? ' ' + n : '') + '</span>' : '<span class="arr">›</span>')) + '</a>';
   }
@@ -121,13 +121,12 @@
     var wb = function (w, t) { return '<button class="wchip' + (lib.w === w ? ' on' : '') + '" data-a="w:' + w + '" aria-pressed="' + (lib.w === w) + '">' + t + '</button>'; };
     var listTop = lib.cat ? '<button class="tofield" data-a="cat:' + lib.cat + '">‹ ' + (PAR ? 'All skills' : 'Back to the field') + '</button>' : '';
     var band = PAR ? teamBand() : '';
-    return back('../', 'Park') + (PAR ? band : title('<img src="' + IMG + 'bats.png" alt="">', 'Bullpen', D.length + ' drills, routines and games')) +
+    var FHERO = '<a class="fhero" href="#finder"><img src="' + IMG + 'cat/goal.png" alt="" onerror="this.src=\'' + IMG + 'trophy.png\'"><span><small>Not sure where to start?</small><b>What do you want to work on?</b><span>Pick a goal. We\'ll hand you the drills that build it.</span></span><i>›</i></a>';
+    return back('../', 'Park') + (PAR ? band : title('<img src="' + IMG + 'bats.png" alt="">', 'Bullpen', D.length + ' drills, routines and games')) + FHERO +
       '<label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Search drills…" value="' + esc(lib.q) + '" autocomplete="off" aria-label="Search drills"></label>' +
       '<div class="wrow" role="group" aria-label="Where are you?">' + wb('', 'Anywhere') + wb('inside', PAR ? 'Indoors' : '🛋️ Indoors') + wb('yard', PAR ? 'Backyard' : '🌳 Backyard') + wb('field', PAR ? 'Field' : '🏟️ Field') + '</div>' +
-      '<div class="fr">' + chip('solo', PAR ? 'Solo' : 'By myself') + chip('quick', '5 min or less') + chip('vid', 'Has video') + chip('cl', 'Cleary') + (plain() && !lib.w ? '' : '<button class="fchip clr" data-a="clr">Clear ✕</button>') + '</div>' +
+      '<div class="fr">' + chip('solo', PAR ? 'Solo' : 'By myself') + chip('quick', '5 min or less') + chip('vid', 'Has video') + (plain() && !lib.w ? '' : '<button class="fchip clr" data-a="clr">Clear ✕</button>') + '</div>' +
       listTop + '<div id="list">' + listHTML() + '</div>' +
-      '<a class="fhero" href="#finder"><img src="' + IMG + 'cat/goal.png" alt="" onerror="this.src=\'' + IMG + 'trophy.png\'"><span><small>Not sure where to start?</small><b>What do you want to work on?</b><span>Pick a goal. We\'ll hand you the drills that build it.</span></span><i>›</i></a>' +
-      '<a class="prog" href="#program"><img src="' + IMG + 'cat/throw.png" alt="" onerror="this.src=\'' + IMG + 'ball.png\'"><span><small>Featured</small><b>Cleary Throwing Program</b><span>The college warm-up, throw and arm-care plan, sized for 12U.</span></span><i>›</i></a>' +
       pathShelf() + safeNote;
   }
 
@@ -250,7 +249,7 @@
     var x = DR[id], c = CAT[x.c], n = p.done[id] || 0, y = ytId(x.v);
     var q = 'rel=0&modestbranding=1&playsinline=1' + (x.s ? '&start=' + x.s : '') + (x.e ? '&end=' + x.e : '');
     return '<div class="sh" role="dialog" aria-modal="true" aria-label="' + esc(x.n) + '" style="--c:' + c.c + '"><button class="x" data-a="close" aria-label="Close">✕</button>' +
-      '<div class="shd">' + catIcon(x.c, "shic") + '<div><small>' + esc(c.n) + (x.cl ? ' · Cleary: ' + esc(x.cl) : '') + '</small><h2>' + esc(x.n) + '</h2>' + (x.aka ? '<p class="shaka">' + (x.cl ? 'Cleary name' : 'Coaches call it') + ': “' + esc(x.aka) + '”</p>' : '') + '</div></div>' +
+      '<div class="shd">' + catIcon(x.c, "shic") + '<div><small>' + esc(c.n) + '' + '</small><h2>' + esc(x.n) + '</h2>' + (x.aka ? '<p class="shaka">' + 'Coaches call it' + ': “' + esc(x.aka) + '”</p>' : '') + '</div></div>' +
       '<div class="tags">' + chipT(x.t + ' min', c.c) + whosOf(x).map(function (w) { return chipT(X.WHO_L[w] || w); }).join('') + chipT([x.where].concat(x.wh || []).map(function (w) { return X.WHERE_L[w] || w; }).join(' · ')) + '</div>' +
       (y ? '<div class="kflow"><span class="on">1 Watch it</span><span>2 Do it</span><span>3 Check it off</span></div><div class="ivid" id="ivid"><button class="vplay" data-a="vplay:' + id + '" aria-label="Play the video"><img src="' + thumb(x.v) + '" alt="" onerror="this.remove()"><i>▶</i><em>' + (x.e ? fmtT(clipLen(x)) + ' clip' : 'How-to video') + '</em></button></div>' : '') +
       '<h4>Purpose</h4><p class="why">' + esc(x.why) + '</p>' + (x.eq ? '<p class="eqn"><b>You need:</b> ' + esc(x.eq) + '</p>' : '') +
@@ -279,7 +278,7 @@
 
   /* ---------- router: #finder, #program, #path/gb, and #d/<id> opens a drill over the page ---------- */
   var curView = null;
-  function page(view) { return view === 'finder' ? finHTML() : view === 'program' ? progHTML() : view.indexOf('path/') === 0 ? pathHTML(view.slice(5)) : libHTML(); }
+  function page(view) { if (view === 'program') { try { history.replaceState(null, '', location.pathname); } catch (e) {} view = ''; } return view === 'finder' ? finHTML() :  view.indexOf('path/') === 0 ? pathHTML(view.slice(5)) : libHTML(); }
   function route(force) {
     var h = location.hash.replace(/^#\/?/, ''), m = h.match(/^d\/(\w+)/), view = m ? (curView == null ? '' : curView) : h;
     if (view !== curView || force) {

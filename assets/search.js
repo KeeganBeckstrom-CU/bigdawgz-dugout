@@ -30,7 +30,6 @@
     ['Schedule', 'Practices and games', 'scoreboard', A('go=sched'), 'calendar games practice events when where', 'pf'],
     ['Bullpen', 'All drills', 'bats', BASE + 'bullpen/', 'drills library practice videos', 'a'],
     ['What do you want to work on?', 'Pick a goal, get a plan', 'cat/goal', BASE + 'bullpen/#finder', 'goals plan finder improve', 'a'],
-    ['Cleary Throwing Program', 'Warm-up, throw, arm care', 'cat/throw', BASE + 'bullpen/#program', 'throwing program arm care cleary warm up plyo', 'a'],
     ['Skill paths', 'Beginner to advanced', 'cat/path', BASE + 'bullpen/#path/gb', 'paths levels progression', 'a'],
     ['Living room drills', 'Drills you can do inside', 'cat/inside', BASE + 'bullpen/', 'inside indoor home living room', 'a'],
     ['Arcade', '23 baseball games', 'games/derby', BASE + 'play/', 'games play fun', 'a'],
@@ -38,12 +37,12 @@
     ['Film Room', 'Fun videos that teach the game', 'cat/film', BASE + 'clubhouse/film.html', 'videos watch movies film', 'a'],
     ["Coach's View", 'Players and progress', 'team-logo', A('coach&go=team'), 'coach team players progress roster', 'c'],
     ['Masterfile', 'Roster, logins, parents', 'binder', A('coach&go=team&a=ct:master'), 'roster add player logins parents approve', 'c'],
-    ['Money', 'Season fees and payments', 'coin', A('coach&go=team&a=ct:money'), 'payments dues fees venmo money owed', 'c'],
-    ['Cooperstown fundraiser', 'Money raised for the trip', 'coin', A('coach&go=team&a=ct:money'), 'fundraiser cooperstown trip raised goal', 'cf'],
+    ['Team Finance', 'Dues, fundraising and sponsors', 'coin', IMG.replace(/assets\/img\/$/, '') + 'finance/', 'payments dues fees venmo money owed fundraiser fundraising sponsors raised goal', 'c'],
     ['Weekly plans', 'Every week, pick players, focus weeks', 'cat/path', A('coach&go=plans'), 'plans weeks focus', 'c'],
     ['Assign homework', 'Pick players, drills and the day', 'cat/goal', A('coach&go=assign'), 'assign homework send drills due date', 'c'],
-    ['Team settings', 'Announcements, schedule, team name', 'cat/star', A('coach&go=team&a=ct:settings'), 'settings announcements schedule team name throwing lock', 'c'],
-    ['Announcements', 'Post to everyone', 'scoreboard', A('coach&go=team&a=ct:settings'), 'announce post message news', 'c'],
+    ['Throwing drills lock', 'Show or hide Throwing drills for players (in More)', 'cat/arm', A('coach&go=zmore'), 'throwing lock unlock hide arm settings', 'c'],
+    ['Announcements', 'Post to everyone (on Today)', 'scoreboard', A('coach&go=ztoday'), 'announce post message news', 'c'],
+    ['Team name and logo', 'Team look: logos, colors, name', 'cat/star', A('coach&go=bplook'), 'team name logo colors settings', 'c'],
     ['Player videos', 'Clips players sent you', 'cat/film', A('coach&go=team&a=bpvopen'), 'videos clips review uploads', 'c'],
     ['Video database', 'Every video and who watched', 'cat/film', A('coach&go=vdb'), 'videos watched views', 'c'],
     ['Drill inbox', 'Saved TikTok, Instagram, Facebook videos', 'chest-open', A('coach&go=inbox'), 'inbox tiktok instagram facebook saved', 'c'],
@@ -52,7 +51,7 @@
     ['Add your own drill', 'Write a new drill', 'bats', A('coach&go=newdrill'), 'new drill create custom', 'c'],
     ['Arm care and pitch counts', 'Pitch Smart rest days', 'cat/arm', A('coach&go=arm'), 'pitch count rest arm pitching log outing', 'c'],
     ['Player high scores', 'Every player, every game', 'scoreboard', A('coach&go=hstab'), 'scores table players games', 'c'],
-    ['More coach tools', 'Everything else', 'cat/star', BASE + 'more/', 'more tools coach extras', 'c'],
+    ['More coach tools', 'Everything else', 'cat/star', BASE + 'app/#go=zmore', 'more tools coach extras', 'c'],
     ['My Player', "Your player's week", 'team-logo', A('parent&go=fam'), 'my player kid child week', 'f'],
     ['Payments', 'Season fee and Venmo', 'coin', A('parent&go=money'), 'pay venmo fee dues owed', 'f'],
     ['Account', 'Your settings', 'cat/star', A('go=acct'), 'account settings', 'cf']
@@ -87,7 +86,9 @@
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var ov = null;
-  function row(t, s, ic, href) { return '<a class="zs-r" href="' + href + '"><img ' + (/team-logo/.test(ic) ? 'class="rd" ' : '') + 'src="' + IMG + ic + '.png" alt=""><span><b>' + esc(t) + '</b><small>' + esc(s) + '</small></span><i>›</i></a>'; }
+  function TLG() { try { if (typeof LOGO === 'string' && LOGO) return /^(data:|https?:)/.test(LOGO) ? LOGO : ROOTU(LOGO); } catch (e) {} var z = window.ZTC && ZTC.logo; return z && z !== 'TEAMLOGO' ? z : IMG + 'team-logo.png'; }   /* Dec 18: the team's own logo */
+  function ROOTU(u) { return u.indexOf('icon-192') === 0 ? IMG.replace(/assets\/img\/$/, '') + u : u; }
+  function row(t, s, ic, href) { return '<a class="zs-r" href="' + href + '"><img ' + (/team-logo/.test(ic) ? 'class="rd" ' : '') + 'src="' + (ic === 'team-logo' ? TLG() : IMG + ic + '.png') + '" alt=""><span><b>' + esc(t) + '</b><small>' + esc(s) + '</small></span><i>›</i></a>'; }
   function draw(q) {
     var L = ov.querySelector('.zs-list'); q = (q || '').trim().toLowerCase();
     var words = q.split(/\s+/).filter(Boolean), hit = function (txt) { txt = txt.toLowerCase(); return words.every(function (w) { return txt.indexOf(w) >= 0; }); };

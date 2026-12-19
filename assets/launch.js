@@ -45,8 +45,16 @@
 
   /* ---- entering a team: remember it for this session; land on the park when the launch screen asked ---- */
   var be = bpEnter; bpEnter = async function (id) {
-    window._zOrg = id;
-    var r = await be.apply(this, arguments);
+    window._zOrg = id; window.zOpening = !booting;   /* keeps "Opening your team" up until we know if the app reloads */
+    var r; try { r = await be.apply(this, arguments); } finally { window.zOpening = false; }
+    /* Dec 18: the new design draws its own screens, so take the "Opening your team" screen down here too */
+    /* Dec 18 night: when the app is about to reload into the team, keep "Opening your team" up the whole way (no flash of a half-drawn screen) */
+    var reloadSoon = !booting && safe(function () { return !BP.out && !!ME; }, false) && !safe(function () { return isParent() && (ssGet('bp-want') || {}).park; }, false);
+    try {
+      var tl0 = document.getElementById('zteamload');
+      if (reloadSoon) { if (!tl0) { tl0 = document.createElement('div'); tl0.id = 'zteamload'; tl0.innerHTML = teamLoadHTML((BP.org && BP.org.id) || id); document.body.appendChild(tl0); } }
+      else if (tl0 && !BP.busy && !window.zLeaving) tl0.remove();
+    } catch (e) {}
     try {
       if (!BP.out && ME) {
         window._zOrg = (BP.org && BP.org.id) || id;
@@ -54,7 +62,12 @@
         lsSet('bp-last', { uid: ME.id, org: window._zOrg });
         var w = ssGet('bp-want');
         if (w && w.park && safe(function () { return isParent(); }, false)) ssSet('bp-want', null);
+        /* Dec 18 night: the new design never stops at the park page on the way in. It stays in the app (loading screen, then the team). */
+        else if (w && w.park && document.documentElement.classList.contains('simple')) { ssSet('bp-want', null); if (!booting) { window.zLeaving = true; try { if (window.zTeamSync && zTeamSync.mirror) zTeamSync.mirror(); } catch (e) {} setTimeout(function () { location.replace(location.pathname); }, 150); } }
         else if (w && w.park) { ssSet('bp-want', null); window.zLeaving = true; try { if (window.zTeamSync && zTeamSync.mirror) zTeamSync.mirror(); } catch (e) {} setTimeout(function () { location.href = '../'; }, 150); }
+        /* Dec 18: opened (or switched) from My teams after the app was already running: reload so every page picks up
+           this team's colors, logo and background from the start (the boot reopens this team by itself) */
+        else if (!booting) { window.zLeaving = true; try { if (window.zTeamSync && zTeamSync.mirror) zTeamSync.mirror(); } catch (e) {} setTimeout(function () { location.replace(location.pathname); }, 150); }
       }
     } catch (e) {}
     return r;
@@ -99,7 +112,8 @@
         try { bwRemember(tok, h.user); } catch (x) {}
         ssSet('bp-want', { uid: h.user.id, org: null, park: true });
         BP.out = true; ME = null;
-        if (then === 'teams') view = 'bphome';
+        var one = safe(function () { return bwAccts().length <= 1; }, true);   /* Dec 17: one account on this phone → straight to My teams */
+        if (then === 'teams' || one) view = 'bphome';
         else { L = { step: 'role' }; view = 'zlaunch'; }   /* signed in: now "Who's here?", then the team */
         render(); scrollTo(0, 0);
         return true;
@@ -118,8 +132,11 @@
   function signInScreen() {
     booting = false;
     ssSet('bp-want', { uid: null, org: null, park: true, any: true });
-    TOK = null; BP.home = null; L = { step: 'role', login: true }; view = 'zlaunch'; render(); scrollTo(0, 0);
+    TOK = null; BP.home = null;
+    if (window.zSign) return zSign('in');   /* Dec 17: one sign-in screen, no "who are you?" first (assets/signin.js) */
+    L = { step: 'role', login: true }; view = 'zlaunch'; render(); scrollTo(0, 0);
   }
+  window.zBooting = function () { return booting && net(); };
   /* after the role is picked on the login screen: the sign-in form for that role */
   function signInAs(role) {
     ssSet('bp-want', { uid: null, org: null, park: true, any: true });
@@ -136,6 +153,7 @@
   /* ---- whose look: parents get the clean team-color look, players/coaches/siblings the painted park ---- */
   function hex6(v) { return /^#[0-9a-f]{6}$/i.test(v || '') ? v : ''; }
   function aud() {
+    if (document.documentElement.classList.contains('simple')) return 'par';   /* Dec 17: the new design has one clean look outside a team */
     var u = safe(function () { return BP.home && BP.home.user; }, null);
     if (u) return u.role === 'parent' ? 'par' : 'kid';
     var T = lsGet('dugout12u-v3') || {};
@@ -149,7 +167,7 @@
   window.zLook = look;
   function loadHTML() {
     var k = look(), st = ' style="--tp:' + k.tp + ';--ta:' + k.ta + '"';
-    if (k.aud === 'par') return '<div class="zload zp"' + st + ' role="status" aria-label="Loading"><div class="zlcard"><span class="zllogo">' + mark(96) + '</span>' + safe(function () { return BPWM; }, '<b>Basepaths</b>') + '<small>Loading…</small><i class="zlspin"></i></div></div>';
+    if (true) return '<div class="zload zp"' + st + ' role="status" aria-label="Loading"><div class="zlcard"><span class="zllogo">' + mark(96) + '</span>' + safe(function () { return BPWM; }, '<b>Basepaths</b>') + '<small>Loading…</small><i class="zlspin"></i></div></div>';
     return '<div class="zload zk"' + st + ' role="status" aria-label="Loading"><img class="zlbg" src="' + I + 'park.jpg" alt=""><div class="zlmid"><span class="zllogo">' + mark(120) + '</span>' +
       '<span class="zlboard"><img src="' + I + 'plank.png" alt=""><span><b>Basepaths</b><small>Loading…</small></span></span><img class="zlball" src="' + I + 'ball.png" alt=""></div></div>';
   }
@@ -162,12 +180,24 @@
     var name = (o.name || 'Your team') + (o.age ? ' ' + o.age : ''), st = ' style="--tp:' + tp + ';--ta:' + ta + '"';
     var logo = safe(function () { return bpLogoOf(o, b); }, '');
     var img = logo ? '<img class="zllogo" src="' + E(logo) + '" alt="">' : '<span class="zllogo">' + mark(110) + '</span>';
-    if (aud() === 'par') return '<div class="zload zp"' + st + ' role="status" aria-label="Opening ' + E(name) + '"><div class="zlcard">' + img + '<small>' + E(name) + '</small><b>Opening your team</b><i class="zlspin"></i></div></div>';
+    var l3 = typeof b.logo3 === 'string' && /^data:image\//.test(b.logo3) ? '<img class="zlstamp" src="' + E(b.logo3) + '" alt="">' : '';   /* Dec 18: the team's other logo, faint */
+    if (true) return '<div class="zload zp"' + st + ' role="status" aria-label="Opening ' + E(name) + '"><div class="zlcard">' + l3 + img + '<small>' + E(name) + '</small><b>Opening your team</b><i class="zlspin"></i></div></div>';
     return '<div class="zload zk"' + st + ' role="status" aria-label="Opening ' + E(name) + '"><img class="zlbg" src="' + I + 'park.jpg" alt=""><div class="zlmid">' + img +
       '<span class="zlboard"><img src="' + I + 'plank.png" alt=""><span><b>' + E(name) + '</b><small>Loading your team…</small></span></span><img class="zlball" src="' + I + 'ball.png" alt=""></div></div>';
   }
 
   var booting = true;
+  /* the first-moment loading screen (#zsplash in app/index.html) comes down once a real screen is drawn */
+  (function () {
+    var t = setInterval(function () {
+      try {
+        var sp = document.getElementById('zsplash'); if (!sp) { clearInterval(t); return; }
+        var a = document.getElementById('app'), drawn = a && a.firstElementChild;
+        var wait = window.zLeaving || window.zOpening || (net() && ((booting && safe(function () { return view === 'auth'; }, false)) || safe(function () { return !!BP.busy; }, false)));
+        if (drawn && !wait) { sp.remove(); clearInterval(t); }
+      } catch (e) {}
+    }, 80);
+  })();
   var ahb = authHTML;
   authHTML = function () {
     if (booting && net()) return loadHTML();
@@ -262,11 +292,15 @@
     }
     var list = L.list || [];
     if (L.step === 'accts') {
-      return '<div class="zl">' + retitle(head, 'Switch account', 'Pick an account on this phone, or sign in with a different email.') +
+      var grown = safe(function () { var u = BP.home && BP.home.user; return !!(TOK && u && !u.kid && u.role !== 'player'); }, false);
+      return '<div class="zl">' + retitle(head, 'Switch account', 'Pick someone already on this phone, or sign in someone new.') +
         (L.busy ? '<div class="zl-spin" aria-label="Loading"></div>' : '<div class="zl-roles">' + list.map(function (c, i) {
           return '<button class="zl-r" data-zl="apick:' + i + '"><span class="zl-av">' + E(safe(function () { return bpInit(c.row.name); }, (c.row.name || '?')[0])) + '</span><span><b>' + E(c.row.name) + '</b><small>' + E(c.team) + '</small></span><i>›</i></button>';
         }).join('') + '</div>') +
-        '<div class="zl-acts"><button class="cta" data-zl="signin">Sign in with a different email</button>' + (safe(function () { return TOK && BP.home; }, false) ? '<button class="ghost" data-zl="teams">‹ My teams</button>' : '') + '</div></div>';
+        '<div class="zl-acts"><button class="cta" data-zl="signin">Sign in someone new</button>' +
+        (grown ? '<button class="ghost" data-zl="kids">Make my child\'s sign-in</button>' : '') +
+        (safe(function () { return TOK && BP.home; }, false) ? '<button class="ghost" data-zl="teams">‹ My teams</button>' : '') + '</div>' +
+        (grown ? '<p class="zl-tip">Kids under 13 sign in with the username and password you make for them. Make it first, then tap <b>Sign in someone new</b> and type their username.</p>' : '') + '</div>';
     }
     return '<div class="zl">' + head + '<h2 class="zl-h">' + E(roleName(L.role)) + '</h2>' +
       (L.busy ? '<div class="zl-spin" aria-label="Loading"></div>' :
@@ -292,6 +326,7 @@
     if (a[0] === 'role') chooseRole(a[1]);
     else if (a[0] === 'accts') showAccts();
     else if (a[0] === 'teams') { view = 'bphome'; BP.out = true; render(); scrollTo(0, 0); }
+    else if (a[0] === 'kids') { view = 'bphome'; BP.out = true; render(); var kb = document.createElement('button'); kb.dataset.a = 'bkkids'; kb.hidden = true; document.body.appendChild(kb); kb.click(); kb.remove(); }
     else if (a[0] === 'apick') { var c0 = (L.list || [])[+a[1]]; if (c0) go(c0); }
     else if (a[0] === 'pick') { var c = (L.list || [])[+a[1]]; if (c) go(c); }
     else if (a[0] === 'back') { L = { step: 'role' }; render(); }
@@ -299,7 +334,9 @@
     else if (a[0] === 'signin') {
       var role = L.step === 'accts' ? null : L.role === 'sib' ? 'player' : (L.role || 'player');
       ssSet('bp-want', { uid: null, org: null, park: true, any: true });
-      TOK = null; BP.home = null; view = 'auth';
+      TOK = null; BP.home = null;
+      if (window.zSign) return zSign('in');
+      view = 'auth';
       auth = { mode: 'in', msg: '', busy: false, pw: '', role: role, keep: {} }; render(); scrollTo(0, 0);
     }
   }, true);
@@ -329,7 +366,7 @@
     try {
       if (net() && view === 'bphome') {
         var bp = document.querySelector('#app .bp'), hd = bp && bp.querySelector('.bph');
-        if (hd && !bp.querySelector('.zl-other')) hd.insertAdjacentHTML('afterend', '<button class="zl-other" data-zl="accts"><span>⇄</span><b>Sign in with a different account</b><i>›</i></button>');
+        /* Dec 18: no big button at the top any more. "Add or switch account" sits with My players under the teams. */
       }
     } catch (e) {}
   };
@@ -391,6 +428,7 @@
     'html.zlp .bpt{font:800 30px/1.05 Inter,-apple-system,sans-serif!important;letter-spacing:-.02em}html.zlp .bpot b{font:700 17px/1.15 Inter,-apple-system,sans-serif}' +
     'html.zlp .bpch{background:color-mix(in srgb,var(--ta) 14%,transparent);color:var(--ta)}html.zlp .zl-other{background:var(--ta);box-shadow:none}' +
     /* the Basepaths mark on these screens */
+    '#zteamload .zlcard{position:relative;overflow:hidden}#zteamload .zlstamp{position:absolute;right:-30px;bottom:-34px;width:170px;height:170px;object-fit:contain;opacity:.13;transform:rotate(-12deg);pointer-events:none}' +
     '#zteamload .zload{z-index:200}.zload img.zllogo{object-fit:contain;border-radius:0}.zload .zllogo{display:block}.zllogo svg{display:block;width:100%;height:100%;border-radius:22%}.zp .zllogo{width:96px;height:96px}.zp .bpwm{font:italic 800 30px/1 Archivo,"Arial Black",sans-serif;font-stretch:125%;color:#fff}.zp .bpwm span{color:var(--ta)}.zp small{color:#98A1B3}' +
     '.zl-mark{display:block;width:84px;height:84px;margin:0 auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}.zl-mark svg{display:block;width:100%;height:100%;border-radius:22%}' +
     'html.zlk .bpwm{color:#fff4dc;text-shadow:0 2px 0 #4a2a14}html.zlk .bpwm span{color:#ffd35a}html.zlp .zl-other{color:#fff}';
@@ -406,7 +444,7 @@
       var tl = document.getElementById('zteamload');
       if (net() && BP.busy && BP.out) {
         if (!tl || tl.dataset.id !== BP.busy) { if (tl) tl.remove(); tl = document.createElement('div'); tl.id = 'zteamload'; tl.dataset.id = BP.busy; tl.innerHTML = teamLoadHTML(BP.busy); document.body.appendChild(tl); }
-      } else if (tl && !window.zLeaving) tl.remove();
+      } else if (tl && !window.zLeaving && !window.zOpening) tl.remove();
       /* team colors only inside a team: Who's here, loading, sign-in and My teams stay Basepaths */
       if (window.ZTC) {
         var inTeam = !net() || (ME && !BP.out && view !== 'auth' && view !== 'zlaunch' && !booting);

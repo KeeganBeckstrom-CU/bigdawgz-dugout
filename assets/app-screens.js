@@ -3,7 +3,7 @@
    Loaded after the app's code and before app-paint.js. */
 (function () {
   if (typeof S === 'undefined' || typeof homeHTML !== 'function') return;
-  var I = '../assets/img/';
+  var I = '../assets/img/'; function TL() { try { return LOGO || I + 'team-logo.png'; } catch (e) { return I + 'team-logo.png'; } }   /* Dec 18: the team's own logo */
   var CI = { arm: 'arm', throw: 'throw', pitch: 'pitch', hit: 'hit', field: 'field', of: 'of', catch: 'catch', run: 'run', ath: 'ath', iq: 'iq', fun: 'fun', game: 'star' };
   function icon(c, cls) { return '<img class="' + (cls || 'zic') + '" src="' + I + 'cat/' + (CI[c] || 'star') + '.png" alt="">'; }
   function ytId(u) { var m = String(u || '').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : ''; }
@@ -58,7 +58,7 @@
       (fin.length ? '<div class="zfinl"><small>Finished</small>' + fin.map(function (h) { var x = DR[h.id]; return '<div class="zfinr"><i>✓</i><b>' + esc(x.n) + '</b><span>Done ' + (h.done === t ? 'today' : esc(nice(h.done))) + '</span></div>'; }).join('') + '</div>' : '') + '</section>';
     var todo = '';
     var shouts = sh.length ? '<section class="shouts zsh">' + sh.map(function (s) {
-      return '<div class="zbub"><img src="' + I + 'team-logo.png" alt=""><div><small>' + (s.from ? esc(s.from) + ' says' : 'Coach says') + '</small><b>' + esc(s.t) + '</b></div></div>';
+      return '<div class="zbub"><img src="' + TL() + '" alt=""><div><small>' + (s.from ? esc(s.from) + ' says' : 'Coach says') + '</small><b>' + esc(s.t) + '</b></div></div>';
     }).join('') + '</section>' : '';
 
     var a = (S.ann || []).slice(-1)[0], n = safe(function () { return upcoming()[0]; }, null);
@@ -121,7 +121,7 @@
 /* ================= COACH'S VIEW ================= */
 (function () {
   if (typeof teamHTML !== 'function') return;
-  var I = '../assets/img/', prev = teamHTML;
+  var I = '../assets/img/', prev = teamHTML; function TL() { try { return LOGO || I + 'team-logo.png'; } catch (e) { return I + 'team-logo.png'; } }   /* Dec 18: the team's own logo */
   /* Dec 7, 2026: Sponsors up top; Watch time lives under Activity; Masterfile, Money and Families live under Team; no Assign tab */
   var TABS = [['players', 'team-logo', 'Players'], ['hw', 'chest', 'Homework'], ['act', 'cat/run', 'Activity'], ['spon', 'trophy', 'Sponsors'], ['cal', 'scoreboard', 'Calendar'], ['meet', 'cat/iq', 'Meetings'], ['book', 'museum', 'Parent Guide'], ['settings', 'cat/star', 'Team']];
   var GROUP = { watch: 'act', master: 'settings', money: 'settings', families: 'settings' };
@@ -145,9 +145,9 @@
     var ct = window._ct || 'players', t = today(), L = S.players.filter(function (p) { return !p.tmp; });
     var act = L.filter(function (p) { return p.last === t; }).length,
       open = L.reduce(function (a, p) { return a + hwOpen(p).length; }, 0), dn = L.reduce(function (a, p) { return a + hwDone(p).length; }, 0);
-    var hero = '<section class="zcoach"><img src="' + I + 'team-logo.png" alt=""><div><small>' + esc(nice(t)) + '</small><h1>' + esc(S.team) + '</h1><p>Players, homework, sponsors, calendar and team</p></div><a class="zchat" href="../parents-chat/" aria-label="Team chat with parents"><span>💬</span><b>Team<br>chat</b></a></section>';
+    var hero = '<section class="zcoach"><img src="' + TL() + '" alt=""><div><small>' + esc(nice(t)) + '</small><h1>' + esc(S.team) + '</h1><p>Players, homework, sponsors, calendar and team</p></div><a class="zchat" href="../parents-chat/" aria-label="Team chat with parents"><span>💬</span><b>Team<br>chat</b></a></section>';
     var tabs = '<nav class="ztabs seg six" aria-label="Coach sections">' + TABS.map(function (x) {
-      return '<button class="' + (ct === x[0] || GROUP[ct] === x[0] ? 'on' : '') + '" data-a="ct:' + x[0] + '"><img src="' + I + x[1] + '.png" alt="">' + x[2] + '</button>';
+      return '<button class="' + (ct === x[0] || GROUP[ct] === x[0] ? 'on' : '') + '" data-a="ct:' + x[0] + '"><img src="' + (x[1] === 'team-logo' ? TL() : I + x[1] + '.png') + '" alt="">' + x[2] + '</button>';
     }).join('') + '</nav>';
     var body;
     if (ct === 'players') {

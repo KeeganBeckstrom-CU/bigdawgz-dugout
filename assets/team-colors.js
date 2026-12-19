@@ -8,8 +8,12 @@
   var H = document.documentElement, ROOT = (document.currentScript && document.currentScript.src || '').replace(/assets\/team-colors\.js.*$/, '');
   function js(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function hex(v) { return /^#[0-9a-f]{6}$/i.test(v || '') ? v : ''; }
+  /* Dec 18: runs again when a coach presses "Update my team's look", so the page changes right away */
+  window.zTeamColors = function () { run(); };
+  run();
+  function run() {
   var T = js('dugout12u-v3') || {};
-  if (T.who === 'parent') return;
+  if (T.who === 'parent' && /\/app\//.test(location.pathname)) return;   /* Dec 18: parents keep their own look in the team app, but get team colors on Play, Film Room and the other pages */
   var q = new URLSearchParams(location.search);
   var last = js('bp-last') || {}, c = last.org ? js('bp-brand-' + last.org) : null, b = (c && c.b) || {};
   var name = q.get('tn') || T.team || '';
@@ -18,7 +22,12 @@
   var ta = hex(q.get('ta')) || (bd ? '#FFC93D' : hex(b.accent) || '#FF8A3D');
   var ini = (name || 'Team').replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase() || 'T';
   var badge = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="' + tp + '" stroke="' + ta + '" stroke-width="6"/><text x="50" y="64" font-family="Arial Black,Arial" font-weight="900" font-size="38" text-anchor="middle" fill="#fff">' + ini + '</text></svg>');
-  var logo = q.get('tp') ? badge : typeof b.logo === 'string' && /^data:image\//.test(b.logo) ? b.logo : bd ? 'TEAMLOGO' : badge;
+  /* no logo uploaded yet: the Basepaths logo (Dec 18), never another team's */
+  var logo = q.get('tp') ? badge : typeof b.logo === 'string' && /^data:image\//.test(b.logo) ? b.logo : bd ? 'TEAMLOGO' : ROOT + 'icon-192.png';
+  /* Dec 18: no background or banner photos. The background is the team colors (html.ztc-team, team-colors.css).
+     A second logo (small spots) and an other logo (a faint stamp) when the team added them. */
+  var pic = function (v) { return typeof v === 'string' && /^data:image\//.test(v) ? v : ''; }, logo2 = pic(b.logo2), logo3 = pic(b.logo3);
+  H.classList.remove('ztc-bg', 'ztc-ban');
 
   /* hue of the team color, for tinting the wood */
   var r = parseInt(tp.substr(1, 2), 16) / 255, g = parseInt(tp.substr(3, 2), 16) / 255, bl = parseInt(tp.substr(5, 2), 16) / 255;
@@ -27,6 +36,7 @@
   h = Math.round(h * 60 + 360) % 360;
   var sat = mx ? d / mx : 0;
 
+  H.classList.add('ztc-team');
   H.style.setProperty('--tp', tp);
   H.style.setProperty('--ta', ta);
   H.style.setProperty('--tph', h + 'deg');
@@ -34,7 +44,7 @@
   var style = q.get('tc') || window.ZTC_STYLE || 'accent';   /* the page can pick its style: park = accent + field, Bullpen = full */
   if (style === 'none') return;   /* preview only: the page without team colors */
   H.classList.add('ztc', style === 'full' ? 'ztc-full' : 'ztc-accent');
-  window.ZTC = { tp: tp, ta: ta, name: name, logo: logo, bd: bd, style: style === 'full' ? 'ztc-full' : 'ztc-accent' };
+  window.ZTC = { tp: tp, ta: ta, name: name, logo: logo, logo2: logo2, logo3: logo3, bd: bd, style: style === 'full' ? 'ztc-full' : 'ztc-accent' };
 
   /* team logo where the painted pages show a crest */
   function crest() {
@@ -62,4 +72,5 @@
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', crest); else crest();
+  }
 })();
