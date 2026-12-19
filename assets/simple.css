@@ -177,3 +177,6 @@ html.simple .sm-joinme{outline:3px solid var(--ta,#ffd35a);outline-offset:3px;bo
 .sm-livenow em{font-style:normal;font-weight:900;background:#fff;color:#B4232A;border-radius:999px;padding:7px 14px;font-size:14px}
 @keyframes smlive{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.sm-livenow i{animation:none}}
+
+/* Dec 19: the Privacy · Terms line grew with the window on a laptop (it was sized for a phone) */
+html.simple .bpfine { font-size: 13.5px !important; line-height: 1.4 !important; }

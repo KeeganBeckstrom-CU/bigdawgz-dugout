@@ -167,12 +167,12 @@
     /* ---- coach: "Get your team started" (Dec 18): shows on Today until the basics are done, or the coach hides it ---- */
     function startSteps() {
       var real = safe(function () { return !!(NET && TOK); }, false), b = safe(function () { return BP.brand || {}; }, {});
-      var hasLogo = !!(b.logo), hasPl = (S.players || []).some(function (p) { return !p.tmp; }), hasEv = safe(function () { return schedList().length > 0; }, false), hasAnn = (S.ann || []).length > 0;
+      var hasLogo = !!(b.logo), hasPl = (S.players || []).some(function (p) { return !p.tmp; }), hasEv = safe(function () { return schedList().length > 0; }, false), hasAnn = (S.ann || []).length > 0, joined = (S.players || []).some(function (p) { return p && (p.xp > 0 || (p.act && Object.keys(p.act).length)); });   /* players already using the app: families are in */
       return [
         { ok: hasLogo, t: 'Add your logo and colors', s: 'Make the app look like your team', a: 'data-a="zlook"' },
         { ok: hasPl, t: 'Add your players', s: 'Build the roster, then families can join', a: 'data-sm="ct:master"' },
         { ok: hasEv, t: 'Put your first practice on the calendar', s: 'It can repeat every week', a: 'data-sm="ct:cal"' },
-        { ok: hasAnn || !!S.invited, t: 'Invite your families', s: 'Send them the link to join your team', a: 'data-zx="invite"' }
+        { ok: hasAnn || !!S.invited || joined, t: 'Invite your families', s: 'Send them the link to join your team', a: 'data-zx="invite"' }
       ];
     }
     function startCard() {
