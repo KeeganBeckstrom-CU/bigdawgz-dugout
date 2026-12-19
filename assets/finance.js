@@ -71,6 +71,8 @@ function tfHead(coach){
   const st = TFX.state === 'saving' ? 'Saving…' : TFX.state === 'saved' ? 'Saved' : TFX.state === 'fail' ? 'Not saved' : !TFX.net && !TFX.pub && !TFX.wait ? 'Sample team' : '';
   return `<div class="tf-title"><a class="tf-back" href="${back}" aria-label="Back">${ic('back', 20)}</a><div style="flex:1;min-width:0"><h1>Team Finance</h1><small>${esc(S.teamName)}${S.trip.name ? ' · ' + esc(S.trip.name) : ''}${st ? ` · <span class="tf-saved ${TFX.state}" id="tfst">${st}</span>` : ''}</small></div>${coach ? `<button class="tf-gear" data-a="goal">${ic('edit', 15)} Team settings</button>` : ''}</div>`;
 }
+const tfHead0 = tfHead;
+tfHead = function (coach){ return tfHead0(coach) + (TFX.preview ? `<div class="tf-card tf-prev" role="note"><b>Preview: what ${esc(TFX.preview)}’s parent sees</b><p class="tf-mu" style="margin:4px 0 0">A parent only ever sees their own family’s dues, schedule and fundraising. Nothing you tap here is saved.</p></div>` : ''); };
 function tfState(s){ TFX.state = s; const el = document.getElementById('tfst'); if (el){ el.textContent = s === 'saving' ? 'Saving…' : s === 'saved' ? 'Saved' : 'Not saved'; el.className = 'tf-saved ' + s; } }
 
 /* ---- families ↔ the team's roster: a family is linked to its players by name, so their parents can see it ---- */
@@ -134,7 +136,7 @@ function tfPage(){
 
 /* ---- saving ---- */
 function tfSave(){
-  if (TFX.wait || TFX.pub) return;
+  if (TFX.wait || TFX.pub || TFX.preview) return;
   if (!TFX.net){ try { localStorage.setItem(SAMPLE_KEY, JSON.stringify(Object.assign(tfDoc(), {view: S.view, me: S.me}))); } catch (e) {} return; }
   if (TFX.role !== 'coach') return;
   const snap = JSON.stringify(tfDoc()); if (snap === TFX.last) return;
@@ -184,6 +186,7 @@ function tfApply(o, strict){
   return false;
 }
 async function tfSend(ops){
+  if (TFX.preview){ toast('This is a preview. Nothing is saved.'); return; }
   for (const o of ops){ TFX.mine.push(o);
     try { await tfRpc('dz_fin_req', {p_body: o}); }
     catch (e) { toast(/slow_down/.test(e.message) ? 'That’s a lot of changes waiting for your coach. Try again later.' : 'Not sent. Check your connection and try again.'); return; } }
@@ -219,8 +222,22 @@ async function tfBoot(){
       Object.assign(S, newTeam(), r.doc && r.doc.players ? Object.fromEntries(SAVE_KEYS.filter(k => k in r.doc).map(k => [k, r.doc[k]])) : {});
       S.view = 'coach'; S.teamName = tfTeamName() || S.teamName; TFX.v = r.v || 0;
       if (!S.payHow && TEAM.venmo) S.payHow = 'Venmo @' + String(TEAM.venmo).replace(/^@/, '') + ' with your player’s name in the note.';
-      fixIds(); tfLink(); TFX.last = r.doc && r.doc.players ? JSON.stringify(tfDoc()) : ''; TFX.dirty = false; TFX.state = r.doc && r.doc.players ? 'saved' : '';
-      TFX.wait = false; render(); await tfTakeReqs(r.reqs); render();
+      const tfPre = JSON.stringify(tfDoc()); fixIds(); tfLink();
+      /* the roster changed since the last save (a new player matched a family), or the books were brought up to date from outside: save once so each family's page follows */
+      const tfStale = !!(r.doc && r.doc.players) && (JSON.stringify(tfDoc()) !== tfPre || !!r.doc._resave);
+      /* A coach looking at "Parent view": show exactly what that one family's parent gets (the same cut the server hands a parent),
+         never the coach's books. Nothing can be changed from here. */
+      const pv = (() => { try { return sessionStorage.getItem('tf-preview'); } catch (e) { return null; } })();
+      if (pv){
+        const kid = tfRoster().find(x => String(x.id) === pv), f = S.players.find(p => (p.pids || []).some(id => String(id) === pv));
+        const v = f ? tfView(f) : null; Object.assign(S, newTeam()); if (v) Object.assign(S, JSON.parse(JSON.stringify(v)));
+        S.view = 'parent'; S.teamName = tfTeamName() || S.teamName; S.me = f ? f.id : ''; TFX.role = 'parent'; TFX.preview = kid ? String(kid.n).split(' ')[0] : 'a parent'; TFX.state = '';
+        fixIds(); TFX.wait = false; render(); return;
+      }
+      TFX.last = r.doc && r.doc.players ? JSON.stringify(tfDoc()) : ''; TFX.dirty = false; TFX.state = r.doc && r.doc.players ? 'saved' : '';
+      TFX.wait = false; render();
+      if (tfStale){ TFX.dirty = true; await tfPush(); }
+      await tfTakeReqs(r.reqs); render();
     } else {
       const V = r.views || []; Object.assign(S, newTeam()); S.view = 'parent';
       if (V.length){ Object.assign(S, V[0]);

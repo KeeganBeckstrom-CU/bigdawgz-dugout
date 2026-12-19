@@ -206,7 +206,7 @@
     /* ---- coach: Team requests (Dec 17): everyone waiting on the coach, in one place, with Refresh ---- */
     function reqs() {
       var A = safe(accts, []) || [], Ls = safe(links, []) || [], L = (S.players || []).filter(function (p) { return !p.tmp; }), took = {};
-      L.forEach(function (p) { if (p.claimed) took[p.claimed] = 1; });
+      (S.players || []).forEach(function (p) { if (p.claimed) took[p.claimed] = 1; });   /* siblings count too: they have a spot, it's just off the roster */
       return {
         coach: A.filter(function (a) { return a.role === 'coach' && a.status === 'pending'; }),
         join: A.filter(function (a) { return a.status === 'pending' && a.role !== 'coach'; }),
@@ -216,6 +216,54 @@
       };
     }
     function reqCount() { var q = reqs(); return q.coach.length + q.join.length + q.par.length + q.match.length; }
+    /* Dec 19 morning: approving a player puts them on the roster by itself. The coach doesn't add a roster spot first.
+       If a spot with their name is already there and nobody has it, they get that one (Matt S = Matthew Stanbury, BK = Bentley Klann);
+       otherwise a new spot is made from the name on their account. "Sibling" does the same and marks them a brother or sister. */
+    function nmWords(n) { return String(n || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean); }
+    function spotFor(name, open) {
+      var a = nmWords(name); if (!a.length) return null;
+      var hits = (open || []).filter(function (p) {
+        var b = nmWords(p.n); if (!b.length) return false;
+        if (a.join(' ') === b.join(' ')) return true;
+        var af = a[0], bf = b[0], al = a.length > 1 ? a[a.length - 1] : '', bl = b.length > 1 ? b[b.length - 1] : '';
+        var first = af === bf || (Math.min(af.length, bf.length) >= 3 && (af.indexOf(bf) === 0 || bf.indexOf(af) === 0));
+        if (first && al && bl && al[0] === bl[0] && (al.length === 1 || bl.length === 1 || al === bl)) return true;
+        if (b.length === 1 && a.length > 1 && /^[A-Z]{2,3}$/.test(String(p.n).trim()) && b[0] === a.map(function (x) { return x[0]; }).join('')) return true;
+        return false;
+      });
+      return hits.length === 1 ? hits[0] : null;
+    }
+    window.zSpotFor = spotFor;
+    async function putOnRoster(u, sib, of) {
+      var spot = spotFor(u.name, reqs().open), pid = spot && spot.id;
+      if (!pid) {
+        var had = {}; (S.players || []).forEach(function (p) { had[p.id] = 1; });
+        await rpc('dz_admin', { p_tok: TOK, p_action: 'player_add', p_val: { name: u.name, num: '', pos: '' } }); await netPull(false);
+        var want = String(u.name || '').trim().slice(0, 40).toLowerCase();
+        var np = (S.players || []).filter(function (p) { return !had[p.id] && !p.claimed && String(p.n || '').trim().toLowerCase() === want; })[0];
+        if (!np) throw new Error('no_spot'); pid = np.id;
+      }
+      await rpc('dz_admin', { p_tok: TOK, p_action: 'claim', p_uid: pid, p_val: u.id }); await netPull(false);
+      if (sib && window.zSetSib) zSetSib(pid, true, of || '');
+      return { pid: pid, spot: spot };
+    }
+    document.addEventListener('click', async function (e) {
+      var b = e.target.closest && e.target.closest('[data-zq]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+      var a = b.dataset.zq.split(':'), k = a[0], uid = a[1], u = (safe(accts, []) || []).filter(function (x) { return x.id === uid; })[0];
+      if (k === 'sib') { REQ.sib = REQ.sib === uid ? '' : uid; render(); return; }
+      if (k === 'sibno') { REQ.sib = ''; render(); return; }
+      if (!u || REQ.work) return;
+      if (S.peek) { toast('This is a preview. Nothing is saved.'); return; }
+      if (!safe(function () { return !!(NET && TOK); }, false)) { if (k === 'ok') safe(function () { xcall('dz_admin', { p_action: 'approve', p_uid: uid }, 'Approved'); }); else toast('This needs real sign-in'); return; }
+      var sib = k === 'sibgo', of = sib ? ((document.getElementById('sm-sibof') || {}).value || '') : '', first = String(u.name || '').split(' ')[0];
+      REQ.work = uid; render();
+      try {
+        if (u.status === 'pending') { await rpc('dz_admin', { p_tok: TOK, p_action: 'approve', p_uid: uid }); await netPull(false); }
+        var r = await putOnRoster(u, sib, of);
+        REQ.work = ''; REQ.sib = ''; REQ.t = Date.now();
+        toast(sib ? first + ' is in as a brother or sister' : r.spot ? first + ' is in, matched to ' + r.spot.n + ' on the roster' : first + ' is in and on the roster'); render();
+      } catch (x) { REQ.work = ''; safe(function () { toast(nmsg(x)); }); try { await netPull(false); } catch (y) {} render(); }
+    }, true);
     window.zReqCount = reqCount;
     /* Dec 18: "My teams" in the top-left of each main screen, to switch teams (parents and coaches on more than one team) */
     var _rt = render;
@@ -263,12 +311,26 @@
         '<button type="button" class="sm-refresh" data-zr="refresh"' + (REQ.busy ? ' disabled' : '') + '>' + (REQ.busy ? 'Checking…' : '↻ Refresh') + '</button>' +
         (REQ.t ? '<p class="sm-upd">Checked ' + new Date(REQ.t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '</p>' : '');
       if (!n) return h + '<div class="sm-none">Nobody is waiting. New requests show up here when you tap Refresh.</div>';
-      if (q.join.length) h += sec('Want to join the team', q.join.map(function (u) { return card(E(u.name) + ' · ' + E(safe(function () { return bpRole(u.role); }, u.role)), E(u.email), yesno('xapr:' + u.id, 'xrm:' + u.id)); }));
+      var sibPick = function (u) {
+        return '<select id="sm-sibof" aria-label="Whose brother or sister is ' + E(u.name) + '?"><option value="">Whose brother or sister? (optional)</option>' + q.L.map(function (p) { return '<option value="' + E(p.id) + '">' + E(p.n) + '</option>'; }).join('') + '</select>' +
+          '<button type="button" class="sm-ok" data-zq="sibgo:' + u.id + '">Add as a sibling</button><button type="button" class="sm-no" data-zq="sibno:' + u.id + '">Cancel</button>';
+      };
+      var plBtns = function (u, yes) {
+        if (REQ.work === u.id) return '<button type="button" class="sm-ok" disabled>Adding\u2026</button>';
+        if (REQ.sib === u.id) return sibPick(u);
+        return '<button type="button" class="sm-ok" data-zq="' + (u.status === 'pending' ? 'ok' : 'add') + ':' + u.id + '">' + yes + '</button><button type="button" class="sm-sib" data-zq="sib:' + u.id + '">Sibling</button>' +
+          (u.status === 'pending' ? '<button type="button" class="sm-no" data-a="xrm:' + u.id + '">Deny</button>' : '');
+      };
+      var hint = function (u) { var sp = spotFor(u.name, q.open); return sp ? 'Will take ' + E(sp.n) + '\u2019s spot on the roster' : 'Will be added to the roster'; };
+      if (q.join.length) h += sec('Want to join the team', q.join.map(function (u) {
+        return u.role === 'player' ? card(E(u.name) + ' · Player', E(u.email) + '<br>' + hint(u), plBtns(u, 'Approve'))
+          : card(E(u.name) + ' · ' + E(safe(function () { return bpRole(u.role); }, u.role)), E(u.email), yesno('xapr:' + u.id, 'xrm:' + u.id));
+      }));
       if (q.coach.length) h += sec('Want to be a coach', q.coach.map(function (u) { return card(E(u.name), E(u.email), yesno('xapr:' + u.id, 'xrm:' + u.id)); }));
       if (q.par.length) h += sec('Parents of a player', q.par.map(function (l) { var u = nm(l.parent); return card(E(u.name) + ' says they\u2019re ' + E(kid(l.kid)) + '\u2019s parent', E(u.email), yesno('xlok:' + l.parent + ':' + l.kid, 'xunl:' + l.parent + ':' + l.kid)); }));
-      if (q.match.length) h += sec('Players to add to the roster', q.match.map(function (u) {
-        return card(E(u.name), E(u.email), q.open.length ? '<select class="mfas2" data-uid="' + u.id + '" aria-label="Which player is ' + E(u.name) + '?"><option value="">Which player is this?</option>' + q.open.map(function (p) { return '<option value="' + p.id + '">' + E(p.n) + (p.num ? ' #' + p.num : '') + '</option>'; }).join('') + '</select>'
-          : '<button type="button" class="sm-no" data-sm="ct:master">Add them in Roster</button>');
+      if (q.match.length) h += sec('Approved, not on the roster yet', q.match.map(function (u) {
+        return card(E(u.name), E(u.email) + '<br>' + hint(u), plBtns(u, 'Add to roster') +
+          (q.open.length && REQ.sib !== u.id && REQ.work !== u.id ? '<select class="mfas2" data-uid="' + u.id + '" aria-label="Or pick which player ' + E(u.name) + ' is"><option value="">Or pick their spot\u2026</option>' + q.open.map(function (p) { return '<option value="' + p.id + '">' + E(p.n) + (p.num ? ' #' + p.num : '') + '</option>'; }).join('') + '</select>' : ''));
       }));
       return h;
     }
@@ -370,6 +432,7 @@
       var m = $1('#app > main'); if (!m || m.dataset.smok) return; m.dataset.smok = 1;
       drop(m, '.tutc'); drop(m, '.tuttip');
       if (view === 'live') liveAuto(r);
+      try { if (S.peek && S.who === 'parent') sessionStorage.setItem('tf-preview', String((S.kids || [])[0] || '1')); else sessionStorage.removeItem('tf-preview'); } catch (x) {}   /* Team Finance shows one family's view in a coach's parent preview */
       if (view === 'sched' && (r === 'parent' || r === 'player')) rsvpSched(m, r);
       if (r) rsvpLoad();
       if (r === 'player') { if (view === 'home') playerToday(m); else if (view === 'me') playerMe(m); else if (view === 'locker') m.classList.add('sm-lock'); }

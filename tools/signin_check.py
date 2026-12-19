@@ -212,6 +212,29 @@ with sync_playwright() as p:
     g.click('[data-zr=refresh]'); W(g, 2500); T('requests: Refresh brings in the new request', 'Nina New' in txt(g))
     g.locator('.sm-req', has_text='Nina New').locator('.sm-ok').click(); W(g, 2500)
     T('requests: Approve makes her a team member', sql("select m.status from dg_members m join dg_users u on u.id=m.account_id where u.email='cj-new@check.test'")[0][0] == 'active')
+    # Dec 19 morning: approving a player puts them on the roster by itself; one tap makes them a sibling
+    sql("delete from dg_users where email in ('cj-p1@check.test','cj-p2@check.test','cj-p3@check.test')")
+    for em, nm in [('cj-p1@check.test', 'Matthew Stone'), ('cj-p2@check.test', 'Zed Newkid'), ('cj-p3@check.test', 'Sis Kid')]:
+        call('dz_signup', {'p_email': em, 'p_pw': 'pass1234', 'p_name': nm, 'p_role': 'player'})
+    sql("insert into dg_members(org_id, account_id, role, status) select %s, u.id, 'player', 'pending' from dg_users u where u.email in ('cj-p1@check.test','cj-p2@check.test','cj-p3@check.test')", (str(oid),))
+    sql("delete from dg_players_all where org_id=%s and name in ('Matt S','Zed Newkid','Sis Kid','Matthew Stone')", (str(oid),)); sql("insert into dg_players_all(org_id, name, doc) values (%s, 'Matt S', '{}')", (str(oid),))
+    n0 = sql("select count(*) from dg_players_all where org_id=%s", (str(oid),))[0][0]
+    g.click('[data-zr=refresh]'); W(g, 2500)
+    T('requests: a player card says what Approve will do', 'Will take Matt S’s spot on the roster' in g.locator('.sm-req', has_text='Matthew Stone').inner_text() and 'Will be added to the roster' in g.locator('.sm-req', has_text='Zed Newkid').inner_text())
+    T('requests: player cards have Approve, Sibling and Deny', g.locator('.sm-req', has_text='Zed Newkid').locator('button').count() == 3)
+    g.locator('.sm-req', has_text='Matthew Stone').locator('.sm-ok').click(); W(g, 4500)
+    T('Approve: takes the open roster spot with their name (no double)', sql("select p.name from dg_players_all p join dg_users u on u.id=p.claimed_by where u.email='cj-p1@check.test'")[0][0] == 'Matt S' and sql("select count(*) from dg_players_all where org_id=%s", (str(oid),))[0][0] == n0)
+    g.locator('.sm-req', has_text='Zed Newkid').locator('.sm-ok').click(); W(g, 5500)
+    T('Approve: no spot with that name, so one is made and they are on the roster', sql("select p.name, m.status from dg_players_all p join dg_users u on u.id=p.claimed_by join dg_members m on m.account_id=u.id where u.email='cj-p2@check.test'")[0] == ('Zed Newkid', 'active') and sql("select count(*) from dg_players_all where org_id=%s", (str(oid),))[0][0] == n0 + 1)
+    g.locator('.sm-req', has_text='Sis Kid').locator('.sm-sib').click(); W(g, 500)
+    T('Sibling: asks whose brother or sister', g.locator('#sm-sibof').count() == 1 and g.locator('#sm-sibof option').count() >= 2)
+    kyle = g.evaluate("(S.players.find(p=>/^Kyle/.test(p.n))||S.players.find(p=>!p.tmp)).id"); g.select_option('#sm-sibof', kyle); g.click('[data-zq^="sibgo:"]'); W(g, 6000)
+    sis = sql("select p.id from dg_players_all p join dg_users u on u.id=p.claimed_by where u.email='cj-p3@check.test'")
+    T('Sibling: approved, given a spot and marked as a sibling of that player', len(sis) == 1 and g.evaluate("([id,k])=>S.sibs[id]===1&&S.sibOf[id]===k&&!!S.players.find(p=>p.id===id).sib", [str(sis[0][0]), kyle]))
+    T('requests: all three are gone from the list', not any(n in txt(g) for n in ['Matthew Stone', 'Zed Newkid', 'Sis Kid']))
+    g.evaluate("window._ct='players';go('team')"); W(g, 1500)
+    T('Players tab: the sibling is under Brothers and sisters, not in the roster count', 'Sis Kid' in txt(g) or g.locator('details', has_text='Brothers and sisters').count() == 1)
+    g.goto(B + 'app/#go=zmore'); g.wait_for_selector('#app .sm-row', timeout=15000); W(g, 3000)
     # team chats with the real backend
     g.goto(B + 'parents-chat/'); W(g, 1800)
     T('coach chat: two rooms, coaches & parents first', g.is_visible('#rooms') and 'Players can' in g.inner_text('#sub'))
@@ -377,6 +400,18 @@ with sync_playwright() as p:
     g.evaluate("go && 0") if False else None
     c.close(); c1.close(); c2.close()
 
+    # Dec 19 morning: a coach's "Parent view" preview shows one family's Team Finance, never the coach's books
+    c, g = inn('fin-coach@check.test'); g.evaluate("go('zmore')"); W(g, 600); g.locator('.sm-row', has_text='Player or parent view').click(); W(g, 800); g.locator('[data-a="pvpar"]').click(); W(g, 1500)
+    kidn = g.evaluate("(S.players.find(p=>p.id===S.kids[0])||{}).n||''").split(' ')[0]; other = 'Sam' if kidn != 'Sam' else 'Riley'
+    g.goto(B + 'finance/'); W(g, 4000); t = g.inner_text('#app')
+    T('parent preview: Team Finance says it is a preview of one family', 'Preview: what ' + kidn in t and 'My family' in t and 'Families' not in t)
+    g.click('[data-a="tab:dues"]'); W(g, 700); t2 = g.inner_text('#app')
+    T('parent preview: no other family, schedule or team totals', other not in t + t2 and 'Team settings' not in t + t2 and g.locator('.tf-mepick').count() == 0)
+    v0 = sql("select v from dg_fin where org_id=%s", (fox,))[0][0]; b = g.locator('[data-a^="sched"], [data-a="pickSched"], .tf-row', has_text='payment schedule')
+    T('parent preview: nothing is saved', sql("select v from dg_fin where org_id=%s", (fox,))[0][0] == v0 and sql("select count(*) from dg_fin_req where org_id=%s", (fox,))[0][0] == 0)
+    g.goto(B + 'app/'); W(g, 4000); g.evaluate("setWho('coach')"); W(g, 1500); g.goto(B + 'finance/'); W(g, 3500)
+    T('back as coach: the full books again', 'Families' in g.inner_text('#app') and 'Preview:' not in g.inner_text('#app'))
+    c.close()
     # ---- Dec 19: "Can't make it" (parents mark an event; the coach sees who's out) and editing an event ----
     sql("delete from dg_rsvp"); sql("insert into dg_team_all(org_id, id, doc) values (%s, 1, '{}') on conflict do nothing", (fox,))   # the app makes this row when a team is created; this test team was made straight in the database
     c, g = inn('fin-coach@check.test')

@@ -366,3 +366,5 @@ html.ztc-team:not(.paint) .tf-wrap :is(.tf-card,.tf-row,.tf-camp){background:col
 .tf-tabs{top:60px}
 .tf-title h1{font-size:22px;white-space:nowrap}
 .tf-title .tf-gear{flex:none;padding:8px 10px;font-size:12.5px}
+
+.tf-prev{border:1.5px solid var(--ta,#FFC93D)!important;margin-bottom:12px}
