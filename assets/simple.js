@@ -158,7 +158,7 @@
         '<button type="button" class="sm-big alt" data-zx="ann" aria-expanded="' + !!OPEN.ann + '"><img src="' + IMG + 'cat/star.png" alt="">Post announcement</button></div>' +
         (OPEN.ann ? '<div class="sm-fold"><div style="padding-top:12px"><label for="annt">Everyone on the team sees this</label><textarea id="annt" maxlength="280" placeholder="No practice Saturday."></textarea><button class="cta" data-a="annadd">Post to everyone</button></div></div>' : '') +
         '<div class="sm-tiles"><button type="button" data-sm="ct:hw"><b>' + dn + '/' + (dn + op) + '</b><small>Homework done</small></button><button type="button" data-sm="ct:hw"><b>' + late + '</b><small>Players behind</small></button><button type="button" data-sm="ct:act"><b>' + act + '/' + PL.length + '</b><small>Active today</small></button></div>' +
-        '<h2 class="sm-sec">Next up</h2>' + (U ? row({ img: 'scoreboard', t: E(U.t), s: (U.d === t ? 'Today' : nice(U.d)) + (U.time ? ' · ' + E(U.time) : '') + (U.at ? ' · ' + E(U.at) : ''), go: 'ct:cal' }) : row({ img: 'scoreboard', t: 'Nothing scheduled', s: 'Add a practice or game', go: 'ct:cal' })) +
+        '<h2 class="sm-sec">Next up</h2>' + (U ? row({ img: 'scoreboard', t: E(U.t), s: (U.d === t ? 'Today' : nice(U.d)) + (U.time ? ' · ' + E(U.time) : '') + (U.at ? ' · ' + E(U.at) : ''), go: 'ct:cal' }) + (window.zRsvpNames && zRsvpNames(U.id) ? '<p class="sm-outline">' + E(zRsvpNames(U.id)) + '</p>' : '') : row({ img: 'scoreboard', t: 'Nothing scheduled', s: 'Add a practice or game', go: 'ct:cal' })) +
         '<div class="sm-list" style="margin-top:8px">' + row({ img: 'cat/film', t: 'Player videos', s: 'Clips waiting for you to watch', a: 'bpvopen' }) + '</div>' +
         (function () { var n = safe(reqCount, 0); return n ? '<div class="sm-list" style="margin-top:8px">' + row({ ic: 'team', t: n + ' team request' + (n === 1 ? '' : 's'), s: 'Tap to approve or match them', go: 'zreq' }) + '</div>' : ''; })() +
         safe(nudgeHTML, '') +
@@ -351,6 +351,7 @@
       if (k === 'ann') { OPEN.ann = !OPEN.ann; render(); var t = $1('#annt'); if (t) t.focus(); }
       if (k === 'starthide') { S.startHide = 1; safe(function () { save(); }); render(); }
       if (k === 'invite') { safe(inviteOpen); }
+      if (k === 'rsvp') { rsvpTap(b); }
       if (k === 'invcopy') { var iv = zInviteText(); try { navigator.clipboard.writeText(iv.text + ' ' + iv.url); toast('Copied. Paste it in a text or email.'); } catch (x) { toast('Press and hold the link to copy it.'); } S.invited = 1; safe(function () { save(); }); }
       if (k === 'invshare') { var iv2 = zInviteText(); if (navigator.share) navigator.share(iv2).catch(function () {}); else { try { navigator.clipboard.writeText(iv2.text + ' ' + iv2.url); toast('Copied. Paste it in a text or email.'); } catch (x) {} } S.invited = 1; safe(function () { save(); }); }
       if (k === 'invclose') { var ivb = document.getElementById('sm-inv'); if (ivb) ivb.remove(); render(); }
@@ -369,6 +370,8 @@
       var m = $1('#app > main'); if (!m || m.dataset.smok) return; m.dataset.smok = 1;
       drop(m, '.tutc'); drop(m, '.tuttip');
       if (view === 'live') liveAuto(r);
+      if (view === 'sched' && (r === 'parent' || r === 'player')) rsvpSched(m, r);
+      if (r) rsvpLoad();
       if (r === 'player') { if (view === 'home') playerToday(m); else if (view === 'me') playerMe(m); else if (view === 'locker') m.classList.add('sm-lock'); }
       if (r === 'parent') { if (view === 'fam') parentHome(m); else if (view === 'money') parentPay(m); else if (view === 'acct') parentAcct(m); }
       if (r === 'coach') { if (view === 'team') coachTeam(m); else if (view === 'vrev') oneVideo(); }
@@ -392,6 +395,47 @@
       if (LVF.pin) { var t = m.querySelector('.sm-teamtop'), b = el('<button class="sm-livenow" data-a="xlive"><i></i><span><b>Coach is live now</b><small>Basepaths Live \u00B7 Tap to join the game</small></span><em>Join</em></button>'); if (t) t.after(b); else m.prepend(b); }
       if (Date.now() - LVF.at < 20000) return; LVF.at = Date.now();
       safe(function () { rpc('dz_live_find', { p_tok: TOK }).then(function (r) { var pin = r && r.pin && r.phase !== 'done' ? String(r.pin) : ''; if (pin !== LVF.pin) { LVF.pin = pin; if (view === 'home') render(); } }).catch(function () {}); });
+    }
+    /* ---- Dec 19: "Can't make it". A parent (for their player) or a player marks an event they'll miss; coaches see who's out.
+       Backend: supabase/basepaths-rsvp.sql. Until that's run the buttons simply don't show. ---- */
+    var RS = { at: 0, ok: null, out: [], busy: false };
+    window.zRsvp = RS;
+    function rsvpLoad(force) {
+      if (!safe(function () { return !!(NET && TOK) && !S.peek; }, false) || RS.ok === false || RS.busy) return;
+      if (!force && Date.now() - RS.at < 30000) return; RS.at = Date.now(); RS.busy = true;
+      safe(function () {
+        rpc('dz_rsvp_get', { p_tok: TOK }).then(function (r) { var was = JSON.stringify(RS.out), first = RS.ok === null; RS.busy = false; RS.ok = true; RS.out = (r && r.out) || []; if (first || was !== JSON.stringify(RS.out)) { var m = $1('#app > main'); if (m && /^(sched|ztoday)$/.test(view)) render(); } })
+          .catch(function (e) { RS.busy = false; if (/dz_rsvp_get|PGRST202|schema cache|Could not find/i.test(String(e && e.message) + ' ' + String(e && e.code))) RS.ok = false; });
+      });
+    }
+    function rsvpIs(ev, pid) { return RS.out.some(function (x) { return x.e === String(ev) && String(x.p) === String(pid); }); }
+    window.zRsvpNames = function (ev) {          /* for coaches: who's out for this event */
+      if (!RS.ok) return '';
+      var names = RS.out.filter(function (x) { return x.e === String(ev); }).map(function (x) { var p = (S.players || []).filter(function (q) { return String(q.id) === String(x.p); })[0]; return p ? String(p.n).split(' ')[0] + (x.note ? ' (' + x.note + ')' : '') : ''; }).filter(Boolean);
+      return names.length ? 'Can\u2019t make it: ' + names.join(', ') : '';
+    };
+    function rsvpSched(m, r) {
+      if (!RS.ok) return;
+      var kids = safe(function () { return r === 'parent' ? kidsOf() : [me()].filter(Boolean); }, []); if (!kids.length) return;
+      var L = safe(function () { var U = upcoming(); return window._sall ? U : U.slice(0, 14); }, []);
+      $$('.ev', m).forEach(function (rowEl, i) {
+        var ev = L[i]; if (!ev || !ev.id) return;
+        var box = el('<div class="sm-rsvp"></div>');
+        kids.forEach(function (k) {
+          var out = rsvpIs(ev.id, k.id), who = kids.length > 1 ? E(String(k.n).split(' ')[0]) + ' ' : '';
+          box.append(el('<button type="button" class="sm-rsvp-b' + (out ? ' out' : '') + '" data-zx="rsvp" data-ev="' + E(ev.id) + '" data-day="' + E(ev.d) + '" data-kid="' + E(k.id) + '" aria-pressed="' + out + '">' + (out ? who + 'can\u2019t make it \u00B7 Undo' : (kids.length > 1 ? who + 'can\u2019t make it' : 'Can\u2019t make it')) + '</button>'));
+        });
+        rowEl.after(box);
+      });
+    }
+    function rsvpTap(b) {
+      var ev = b.dataset.ev, kid = b.dataset.kid, out = b.getAttribute('aria-pressed') !== 'true'; b.disabled = true;
+      safe(function () {
+        rpc('dz_rsvp_set', { p_tok: TOK, p_event: ev, p_kid: kid, p_out: out, p_day: b.dataset.day || null, p_note: '' }).then(function () {
+          RS.out = RS.out.filter(function (x) { return !(x.e === ev && String(x.p) === String(kid)); }); if (out) RS.out.push({ e: ev, p: kid, d: b.dataset.day, note: '' });
+          toast(out ? 'Coach will see you can\u2019t make it' : 'Okay, you\u2019re back in'); render();
+        }).catch(function (e) { b.disabled = false; toast('That didn\u2019t save. Check your connection.'); });
+      });
     }
     var LVA = 0;
     function liveAuto(r) {            /* opened by a link: look for Coach's game right away (the old screen waited for a tap) */

@@ -409,9 +409,9 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
   function evTab(d, ev, ed) {
     var h = ev.length ? '<div class="zc-card">' + ev.map(function (e) {
       var p = place(e.at), ad = e.addr || (p && p.addr);
-      return '<div class="zc-li"><i class="zc-em">' + E(e.e || '📅') + '</i><span><b>' + E(e.t) + '</b><small>' + E([e.time, e.at].filter(Boolean).join(' · ')) + (e.rg ? ' · 🔁 ' + E(e.rs || 'Repeats') : '') + (ad ? ' · <a class="zc-lnk" href="' + mapUrl(ad) + '" target="_blank" rel="noopener">Directions</a>' : '') + '</small></span>' +
-        (ed ? '<button class="zc-mini" data-zc="evdel:' + e.id + '">' + 'Delete' + '</button>' : '') + '</div>' +
-        (ed && CC.delRep === e.id ? delRepHTML(e) : '');
+      return '<div class="zc-li"><i class="zc-em">' + E(e.e || '📅') + '</i><span><b>' + E(e.t) + '</b><small>' + E([e.time, e.at].filter(Boolean).join(' · ')) + (e.rg ? ' · 🔁 ' + E(e.rs || 'Repeats') : '') + (window.zRsvpNames && zRsvpNames(e.id) ? ' · <span class="zc-out">' + E(zRsvpNames(e.id)) + '</span>' : '') + (ad ? ' · <a class="zc-lnk" href="' + mapUrl(ad) + '" target="_blank" rel="noopener">Directions</a>' : '') + '</small></span>' +
+        (ed ? '<button class="zc-mini zc-edit" data-zc="evedit:' + e.id + '">Edit</button><button class="zc-mini" data-zc="evdel:' + e.id + '">' + 'Delete' + '</button>' : '') + '</div>' +
+        (ed && CC.delRep === e.id ? delRepHTML(e) : '') + (ed && CC.edit && CC.edit.id === e.id ? editEvHTML(e) : '');
     }).join('') + '</div>' : '<p class="zc-empty">Nothing on the team schedule this day.</p>';
     if (!ed) return h;
     var f = CC.ev, k = KINDS.filter(function (x) { return x[0] === f.kind; })[0] || KINDS[0], needT = f.kind === 'game' || f.kind === 'tourney' || f.kind === 'other';
@@ -621,6 +621,42 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
       '<button class="zc-btn" data-zc="rdel:all:' + e.id + '">All ' + all.length + ' in the series</button>' +
       '<button class="zc-lnk" data-zc="rdel:no:' + e.id + '">Cancel</button></div>';
   }
+  /* Dec 19: edit an event that's already on the schedule (what it's called, the day, the time, the place).
+     For one from a repeating series the coach picks: just this one, this one and the ones after it, or all of them. */
+  function time24(t) {
+    var m = String(t || '').match(/^(\d{1,2}):(\d\d)\s*([AP])M$/i); if (!m) return /^\d\d:\d\d$/.test(t || '') ? t : '';
+    var h = +m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0); return (h < 10 ? '0' : '') + h + ':' + m[2];
+  }
+  function editEvHTML(e) {
+    var f = CC.edit, all = e.rg ? schedList().filter(function (x) { return x.rg === e.rg; }) : [], after = all.filter(function (x) { return x.d >= e.d; });
+    return '<div class="zc-delrep zc-edev" role="group" aria-label="Edit ' + E(e.t) + '"><b>Edit this event</b>' +
+      fld('What it\u2019s called', '<input data-zed="t" maxlength="40" value="' + E(f.t) + '">') +
+      fld('Day', '<input type="date" data-zed="d" value="' + E(f.d) + '">') +
+      fld('Time', '<input type="time" data-zed="time" value="' + E(f.time) + '">') +
+      fld('Where', '<input data-zed="at" maxlength="60" list="zc-edpl" value="' + E(f.at) + '"><datalist id="zc-edpl">' + C().places.map(function (p) { return '<option value="' + E(p.n) + '">'; }).join('') + '</datalist>') +
+      (all.length > 1 ? '<small class="zc-lbl">This one repeats. Change:</small><div class="zc-seg zc-edsc">' +
+        '<button class="' + (f.scope === 'one' ? 'on' : '') + '" data-zc="edscope:one">Just this one</button>' +
+        (after.length > 1 && after.length < all.length ? '<button class="' + (f.scope === 'after' ? 'on' : '') + '" data-zc="edscope:after">This and ' + (after.length - 1) + ' after</button>' : '') +
+        '<button class="' + (f.scope === 'all' ? 'on' : '') + '" data-zc="edscope:all">All ' + all.length + '</button></div>' : '') +
+      '<button class="zc-btn go" data-zc="edsave">Save changes</button><button class="zc-lnk" data-zc="edno">Cancel</button></div>';
+  }
+  function saveEdit() {
+    var f = CC.edit, e0 = f && schedList().filter(function (e) { return e.id === f.id; })[0]; if (!e0) { CC.edit = null; draw(); return; }
+    var t = String(f.t || '').trim(); if (!t) { say('Give it a name first'); return; }
+    if (!/^\d{4}-\d\d-\d\d$/.test(f.d || '')) { say('Pick a day first'); return; }
+    var hit = function (e) { return f.scope === 'one' || !e0.rg ? e.id === e0.id : e.rg === e0.rg && (f.scope === 'all' || e.d >= e0.d); };
+    var moved = Math.round((D0(f.d) - D0(e0.d)) / 864e5), tm = f.time ? clock(f.time) : '', at = String(f.at || '').trim(), p = place(at), n = schedList().filter(hit).length;
+    CC.edit = null;
+    zap(n > 1 ? 'Changed ' + n + ' ' + t + ' dates' : 'Changed ' + t, function () {
+      S.sched = schedList().map(function (e) {
+        if (!hit(e)) return e;
+        var x = Object.assign({}, e, { t: t, time: tm, at: at }); if (moved) { x.d = add(e.d, moved); if (x.rg) x.rs = 'Repeats'; }
+        if (p && p.addr) x.addr = p.addr; else if (at !== (e.at || '')) delete x.addr;
+        return x;
+      });
+    });
+    if (moved && CC.sh && CC.sh.d === e0.d) say('Moved to ' + short(f.d));
+  }
   function addEvent() {
     var f = CC.ev, k = KINDS.filter(function (x) { return x[0] === f.kind; })[0] || KINDS[0];
     if (f.kind === 'other' && !f.title.trim()) { say('Say what it is first'); return; }
@@ -733,6 +769,13 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
     if (k === 'ekind') { CC.ev.kind = v; CC.ev.title = ''; draw(); return; }
     if (k === 'eaway') { CC.ev.away = v === '1'; draw(); return; }
     if (k === 'eadd') { addEvent(); return; }
+    if (k === 'evedit') {
+      var ee = schedList().filter(function (e) { return e.id === v; })[0]; CC.delRep = '';
+      CC.edit = ee && !(CC.edit && CC.edit.id === v) ? { id: ee.id, t: ee.t || '', d: ee.d, time: time24(ee.time), at: ee.at || '', scope: 'one' } : null; draw(); return;
+    }
+    if (k === 'edscope' && CC.edit) { CC.edit.scope = v; draw(); return; }
+    if (k === 'edno') { CC.edit = null; draw(); return; }
+    if (k === 'edsave') { saveEdit(); return; }
     if (k === 'runit') { CC.ev.unit = v; draw(); return; }
     if (k === 'rday') { var dl = CC.ev.days = (CC.ev.days || []).slice(), x = +v, ix = dl.indexOf(x); if (ix >= 0) { if (dl.length > 1) dl.splice(ix, 1); } else dl.push(x); draw(); return; }
     if (k === 'rdel') {
@@ -766,6 +809,7 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
     var el = e.target; if (!el.closest || !el.closest('#zcsheet')) return;
     if (el.dataset.zn && CC.newp) CC.newp[el.dataset.zn] = el.value;
     if (el.dataset.ze) CC.ev[el.dataset.ze] = el.value;
+    if (el.dataset.zed && CC.edit) CC.edit[el.dataset.zed] = el.value;
     if (el.dataset.zh) CC.hw[el.dataset.zh] = el.value;
     if (el.dataset.zs) { CC.q[el.dataset.zs] = el.value; var r = document.querySelector('#zcsheet [data-zsr="' + el.dataset.zs + '"]'); if (r) r.innerHTML = findHits(el.dataset.zs); }
   });

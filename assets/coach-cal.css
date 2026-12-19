@@ -330,3 +330,11 @@ html.paint #zcsheet .zc-find input[type=search]{border:0!important;background:no
 .zc-repsum{margin-top:10px}
 .zc-delrep{display:grid;gap:6px;margin:-2px 0 8px;padding:10px;border-radius:12px;background:rgba(0,0,0,.28)}
 .zc-delrep b{color:#ffd35a;font:700 14px Fredoka,sans-serif}
+
+/* Dec 19: edit a schedule event */
+.zc-mini.zc-edit{box-shadow:inset 0 0 0 1.5px rgba(255,226,122,.5);color:#ffe27a;margin-right:6px}
+.zc-edev .zc-f{margin:4px 0}
+.zc-edsc{display:flex;flex-wrap:wrap;gap:6px}.zc-edsc button{flex:1 1 auto;min-height:44px}
+.zc-mini{min-height:36px}
+
+.zc-out{color:#ffb0a8;font-weight:700}

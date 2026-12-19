@@ -222,6 +222,41 @@ with sync_playwright() as p:
     g.evaluate("id=>bpEnter(id)", str(oid)); W(g, 5000)
     g.goto(B + 'parents-chat/'); W(g, 1800)
     T('player chat: only Everyone, sees the team post', not g.is_visible('#rooms') and 'all hello' in g.inner_text('#msgs') and 'cp hello' not in g.inner_text('#msgs'))
+    # Dec 19: chat safety (report, hide, word filter, no contact info from players, coach review, pause)
+    sql("delete from dg_pchat_reports"); sql("delete from dg_pchat_mutes")
+    n0 = sql("select count(*) from dg_pchat")[0][0]
+    g.fill('#tx', 'call me 248-555-1234'); g.click('#send'); W(g, 900)
+    T('player: a phone number is refused, with why', sql("select count(*) from dg_pchat")[0][0] == n0 and 'phone numbers' in g.inner_text('#toast') and g.input_value('#tx') != '')
+    g.fill('#tx', 'see www.example.com'); g.click('#send'); W(g, 900); T('player: a link is refused', sql("select count(*) from dg_pchat")[0][0] == n0)
+    g.fill('#tx', 'this is shit'); g.click('#send'); W(g, 900); T('word filter: swearing is refused', sql("select count(*) from dg_pchat")[0][0] == n0 and 'Keep it clean' in g.inner_text('#toast'))
+    g.fill('#tx', 'Dick Allen hit 351 homers. Game at 6:30 on 12/19!'); g.click('#send'); W(g, 1200); T('...but normal baseball talk goes through', sql("select count(*) from dg_pchat")[0][0] == n0 + 1)
+    T('player: Report on other people\'s messages only', g.locator('#msgs .m:not(.me) .rep').count() >= 1 and g.locator('#msgs .m.me .rep').count() == 0)
+    g.locator('#msgs .m:not(.me) .rep').first.click(); W(g, 300)
+    T('Report on a coach\'s message: Report or Cancel (a coach can\'t be hidden)', g.locator('#msgs .acts button').count() == 2)
+    g.click('#msgs [data-do^="report:"]'); W(g, 900)
+    T('report saved for the coaches, with the message kept', sql("select msg_body, by_name from dg_pchat_reports")[0][0] == 'all hello' and 'Reported' in g.inner_text('#toast'))
+    sql("insert into dg_pchat(org_id, by_id, name, body, room) select %s, id, 'Pam Parent (Kyle)', 'pam here', 'all' from dg_users where email='cj-par@check.test'", (str(oid),))
+    g.reload(); W(g, 2000); g.locator('#msgs .m', has_text='pam here').locator('.rep').click(); W(g, 300)
+    T('Report on a parent\'s message: Report / Hide / Cancel', g.locator('#msgs .acts button').count() == 3)
+    g.click('#msgs [data-do^="hide:"]'); W(g, 500)
+    T('Hide: that person\'s messages go away on this phone, with a way back', 'pam here' not in g.inner_text('#msgs') and 'all hello' in g.inner_text('#msgs') and g.is_visible('#hid'))
+    g.click('#hid'); W(g, 400); T('...tap to show them again', 'pam here' in g.inner_text('#msgs') and not g.is_visible('#hid'))
+    st, r = call('dz_pchat_reports', {'p_tok': g.evaluate("localStorage.getItem('dz-token')")}); T('a player can\'t read the reports', st == 400 and 'coach_only' in r['message'])
+    c.close()
+    c, g = ctx(); g.goto(B + 'app/'); W(g, 2000); g.fill('#si-em', 'cj-coach@check.test'); g.fill('#si-pw', 'pass1234'); g.press('#si-pw', 'Enter'); W(g, 2200)
+    g.evaluate("id=>bpEnter(id)", str(oid)); W(g, 5000); g.goto(B + 'parents-chat/'); W(g, 2000)
+    T('coach: "1 reported message to review"', g.is_visible('#flag') and '1 reported message' in g.inner_text('#flag'))
+    g.click('#flag'); W(g, 900); T('coach: sees the message, who wrote it and who reported it', 'all hello' in g.inner_text('#rev') and 'Kyle Kid' in g.inner_text('#rev'))
+    g.click('#rev [data-rv^="keep:"]'); W(g, 1200); T('coach: Keep it clears the report, message stays', sql("select count(*) from dg_pchat_reports")[0][0] == 0 and sql("select count(*) from dg_pchat where body='all hello'")[0][0] == 1 and not g.is_visible('#flag'))
+    kid = sql("select id from dg_users where email='cj-kid@check.test'")[0][0]; mid = sql("select id from dg_pchat where body like 'Dick Allen%%'")[0][0]
+    sql("insert into dg_pchat_reports(org_id, msg_id, room, by_id, by_name, msg_by_id, msg_by, msg_body) select org_id, id, room, (select id from dg_users where email='cj-par@check.test'), 'Pam Parent', by_id, name, body from dg_pchat where id=%s", (mid,))
+    g.reload(); W(g, 2000); g.click('#flag'); W(g, 900); g.click('#rev [data-rv^="mute:"]'); W(g, 1500)
+    T('coach: Delete and pause removes it and pauses the writer', sql("select count(*) from dg_pchat where id=%s", (mid,))[0][0] == 0 and sql("select count(*) from dg_pchat_mutes where account_id=%s and until > now()", (kid,))[0][0] == 1)
+    c.close()
+    c, g = ctx(); g.goto(B + 'app/'); W(g, 2000); g.fill('#si-em', 'cj-kid@check.test'); g.fill('#si-pw', 'pass1234'); g.press('#si-pw', 'Enter'); W(g, 2200)
+    g.evaluate("id=>bpEnter(id)", str(oid)); W(g, 5000); g.goto(B + 'parents-chat/'); W(g, 2000)
+    T('paused player: the message box says so and nothing sends', g.is_disabled('#tx') and 'paused' in g.get_attribute('#tx', 'placeholder'))
+    sql("delete from dg_pchat_mutes"); g.goto(B + 'parents-chat/'); W(g, 1800)
     g.goto(B + 'app/'); W(g, 2500); T('opening again with one account: straight to the team or My teams (no "Who\'s here?")', 'Who\'s here' not in g.inner_text('body'))
     c.close()
 
@@ -342,6 +377,30 @@ with sync_playwright() as p:
     g.evaluate("go && 0") if False else None
     c.close(); c1.close(); c2.close()
 
+    # ---- Dec 19: "Can't make it" (parents mark an event; the coach sees who's out) and editing an event ----
+    sql("delete from dg_rsvp"); sql("insert into dg_team_all(org_id, id, doc) values (%s, 1, '{}') on conflict do nothing", (fox,))   # the app makes this row when a team is created; this test team was made straight in the database
+    c, g = inn('fin-coach@check.test')
+    d1 = g.evaluate("(()=>{const x=new Date();x.setDate(x.getDate()+2);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')})()")
+    g.evaluate("d=>{S.sched=schedList().filter(e=>e.id!=='rsv1').concat([{id:'rsv1',d:d,time:'6:00 PM',t:'Practice',e:'⚾',at:'Field 1'}]);save();return rpc('dz_team_save',{p_tok:TOK,p_team:teamDoc()})}", d1); W(g, 1500)
+    c.close()
+    c, g = inn('fin-par@check.test'); g.evaluate("go('sched')"); W(g, 2500)
+    T('parent Schedule: a "Can\'t make it" button on the event', g.locator('.sm-rsvp-b').count() >= 1 and 'Can’t make it' in g.locator('.sm-rsvp-b').first.inner_text())
+    T('schedule: no GameChanger note for other teams', 'GameChanger' not in g.inner_text('#app'))
+    g.locator('.sm-rsvp-b').first.click(); W(g, 1500)
+    T('tapping it saves for the parent\'s own player', sql("select p.name, r.event_id, r.by_name from dg_rsvp r join dg_players_all p on p.id=r.player_id")[0] == ('Sam Fox', 'rsv1', 'Pat Fox') if sql("select count(*) from dg_rsvp")[0][0] else False)
+    T('...and the button turns into Undo', g.locator('.sm-rsvp-b.out').count() == 1 and 'Undo' in g.locator('.sm-rsvp-b.out').inner_text())
+    tokp = g.evaluate("localStorage.getItem('dz-token')"); riley = str(sql("select id from dg_players_all where name='Riley Stone' and org_id=%s", (fox,))[0][0])
+    st, r = call('dz_rsvp_set', {'p_tok': tokp, 'p_event': 'rsv1', 'p_kid': riley, 'p_out': True}); T('a parent can\'t mark someone else\'s player', st == 400 and 'not_your_player' in r['message'])
+    c.close()
+    c, g = inn('fin-par2@check.test'); st, r = call('dz_rsvp_get', {'p_tok': g.evaluate("localStorage.getItem('dz-token')")})
+    T('another parent doesn\'t see it', st == 200 and r['out'] == []); c.close()
+    c, g = inn('fin-coach@check.test'); W(g, 2500)
+    T('coach Today: "Can\'t make it: Sam" under Next up', 'Can’t make it: Sam' in g.inner_text('#app'))
+    c.close()
+    c, g = inn('fin-par@check.test'); g.evaluate("go('sched')"); W(g, 2500); g.locator('.sm-rsvp-b.out').click(); W(g, 1500)
+    T('Undo takes it back', sql("select count(*) from dg_rsvp")[0][0] == 0 and g.locator('.sm-rsvp-b.out').count() == 0)
+    c.close()
+
     # ---- Dec 19: Basepaths Live start to finish, prize packs are IOUs ----
     def openteam(em):
         c, g = ctx(); g.goto(B + 'app/'); W(g, 2000); g.fill('#si-em', em); g.fill('#si-pw', 'pass1234'); g.press('#si-pw', 'Enter'); W(g, 2500); g.click('[data-a^="bpopen:"]'); W(g, 6000); return c, g
@@ -371,7 +430,7 @@ with sync_playwright() as p:
         n = pl.locator('.lvgift').count(); won.first.click(); W(pl, 500)
         T('tapping the IOU keeps it (saved for later)', pl.locator('.lvgift').count() == n and 'is saved' in pl.inner_text('#toast'))
     else:
-        T('winner gets an IOU pack on Today (or scored 0: XP only)', pl.locator('.lvgift').count() >= 0 and sql("select count(*) from dg_live where awarded")[0][0] > 0)
+        T('winner gets an IOU pack on Today (or scored 0: XP only)', sql("select count(*) from dg_inbox_all where item->>'t' like 'Dugout Live:%%' and at > now() - interval '5 minutes'")[0][0] > 0)
     c1.close(); c2.close()
 
     # ---- email not set up yet: no buttons that don't work ----

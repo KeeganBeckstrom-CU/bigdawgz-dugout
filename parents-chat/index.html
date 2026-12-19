@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script src="../assets/net.js"></script><meta name="bp-build" content="20261219003921">
+<head><script src="../assets/net.js"></script><meta name="bp-build" content="20261219014108">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3c1e0c">
@@ -67,6 +67,21 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
 .rooms button[aria-selected="true"]{background:var(--ta,#ffe27a);color:#1a1208}
 .bar textarea{background:rgba(0,0,0,.35)!important;color:#fff!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)}.bar textarea::placeholder{color:rgba(255,255,255,.55)}
 .demo{text-align:center;font-size:13px;opacity:.8;margin:0 0 10px}
+/* Dec 19: chat safety */
+.m .rep{border:0;background:none;font:600 13px Inter,-apple-system,sans-serif;color:inherit;opacity:.7;text-decoration:underline;cursor:pointer;margin-left:6px;min-height:36px;padding:8px}
+.m .acts{display:grid;gap:6px;margin-top:8px}
+.m .acts button{min-height:44px;border:0;border-radius:12px;padding:8px 12px;font:700 14.5px Inter,-apple-system,sans-serif;cursor:pointer;background:rgba(255,255,255,.14);color:inherit;text-align:left}
+.m .acts button.warn{background:#E5484D;color:#fff}
+.rules{text-align:center;font-size:13px;opacity:.8;margin:-6px 0 10px}
+.flag{display:block;width:100%;min-height:48px;margin:0 0 10px;padding:10px 14px;border:0;border-radius:14px;background:#E5484D;color:#fff;font:700 15px Inter,-apple-system,sans-serif;cursor:pointer;text-align:left}
+.flag[hidden],.hid[hidden],#rev[hidden]{display:none}
+.hid{display:block;width:100%;min-height:44px;margin:0 0 10px;padding:8px 12px;border:0;border-radius:12px;background:rgba(0,0,0,.28);color:inherit;font:600 13.5px Inter,-apple-system,sans-serif;cursor:pointer}
+#rev{margin:0 0 12px;padding:12px;border-radius:16px;background:rgba(0,0,0,.34);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14)}
+#rev h2{margin:0 0 4px;font:800 17px Inter,-apple-system,sans-serif;text-shadow:none}
+#rev .r{margin-top:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.08)}
+#rev .r b{display:block;font-size:13px;opacity:.85}#rev .r p{margin:4px 0;font-size:15.5px;white-space:pre-wrap;word-break:break-word}#rev .r small{display:block;font-size:12.5px;opacity:.75;margin-bottom:8px}
+#rev .r div{display:flex;flex-wrap:wrap;gap:6px}#rev .r button{flex:1 1 auto;min-height:44px;border:0;border-radius:12px;padding:8px 12px;font:700 14px Inter,-apple-system,sans-serif;cursor:pointer;background:rgba(255,255,255,.16);color:inherit}
+#rev .r button.warn{background:#E5484D;color:#fff}
 </style>
 <link rel="stylesheet" href="../assets/simple.css">
 <style>/* Dec 18 audit: easier to tap */.del{min-height:36px;padding:8px 8px!important;font-size:13px!important}</style></head>
@@ -78,6 +93,10 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
     <h1>Team chat</h1>
     <div class="rooms" id="rooms" role="tablist" aria-label="Which chat" hidden><button type="button" role="tab" data-room="cp">Coaches &amp; parents</button><button type="button" role="tab" data-room="all">Everyone</button></div>
     <p class="sub" id="sub"></p>
+    <p class="rules">Be kind. Tap Report on a message that isn’t okay and the coaches will see it.</p>
+    <button type="button" class="flag" id="flag" hidden></button>
+    <div id="rev" hidden></div>
+    <button type="button" class="hid" id="hid" hidden></button>
     <div id="msgs" aria-live="polite"><p class="empty">Loading…</p></div>
   </section>
 </main>
@@ -112,12 +131,19 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
     if (role === 'player' && a.p_room === 'cp') return Promise.reject(new Error('parents_only'));
     if (fn === 'dz_pchat_send') { all.m.push({ id: ++all.n, room: a.p_room, by: nm, uid: uid, body: a.p_body, at: new Date().toISOString() }); }
     if (fn === 'dz_pchat_del') { all.m = all.m.filter(function (x) { return !(x.id === a.p_id && (x.uid === uid || role === 'coach')); }); }
+    all.r = all.r || [];
+    if (fn === 'dz_pchat_send' && /\b(stupid|idiot)\b/i.test(a.p_body)) { all.m.pop(); return Promise.reject(new Error('bad_words')); }   /* the practice chat's stand-in for the word filter */
+    if (fn === 'dz_pchat_send' && role === 'player' && /(https?:\/\/|www\.|\S+@\S+\.\S+|\d{3}[-. )]*\d{3}[-. ]*\d{4})/.test(a.p_body)) { all.m.pop(); return Promise.reject(new Error('no_contact')); }
+    if (fn === 'dz_pchat_report') { var mm = all.m.filter(function (x) { return x.id === a.p_id; })[0]; if (mm && !all.r.some(function (x) { return x.msg === mm.id; })) all.r.push({ msg: mm.id, room: mm.room, by: mm.by, body: mm.body, at: new Date().toISOString(), n: 1, who: nm, why: '', there: true }); }
+    if (fn === 'dz_pchat_report_done') { if (a.p_action !== 'keep') all.m = all.m.filter(function (x) { return x.id !== a.p_msg; }); all.r = all.r.filter(function (x) { return x.msg !== a.p_msg; }); }
+    if (fn === 'dz_pchat_reports') { try { localStorage.setItem(DK, JSON.stringify(all)); } catch (e) {} return Promise.resolve({ reports: all.r }); }
     try { localStorage.setItem(DK, JSON.stringify(all)); } catch (e) {}
     if (fn !== 'dz_pchat_get') return Promise.resolve({ ok: true });
-    return Promise.resolve({ me: { name: nm, coach: role === 'coach', role: role }, msgs: all.m.filter(function (x) { return x.room === a.p_room && x.id > (a.p_after || 0); }).map(function (x) { return { id: x.id, by: x.by, mine: x.uid === uid, body: x.body, at: x.at }; }) });
+    return Promise.resolve({ me: { name: nm, coach: role === 'coach', role: role }, safety: 1, reports: role === 'coach' ? all.r.length : 0, msgs: all.m.filter(function (x) { return x.room === a.p_room && x.id > (a.p_after || 0); }).map(function (x) { return { id: x.id, by: x.by, u: x.uid, mine: x.uid === uid, body: x.body, at: x.at }; }) });
   }
   async function rpc(fn, args) {
     args = Object.assign({ p_tok: tok, p_room: room }, args || {});
+    if (fn === 'dz_pchat_reports' || fn === 'dz_pchat_report_done') delete args.p_room;   /* these two are for the whole team, not one room */
     if (DEMO) return demo(fn, args);
     var r = await fetch(CFG.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
     var t = await r.text(), j = null; try { j = JSON.parse(t); } catch (e) {}
@@ -129,23 +155,50 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
     if (t.toDateString() === n.toDateString()) return 'Today'; if (t.toDateString() === y.toDateString()) return 'Yesterday';
     return t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
   function draw() {
+    var HL = hidden(), nh = M.filter(function (m) { return !m.mine && HL[m.u || m.by]; }).length;
+    hid.hidden = !nh; if (nh) hid.textContent = nh + (nh === 1 ? ' message' : ' messages') + ' hidden from people you chose to hide. Tap to show them again.';
     if (!M.length) { box.innerHTML = '<p class="empty">No messages yet. Say hi 👋</p>'; return; }
     var nearBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 120, h = '', cur = '';
     M.forEach(function (m) {
+      if (!m.mine && HL[m.u || m.by]) return;
       var d = dayOf(m.at); if (d !== cur) { cur = d; h += '<div class="day">' + d + '</div>'; }
       var t = new Date(m.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
       h += '<div class="m' + (m.mine ? ' me' : '') + '">' + (m.mine ? '' : '<span class="by">' + esc(m.by) + '</span>') + '<span class="tx">' + esc(m.body) + '</span>' +
-        '<span class="tm">' + t + ((m.mine || (me && me.coach)) ? '<button class="del" type="button" data-id="' + m.id + '">Delete</button>' : '') + '</span></div>';
+        '<span class="tm">' + t + ((m.mine || (me && me.coach)) ? '<button class="del" type="button" data-id="' + m.id + '">Delete</button>' : '') + (m.mine || !SAFE ? '' : '<button class="rep" type="button" data-rep="' + m.id + '">Report</button>') + '</span>' +
+        (OPEN === m.id ? '<div class="acts"><button type="button" class="warn" data-do="report:' + m.id + '">Report to the coaches</button>' + (/\(Coach\)\s*$/.test(m.by) ? '' : '<button type="button" data-do="hide:' + m.id + '">Hide messages from ' + esc(String(m.by).replace(/\s*\(.*$/, '')) + '</button>') + '<button type="button" data-do="no:' + m.id + '">Cancel</button></div>' : '') + '</div>';
     });
     box.innerHTML = h;
     if (nearBottom || draw.first) { window.scrollTo(0, document.body.scrollHeight); draw.first = false; }
   }
+  /* ---- Dec 19: chat safety. Report goes to the coaches; Hide is kept on this phone. ---- */
+  var SAFE = false, OPEN = 0, hid = document.getElementById('hid'), flag = document.getElementById('flag'), rev = document.getElementById('rev');
+  function hidden() { return J('bp-chat-hide') || {}; }
+  hid.addEventListener('click', function () { try { localStorage.removeItem('bp-chat-hide'); } catch (e) {} draw(); say('Showing everyone again'); });
+  function flagSet(n) { flag.hidden = !(me && me.coach && n > 0); if (n > 0) flag.textContent = n + (n === 1 ? ' reported message' : ' reported messages') + ' to review \u203A'; if (!n) rev.hidden = true; }
+  async function review() {
+    try {
+      var r = await rpc('dz_pchat_reports', {}), L = r.reports || [];
+      flagSet(L.length); if (!L.length) { rev.hidden = true; say('Nothing to review'); return; }
+      rev.hidden = false;
+      rev.innerHTML = '<h2>Reported messages</h2>' + L.map(function (x) {
+        return '<div class="r"><b>' + esc(x.by) + ' \u00B7 ' + (x.room === 'cp' ? 'Coaches & parents' : 'Everyone') + '</b><p>' + esc(x.body) + '</p><small>Reported by ' + esc(x.who || 'someone') + (x.why ? ': ' + esc(x.why) : '') + (x.there ? '' : ' \u00B7 already deleted') + '</small>' +
+          '<div><button type="button" data-rv="keep:' + x.msg + '">' + (x.there ? 'Keep it' : 'Clear') + '</button>' + (x.there ? '<button type="button" class="warn" data-rv="delete:' + x.msg + '">Delete it</button><button type="button" class="warn" data-rv="mute:' + x.msg + '">Delete and pause them for a day</button>' : '') + '</div></div>';
+      }).join('');
+    } catch (e) { say('Can\u2019t load the reports right now'); }
+  }
+  flag.addEventListener('click', function () { if (rev.hidden) review(); else rev.hidden = true; });
+  rev.addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-rv]'); if (!b) return; var a = b.dataset.rv.split(':'); b.disabled = true;
+    try { await rpc('dz_pchat_report_done', { p_msg: +a[1], p_action: a[0] }); if (a[0] !== 'keep') { M = M.filter(function (m) { return m.id !== +a[1]; }); draw(); } say(a[0] === 'keep' ? 'Kept' : a[0] === 'mute' ? 'Deleted. They can\u2019t post for a day.' : 'Deleted'); await review(); }
+    catch (x) { b.disabled = false; say('That didn\u2019t work. Try again.'); }
+  });
   async function pull(full) {
     if (busy) return; busy = true; var r0 = room;
     try {
       var r = await rpc('dz_pchat_get', { p_after: full ? 0 : last });
       if (r0 !== room) { busy = false; return; }
-      me = r.me; bar.hidden = false;
+      me = r.me; bar.hidden = false; SAFE = !!r.safety; flagSet(r.reports || 0);
+      if (me && me.muted) { tx.disabled = true; tx.placeholder = 'A coach paused your chat for now'; } else if (tx.disabled) { tx.disabled = false; tx.placeholder = PH[room]; }
       if (full) M = r.msgs || []; else M = M.concat(r.msgs || []);
       if (M.length) last = M[M.length - 1].id;
       if (full || (r.msgs || []).length) draw();
@@ -171,11 +224,19 @@ h2{margin:22px 0 8px;font-weight:700;font-size:21px;text-shadow:0 2px 0 #4a2a14}
     var v = tx.value.trim(); if (!v) return;
     var b = document.getElementById('send'); b.disabled = true;
     try { await rpc('dz_pchat_send', { p_body: v }); tx.value = ''; tx.style.height = ''; draw.first = true; await pull(DEMO); }
-    catch (x) { say(/slow_down/.test(x.message) ? 'Slow down a little' : 'Not sent. Check your connection.'); }
+    catch (x) { say(/slow_down/.test(x.message) ? 'Slow down a little' : /bad_words/.test(x.message) ? 'Not sent. Keep it clean: that word isn\u2019t allowed in team chat.' : /no_contact/.test(x.message) ? 'Not sent. Players can\u2019t share phone numbers, emails or links here.' : /muted/.test(x.message) ? 'A coach paused your chat for now.' : 'Not sent. Check your connection.'); }
     b.disabled = false;
   });
   tx.addEventListener('input', function () { tx.style.height = 'auto'; tx.style.height = Math.min(140, tx.scrollHeight) + 'px'; });
   box.addEventListener('click', async function (e) {
+    var rb = e.target.closest('[data-rep]'); if (rb) { OPEN = OPEN === +rb.dataset.rep ? 0 : +rb.dataset.rep; draw(); return; }
+    var db = e.target.closest('[data-do]');
+    if (db) {
+      var a = db.dataset.do.split(':'), mid = +a[1], mm = M.filter(function (m) { return m.id === mid; })[0]; OPEN = 0;
+      if (a[0] === 'report' && mm) { try { await rpc('dz_pchat_report', { p_id: mid, p_why: '' }); say('Reported. The coaches will take a look.'); } catch (x) { say(/gone/.test(x.message) ? 'That message was already deleted' : 'Not reported. Try again.'); } }
+      if (a[0] === 'hide' && mm) { var H = hidden(); H[mm.u || mm.by] = 1; try { localStorage.setItem('bp-chat-hide', JSON.stringify(H)); } catch (x) {} say('Hidden on this phone'); }
+      draw(); return;
+    }
     var b = e.target.closest('.del'); if (!b) return;
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; return; }
     try { await rpc('dz_pchat_del', { p_id: +b.dataset.id }); M = M.filter(function (m) { return m.id !== +b.dataset.id; }); draw(); } catch (x) { say('Not deleted. Try again.'); }
