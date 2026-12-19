@@ -876,7 +876,7 @@ function parentHome(){
     <div class="tf-kick" style="color:color-mix(in srgb,var(--tp) 70%,#fff)">${esc(famShort(P(me)))}’s fundraising</div>
     <div class="tf-num" style="margin-top:4px"><b>${fmt(r)}</b> <span>${g ? 'of ' + fmt(g) + ' goal' : 'raised'}</span></div>
     ${g ? `<div class="tf-bar" style="margin:8px 0"><i class="b" style="width:${pct(r, g)}%"></i></div><small class="tf-mu">${r >= g ? 'Goal reached. Thank you!' : fmt(g - r) + ' to go'}</small>` : ''}
-    ${S.trip.tgoal ? `<div class="tf-tgoal"><div class="tf-tgl"><span>Team goal</span><b>${fmt(teamRaised())} of ${fmt(S.trip.tgoal)}</b></div><div class="tf-bar"><i class="b" style="width:${pct(teamRaised(), S.trip.tgoal)}%"></i></div></div>` : ''}
+    <div class="tf-tgoal"><div class="tf-tgl"><span>${S.trip.tgoal ? 'Team goal' : 'Team total raised'}</span><b>${fmt(teamRaised())}${S.trip.tgoal ? ' of ' + fmt(S.trip.tgoal) : ''}</b></div>${S.trip.tgoal ? `<div class="tf-bar"><i class="b" style="width:${pct(teamRaised(), S.trip.tgoal)}%"></i></div>` : ''}<small class="tf-mu" style="display:block;margin-top:6px">Everyone’s fundraising added together. Each family’s amount stays private.</small></div>
   </div>
   <div class="tf-two"><button class="tf-cta" data-a="report">${ic('plus', 16)} I raised money</button><button class="tf-cta alt" data-a="reportdues">${ic('plus', 16)} I paid dues</button></div>
   <button class="tf-cta sm alt" style="margin-top:10px" data-a="stmt:${me}">${ic('doc', 16)} Our statement</button>
