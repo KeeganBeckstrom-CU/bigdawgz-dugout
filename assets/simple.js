@@ -492,10 +492,17 @@
       });
     }
     function rsvpTap(b) {
-      var ev = b.dataset.ev, kid = b.dataset.kid, out = b.getAttribute('aria-pressed') !== 'true'; b.disabled = true;
+      var ev = b.dataset.ev, kid = b.dataset.kid, out = b.getAttribute('aria-pressed') !== 'true', note = '';
+      if (out && !b.dataset.ask) {            /* Dec 19: first ask why (optional), then send */
+        var bx = b.parentNode; if (!bx || $1('.sm-rsvp-why', bx)) return;
+        var f = el('<div class="sm-rsvp-why"><input type="text" maxlength="60" placeholder="Other sport, personal\u2026" aria-label="Reason you can\u2019t make it"><button type="button" class="sm-rsvp-b out" data-zx="rsvp" data-ask="1" data-ev="' + E(ev) + '" data-day="' + E(b.dataset.day || '') + '" data-kid="' + E(kid) + '" aria-pressed="false">Tell Coach</button></div>');
+        bx.append(f); safe(function () { $1('input', f).focus(); }); return;
+      }
+      if (out) note = safe(function () { return String($1('input', b.parentNode).value || '').trim().slice(0, 60); }, '');
+      b.disabled = true;
       safe(function () {
-        rpc('dz_rsvp_set', { p_tok: TOK, p_event: ev, p_kid: kid, p_out: out, p_day: b.dataset.day || null, p_note: '' }).then(function () {
-          RS.out = RS.out.filter(function (x) { return !(x.e === ev && String(x.p) === String(kid)); }); if (out) RS.out.push({ e: ev, p: kid, d: b.dataset.day, note: '' });
+        rpc('dz_rsvp_set', { p_tok: TOK, p_event: ev, p_kid: kid, p_out: out, p_day: b.dataset.day || null, p_note: note }).then(function () {
+          RS.out = RS.out.filter(function (x) { return !(x.e === ev && String(x.p) === String(kid)); }); if (out) RS.out.push({ e: ev, p: kid, d: b.dataset.day, note: note });
           toast(out ? 'Coach will see you can\u2019t make it' : 'Okay, you\u2019re back in'); render();
         }).catch(function (e) { b.disabled = false; toast('That didn\u2019t save. Check your connection.'); });
       });
@@ -708,4 +715,22 @@
     }
     
   });
+})();
+
+/* Dec 19: "Report a bug or issue" at the bottom of every page; opens an email to the app's contact */
+(function () {
+  function bugLink() {
+    try {
+      if (/play\/(game|fx)\.html/.test(location.pathname)) return;
+      var v = ''; try { v = typeof view === 'string' ? view : ''; } catch (e) {}
+      if (v === 'game' || v === 'auth') return;
+      var c = document.querySelector('#app main') || document.querySelector('main') || document.querySelector('#app') || document.body; if (!c || c.querySelector('.sm-bug')) return;
+      var pg = (location.pathname.match(/(app|play|finance|parents-chat|bullpen|clubhouse|locker|cards|packs|museum|playbook|scoreboard|daily|more)\/[^/]*$/) || ['home'])[0];
+      var body = 'What happened:\n\n\nWhat I expected:\n\n\n(Page: ' + pg + (v ? ' ' + v : '') + ')';
+      var a = document.createElement('a'); a.className = 'sm-bug'; a.textContent = 'Report a bug or issue';
+      a.href = 'mailto:keeganbeckstrom@gmail.com?subject=' + encodeURIComponent('Basepaths bug or issue') + '&body=' + encodeURIComponent(body);
+      c.appendChild(a);
+    } catch (e) {}
+  }
+  setInterval(bugLink, 1200); setTimeout(bugLink, 400);
 })();

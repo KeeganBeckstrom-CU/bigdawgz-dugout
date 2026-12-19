@@ -211,3 +211,7 @@ html.simple .sm-bell:focus-visible{outline:3px solid var(--ta,#ffd35a);outline-o
 .sm-req .sm-sib{min-height:46px;padding:0 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:inherit;font:700 15px Inter,sans-serif;cursor:pointer}
 .sm-req small br{display:block;content:"";margin-top:2px}
 .sm-req .sm-ok[disabled]{opacity:.6}
+
+/* Dec 19: reason box under Can't make it; bug link at the bottom of every page */
+.sm-rsvp-why{display:flex;gap:8px;flex:1 1 100%;align-items:center}.sm-rsvp-why input{flex:1;min-width:0;min-height:40px;padding:8px 12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.28);background:rgba(0,0,0,.25);color:inherit;font:inherit;font-size:16px}.sm-rsvp-why input::placeholder{color:inherit;opacity:.5}
+.sm-bug{display:block;width:max-content;max-width:100%;margin:28px auto 10px;padding:10px 14px;font-size:13px;line-height:1.2;color:inherit;opacity:.6;text-decoration:underline;text-underline-offset:3px}
