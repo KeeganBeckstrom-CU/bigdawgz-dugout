@@ -180,3 +180,29 @@ html.simple .sm-joinme{outline:3px solid var(--ta,#ffd35a);outline-offset:3px;bo
 
 /* Dec 19: the Privacy · Terms line grew with the window on a laptop (it was sized for a phone) */
 html.simple .bpfine { font-size: 13.5px !important; line-height: 1.4 !important; }
+
+/* Dec 19: "Can't make it" */
+.sm-rsvp{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 12px;justify-content:flex-end}
+.sm-rsvp-b{min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);background:transparent;color:inherit;font-weight:600;font-size:14px;line-height:1.2;font-family:inherit;cursor:pointer;opacity:.9}
+.sm-rsvp-b.out{background:#E5484D;border-color:#E5484D;color:#fff;opacity:1}
+.sm-outline{margin:6px 4px 0;font-size:14px;font-weight:700;color:#ffb0a8}
+
+/* Dec 19: the bell (what's new) */
+html.simple .sm-toprow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;align-self:stretch}
+html.simple .sm-toprow.alone{justify-content:flex-end}
+html.simple .sm-toprow .sm-teams{margin:0!important}
+body:has(#ztest) .sm-toprow{align-items:flex-end}
+html.simple .sm-bell{position:relative;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.34);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer}
+html.simple .sm-bell i{position:absolute;right:-3px;top:-3px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#E5484D;color:#fff;font:800 12px/20px Inter,system-ui,sans-serif;font-style:normal;text-align:center}
+html.simple .sm-bell:focus-visible{outline:3px solid var(--ta,#ffd35a);outline-offset:2px}
+#sm-bellsh{position:fixed;inset:0;z-index:300;display:grid;place-items:end center;background:rgba(0,0,0,.6)}
+#sm-bellsh .sm-bell-c{position:relative;width:min(100%,480px);max-height:82vh;overflow:auto;box-sizing:border-box;padding:22px 16px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:color-mix(in srgb,var(--tp,#2F6FD6) 26%,#0b0d14);color:#fff;font:500 15px/1.4 Inter,system-ui,sans-serif;display:grid;gap:8px}
+#sm-bellsh h2{margin:0 0 4px;font:800 22px Inter,system-ui,sans-serif}
+#sm-bellsh .sm-bell-x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer}
+#sm-bellsh .sm-bell-r{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 12px;border:0;border-radius:14px;background:rgba(255,255,255,.07);color:inherit;font:inherit;text-align:left;cursor:pointer}
+#sm-bellsh .sm-bell-r.new{background:rgba(255,255,255,.14)}
+#sm-bellsh .sm-bell-r i{flex:none;width:10px;height:10px;border-radius:50%}
+#sm-bellsh .sm-bell-r span{flex:1;min-width:0;display:grid;gap:2px}#sm-bellsh .sm-bell-r b{font-weight:700;font-size:15.5px;overflow-wrap:anywhere}#sm-bellsh .sm-bell-r small{font-size:13px;opacity:.78}
+#sm-bellsh .sm-bell-r em{font-style:normal;font-size:20px;opacity:.6}
+#sm-bellsh .sm-bell-e{margin:14px 0;text-align:center;opacity:.85}
+#sm-bellsh .sm-bell-f{margin:6px 2px 0;font-size:12.5px;opacity:.65;text-align:center}
