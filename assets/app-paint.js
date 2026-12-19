@@ -97,11 +97,27 @@
   }
   var _r2 = render; render = function () { _r2.apply(this, arguments); if (pend) setTimeout(later, 0); };
   /* a link still waiting for the team to load is dropped once they tap something themselves (Dec 17) */
-  document.addEventListener('click', function () { if (pend && view !== 'auth' && view !== 'zsign') pend = ''; }, true);
+  document.addEventListener('click', function (e) { if (e && e.isTrusted === false) return; want = null; ssDrop(); if (pend && view !== 'auth' && view !== 'zsign') pend = ''; }, true);
+  /* Dec 19: a link to a screen (Leaderboards, Challenges...) must survive the team loading or the app reloading.
+     Remember it for a few seconds and go there again if the app lands on the home screen instead. A real tap cancels it. */
+  var want = null;
+  function ssDrop() { try { sessionStorage.removeItem('bp-go'); } catch (e) {} }
+  function isHome(v) { return v === 'team' || v === 'ztoday' || v === 'home' || v === 'fam'; }
+  /* the coach's Today screen is drawn without the old draw step, so the waiting link was never picked up there: check on a timer too */
+  setInterval(function () { if (pend) { try { later(); } catch (e) {} } }, 250);
+  setInterval(function () {
+    if (!want) return;
+    if (Date.now() > want.until) { want = null; ssDrop(); return; }
+    try {
+      if (ready() && !BP.busy && view !== want.to && isHome(view) && want.n < 4) { want.n++; _go(want.to); }
+      else if (view === want.to && Date.now() > want.until - 4000) { want = null; ssDrop(); }
+    } catch (e) {}
+  }, 300);
   function fromHash() {
     var h = decodeURIComponent(location.hash.replace(/^#/, '')); if (!h) return;
     try {
       if (NET) {
+        if (/(^|&)go=/.test(h)) { try { sessionStorage.setItem('bp-go', JSON.stringify({ h: h, t: Date.now() })); } catch (e) {} }
         history.replaceState(null, '', location.pathname);
         /* #signin / #teams (the park's crest): opening the app shows My teams for the signed-in account (launch.js);
            while the app is already open, go to My teams */
@@ -125,13 +141,18 @@
       if (isCoach() && ['home', 'me', 'xp', 'fam', 'sched'].indexOf(to) >= 0) to = to === 'sched' ? 'team' : 'team';
       if (isParent() && ['home', 'me', 'xp', 'locker', 'cards', 'cguide', 'team', 'more'].indexOf(to) >= 0) to = 'fam';
       if (/^z(more|today)$/.test(to)) { view = to; render(); } else   /* the new design's own screens */
-      try { _go(to); } catch (e) { try { _go(homeView()); } catch (e2) {} }
+      try { _go(to); } catch (e) { try { _go(homeView()); } catch (e2) {} }      if (net && !isHome(to) && !/^z(more|today)$/.test(to)) want = { to: to, until: Date.now() + 8000, n: 0 };
     }
     if (act) { var b = document.createElement('button'); b.dataset.a = act; b.style.display = 'none'; document.body.appendChild(b); b.click(); b.remove(); }
   }
   var booted = false;
   window.addEventListener('hashchange', fromHash);
-  if (location.hash.length > 1) fromHash(); else render();
+  if (location.hash.length > 1) fromHash();
+  else {
+    /* the app reloaded while a link was being followed: pick the link back up */
+    try { var sg = JSON.parse(sessionStorage.getItem('bp-go') || 'null'); if (sg && sg.h && Date.now() - sg.t < 15000 && NET) pend = sg.h; else ssDrop(); } catch (e) {}
+    render();
+  }
   booted = true;
   swap(); keepLast();
 })();
