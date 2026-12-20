@@ -375,3 +375,15 @@ html.ztc-team:not(.paint) .tf-wrap :is(.tf-card,.tf-row,.tf-camp){background:col
 .tf-fadd{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 14px;border-radius:99px;border:0;background:var(--ta);color:#1b1405;font-weight:700;font-size:14px}
 .tf-fon{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 10px;color:var(--ok);font-weight:700;font-size:13px}
 .tf-cta[disabled]{opacity:.6}
+/* Dec 20: picks are a segmented bar (short sets) or a dropdown (long lists); no round pill buttons */
+.tf-pk button{min-height:40px;font-size:14px}
+.tf-dd{position:relative}
+.tf-dd select{-webkit-appearance:none;appearance:none;width:100%;min-height:46px;background:var(--pvs);border:1px solid var(--pvl);border-radius:12px;color:var(--tx);padding:0 42px 0 14px;font:inherit;font-size:16px;font-weight:600}
+.tf-dd select:focus-visible{outline:2px solid var(--ta);outline-offset:1px}
+.tf-dd select option{background:#171522;color:#f4f1fb}
+.tf-dd .tf-i{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ta)}
+.tf-chips button{border-radius:10px}
+.tf-find{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--pvs2);border:1px solid var(--ta);border-radius:16px;padding:14px;margin:0 0 12px;color:var(--tx)}
+.tf-find .tx{flex:1;min-width:0}.tf-find b{display:block;font-size:16px}.tf-find small{display:block;color:var(--mu);font-size:13px;margin-top:2px;line-height:1.35}
+.tf-find-i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--ta);color:#1b1405}
+.tf-find-go{flex:none;color:var(--ta);transform:rotate(180deg);display:grid}

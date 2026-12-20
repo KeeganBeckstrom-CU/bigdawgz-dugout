@@ -67,7 +67,7 @@ const tfPubUrl = () => new URL(ROOT + 'sponsor/' + (TFX.org ? '?t=' + TFX.org : 
 
 /* ---- header: back to the app, the title, Team settings, and whether the books are saved ---- */
 function tfHead(coach){
-  const back = TFX.role === 'coach' ? ROOT + 'app/#go=zmore' : ROOT + 'app/#go=fam';
+  const back = TFX.role === 'coach' ? ROOT + 'app/#go=zteam' : ROOT + 'app/#go=zpm';   /* Dec 20: back to Team management / Player management */
   const st = TFX.state === 'saving' ? 'Saving…' : TFX.state === 'saved' ? 'Saved' : TFX.state === 'fail' ? 'Not saved' : !TFX.net && !TFX.pub && !TFX.wait ? 'Sample team' : '';
   return `<div class="tf-title"><a class="tf-back" href="${back}" aria-label="Back">${ic('back', 20)}</a><div style="flex:1;min-width:0"><h1>Team Finance</h1><small>${esc(S.teamName)}${S.trip.name ? ' · ' + esc(S.trip.name) : ''}${st ? ` · <span class="tf-saved ${TFX.state}" id="tfst">${st}</span>` : ''}</small></div>${coach ? `<button class="tf-gear" data-a="goal">${ic('edit', 15)} Team settings</button>` : ''}</div>`;
 }
@@ -250,7 +250,7 @@ async function tfBoot(){
     }
   } catch (e) {
     const off = /dz_fin_get|schema cache|PGRST202|does not exist/i.test(e.message);
-    TFX.wait = (off ? 'Team Finance isn’t turned on for this team yet. Your coach needs to finish one setup step.' : /signed_out|no_team|not_on_team/.test(e.message) ? 'Sign in to Basepaths and open your team, then come back.' : 'Couldn’t load the books. Check your connection.')
+    TFX.wait = (/no_money/.test(e.message) ? 'Your head coach hasn’t given you access to Team Finance. They can turn it on in Team management → Coaches and roles.' : off ? 'Team Finance isn’t turned on for this team yet. Your coach needs to finish one setup step.' : /signed_out|no_team|not_on_team/.test(e.message) ? 'Sign in to Basepaths and open your team, then come back.' : 'Couldn’t load the books. Check your connection.')
       + ` <button class="tf-cta sm alt" data-a="tfretry" style="margin-top:12px">Try again</button>`;
     render();
   }
@@ -656,7 +656,7 @@ function sheetTx(){
   <label class="tf-lbl">Amount</label><div class="tf-money"><span>$</span><input inputmode="decimal" placeholder="0" value="${F.amt ?? ''}" data-f="amt"></div>
   <label class="tf-lbl">Paid to</label><input class="tf-in" placeholder="Who got the money" value="${esc(F.to || '')}" data-f="to">
   <label class="tf-lbl">What it was for</label><input class="tf-in" placeholder="e.g. Tournament entry fee" value="${esc(F.note || '')}" data-f="note">
-  <label class="tf-lbl">How</label><div class="tf-chips">${METHODS.concat(METHODS.includes(F.m) || !F.m ? [] : [F.m]).map(m => `<button class="${F.m === m ? 'on' : ''}" data-a="txm:${m}">${esc(m)}</button>`).join('')}</div>
+  <label class="tf-lbl">How</label>${pick('txm', METHODS.concat(METHODS.includes(F.m) || !F.m ? [] : [F.m]).map(m => [m, m]), F.m, {label: 'How they paid'})}
   <label class="tf-lbl">Date</label><input class="tf-in" type="date" value="${esc(F.d || '')}" data-f="d">
   <button class="tf-cta" data-a="txsave">${isNew ? 'Add' : 'Save changes'}</button>
   ${isNew ? '' : `<button class="tf-link" style="color:#ff8f85" data-a="txdel">${F.sure ? 'Tap again to delete for good' : 'Delete this'}</button>`}
@@ -669,7 +669,7 @@ function sheetTx(){
   <button class="tf-link" style="margin:6px 0 0" data-a="txson">Split between families</button>`}
   ${k === 'fund' ? `<label class="tf-lbl">Campaign <span style="text-transform:none;letter-spacing:0;font-weight:500">· optional</span></label>
   <select class="tf-in" data-f="c"><option value="" ${F.c ? '' : 'selected'}>No campaign</option>${S.camps.filter(c => status(c) !== 'pend').map(c => `<option value="${c.id}" ${F.c === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>` : ''}
-  <label class="tf-lbl">How</label><div class="tf-chips">${METHODS.concat(METHODS.includes(F.m) || !F.m ? [] : [F.m]).map(m => `<button class="${F.m === m ? 'on' : ''}" data-a="txm:${m}">${esc(m)}</button>`).join('')}</div>
+  <label class="tf-lbl">How</label>${pick('txm', METHODS.concat(METHODS.includes(F.m) || !F.m ? [] : [F.m]).map(m => [m, m]), F.m, {label: 'How they paid'})}
   <div class="tf-two"><div><label class="tf-lbl">Date</label><input class="tf-in" type="date" value="${esc(F.d || '')}" data-f="d"></div><div><label class="tf-lbl">Note</label><input class="tf-in" placeholder="Optional" value="${esc(F.note || '')}" data-f="note"></div></div>
   <button class="tf-cta" data-a="txsave">${isNew ? 'Add' : 'Save changes'}</button>
   ${isNew ? '' : `<button class="tf-link" style="color:#ff8f85" data-a="txdel">${F.sure ? 'Tap again to delete for good' : 'Delete this payment'}</button>`}
@@ -713,6 +713,7 @@ const IC = {
   edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
   target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
   coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1.1 0-2-.5-2.5-1.5M12 6.5V8m0 8v1.5"/>',
   x:'<path d="M6 6l12 12M18 6 6 18"/>',
@@ -737,6 +738,14 @@ const IC = {
 const KICON = {drive: 'can', sponsor: 'hand', raffle: 'ticket', sale: 'bag', event: 'star', donate: 'heart'};
 const KI = (k, sz = 20) => ic(KICON[k] || 'coin', sz);
 const ic = (k, sz = 18) => `<svg class="tf-i" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+/* Dec 20: one way to pick from a set. Up to 4 short choices = a segmented bar; anything longer = a dropdown.
+   act = the data-a prefix the old pill buttons used, so the same handlers run. opts = [[value, label], …] */
+function pick(act, opts, cur, o = {}){
+  const has = opts.some(([v]) => v === cur || (cur === null && v === ''));
+  const short = !o.dd && opts.length <= 4 && opts.every(([, l]) => String(l).length <= 13);
+  if (short) return `<div class="tf-seg tf-pk"${o.label ? ` role="group" aria-label="${esc(o.label)}"` : ''}${o.style ? ` style="${o.style}"` : ''}>${opts.map(([v, l]) => { const on = v === cur || (cur === null && v === ''); return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-a="${act}:${esc(v)}">${esc(l)}</button>`; }).join('')}</div>`;
+  return `<div class="tf-dd"${o.style ? ` style="${o.style}"` : ''}><select data-pick="${act}" aria-label="${esc(o.label || 'Pick one')}">${has ? '' : `<option value="" selected disabled>${esc(o.ph || 'Pick one')}</option>`}${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === cur || (cur === null && v === '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>${ic('down', 16)}</div>`;
+}
 const mono = n => { const w = n.replace(/[^A-Za-z0-9 &]/g, '').split(/\s+/).filter(t => t && !/^(the|of|and|&)$/i.test(t)); return ((w[0] || '?')[0] + ((w[1] || '')[0] || '')).toUpperCase(); };
 const logo = n => `<span class="tf-logo" aria-hidden="true">${esc(mono(n))}</span>`;
 const stDot = r => r.st === 'won' ? (r.paid ? 'paid' : 'yes') : r.st || 'ask';
@@ -791,7 +800,7 @@ function sponTiles(){
 function sponOverCoach(){
   const all = bizAll(), won = all.filter(x => where(x) === 'won'), wk = all.filter(x => where(x) === 'work');
   const unpaid = won.filter(x => !bz(x.n).paid);
-  return sponTiles() + `
+  return sponTiles() + findCard() + `
     <div class="tf-two"><button class="tf-cta sm" data-a="stab:biz">${ic('search', 16)} Businesses</button><button class="tf-cta sm alt" data-a="stab:page">${ic('eye', 16)} Sponsor page</button></div>
     ${unpaid.length ? `<div class="tf-sec">Said yes, waiting on payment <span>${unpaid.length}</span></div>` + unpaid.map(x => bizRow(x, `${esc(fam(bz(x.n).p))} · ${fmt(lvAmt(bz(x.n).lv))}`)).join('') : ''}
     <div class="tf-sec">Paid <span>${won.length - unpaid.length}</span></div>
@@ -815,17 +824,18 @@ function sponOverParent(){
 }
 
 /* the tracker (was sponsor/ask/) */
+const findCard = () => S.view === 'coach' ? `<button class="tf-find" data-a="find"><span class="tf-find-i">${ic('search', 22)}</span><span class="tx"><b>Find sponsors near you</b><small>Search local businesses by distance and kind, then add them to your team’s ask list.</small></span><span class="tf-find-go">${ic('back', 18)}</span></button>` : '';
 function bizTab(){
   const coach = S.view === 'coach', f = S.bf;
   const tabs = ST.filter(([k]) => k !== 'hid' || coach);
   const cats = ['All', ...new Set(bizAll().map(x => x.c))];
   if (!bizAll().length) return `<div class="tf-card tf-hero"><div class="tf-kick">Businesses to ask</div><div class="tf-big" style="font-size:26px">Build your sponsor list</div>
     <p class="tf-mu" style="margin:6px 0 14px">Add the local businesses your families could ask: restaurants, dentists, car dealers, gyms, anyone who’d want to be seen by your team’s families. Everyone on the team sees the list, so no one gets asked twice.</p>
-    ${coach ? `<button class="tf-cta" data-a="find">${ic('search')} Find businesses near you</button><button class="tf-cta alt" style="margin-top:8px" data-a="addbiz">${ic('plus')} Add a business by hand</button>` : `<button class="tf-cta" data-a="addbiz">${ic('plus')} Add a business</button>`}</div>`;
-  return `${coach ? `<div class="tf-two" style="margin-bottom:12px"><button class="tf-cta sm" data-a="find">${ic('search', 16)} Find businesses</button><button class="tf-cta sm alt" data-a="addbiz">${ic('plus', 16)} Add by hand</button></div>` : `<button class="tf-cta sm" style="margin-bottom:12px" data-a="addbiz">${ic('plus', 16)} Add a business</button>`}
+    ${coach ? `<button class="tf-cta" data-a="find">${ic('search')} Find sponsors near you</button><button class="tf-cta alt" style="margin-top:8px" data-a="addbiz">${ic('plus')} Add a business by hand</button>` : `<button class="tf-cta" data-a="addbiz">${ic('plus')} Add a business</button>`}</div>`;
+  return `${coach ? findCard() + `<button class="tf-cta sm alt" style="margin-bottom:12px" data-a="addbiz">${ic('plus', 16)} Add a business by hand</button>` : `<button class="tf-cta sm" style="margin-bottom:12px" data-a="addbiz">${ic('plus', 16)} Add a business</button>`}
   <div class="tf-seg tf-phseg">${tabs.map(([k, n]) => `<button class="${f.st === k ? 'on' : ''}" data-a="bst:${k}">${n}<small>${stCount(k)}</small></button>`).join('')}</div>
     <input class="tf-in" type="search" placeholder="Search businesses" value="${esc(f.q)}" data-in="bq" style="margin:10px 0 8px">
-    <div class="tf-chips tf-scroll">${cats.map(c => `<button class="${f.cat === c ? 'on' : ''}" data-a="bcat:${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    ${pick('bcat', cats.map(c => [c, c === 'All' ? 'All kinds' : c]), f.cat, {label: 'Kind of business', dd: true})}
     <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 2px 8px"><span class="tf-mu tf-sm" id="bcnt"></span>
       <div class="tf-seg tf-tiny">${['Closest', 'A–Z'].map(o => `<button class="${f.sort === o ? 'on' : ''}" data-a="bsort:${o}">${o}</button>`).join('')}</div></div>
     <div id="blist"></div>
@@ -847,7 +857,7 @@ function bizList(){
   el.innerHTML = L.length ? L.map(x => { const r = bz(x.n);
     const sub = r.st ? `${esc(fam(r.p))}${r.p === meId() ? ' (you)' : ''}` : x.added ? `Added by ${esc(fam(x.addBy))}` : `${esc(x.c)}${x.mi < 99 ? ' · ' + x.mi.toFixed(1) + ' mi' : ''}`;
     return bizRow(x, sub); }).join('')
-    : `<div class="tf-empty">${f.q || f.cat !== 'All' ? 'Nothing matches. Try another search or type.' : f.st === 'ask' ? 'Every business has been asked. Add one that isn’t listed.' : 'None here yet.'}</div>`;
+    : `<div class="tf-empty">${f.q || f.cat !== 'All' ? 'Nothing matches. Try another search or type.' : f.st === 'ask' ? (S.view === 'coach' ? 'Nothing left to ask. Tap <b>Find sponsors near you</b> above for more businesses.' : 'Every business has been asked. Add one that isn’t listed.') : 'None here yet.'}</div>`;
 }
 
 function pageTab(forParent){
@@ -958,11 +968,11 @@ function sheetLog(){
   <div class="tf-money"><span>$</span><input inputmode="decimal" placeholder="0" value="${F.amt || ''}" data-f="amt" autofocus></div>
   <div class="tf-quick">${[20, 50, 100, 250].map(n => `<button data-a="q:${n}">+${n}</button>`).join('')}</div>
   ${dues ? '' : `<label class="tf-lbl">Campaign <span style="text-transform:none;letter-spacing:0;font-weight:500">· optional</span></label>
-  <div class="tf-chips"><button class="${F.c ? '' : 'on'}" data-a="fc:">No campaign</button>${open.map(c => `<button class="${F.c === c.id ? 'on' : ''}" data-a="fc:${c.id}">${KI(c.kind, 16)} ${esc(c.name)}</button>`).join('')}</div>`}
+  ${pick('fc', [['', 'No campaign']].concat(open.map(c => [c.id, c.name])), F.c || '', {label: 'Campaign', dd: true})}`}
   ${parent ? '' : `<label class="tf-lbl">Family</label>
-  <div class="tf-chips">${S.players.map(p => `<button class="${F.p === p.id ? 'on' : ''}" data-a="fp:${p.id}">${esc(famShort(p))}</button>`).join('')}${dues ? '' : `<button class="${F.p === null ? 'on' : ''}" data-a="fp:">Team</button>`}</div>`}
+  ${pick('fp', S.players.map(p => [p.id, famShort(p)]).concat(dues ? [] : [['', 'Team (no family)']]), F.p, {label: 'Family', ph: 'Pick a family', dd: true})}`}
   <label class="tf-lbl">How</label>
-  <div class="tf-chips">${METHODS.map(m => `<button class="${F.m === m ? 'on' : ''}" data-a="fm:${m}">${m}</button>`).join('')}</div>
+  ${pick('fm', METHODS.map(m => [m, m]), F.m, {label: 'How they paid'})}
   <div class="tf-two"><div><label class="tf-lbl">Date</label><input class="tf-in" type="date" value="${F.d}" data-f="d"></div><div><label class="tf-lbl">Note</label><input class="tf-in" placeholder="Optional" value="${esc(F.note || '')}" data-f="note"></div></div>
   <button class="tf-cta" data-a="save">${parent ? 'Send to coach' : 'Save'}</button>
   ${parent ? '' : `<button class="tf-cta alt" data-a="save:again">Save and log another</button>`}`;
@@ -1009,7 +1019,7 @@ function sheetFam(pid){
   ${coach && p.kids.length < 3 ? `<button class="tf-cta sm alt" data-a="kid:new">＋ Add a player</button>` : ''}
 
   <label class="tf-lbl">Payment schedule</label><div class="tf-row" style="padding:10px 12px"><span class="tx"><b>${esc(planLabel(pid))}</b><small>${nextLine(d)}</small></span>${duesPill(d)}</div>
-  ${coach ? `<div class="tf-chips" style="margin:-2px 0 8px">${STYPES.map(([k, n]) => `<button class="${p.sched && p.sched.type === k ? 'on' : ''}" data-a="cpick:${k}">${n}</button>`).join('')}</div>` : ''}
+  ${coach ? `${pick('cpick', STYPES.map(([k, n]) => [k, n]), p.sched ? p.sched.type : undefined, {label: 'Payment schedule', ph: 'Set a schedule', style: 'margin:-2px 0 8px'})}` : ''}
   ${coach ? `<button class="tf-cta sm alt" data-a="remind:${pid}">Copy reminder</button>` : ''}
   <label class="tf-lbl">Dues payments <span style="text-transform:none;letter-spacing:0;font-weight:500">· ${fmt(dues)}</span></label>${duesRows(S.duesLog.filter(x => x.f === pid), coach)}
   <label class="tf-lbl">Fundraising <span style="text-transform:none;letter-spacing:0;font-weight:500">· ${fmt(raised)}</span></label>${entryRows(S.entries.filter(e => e.p === pid), coach)}
@@ -1148,7 +1158,7 @@ function sheetNewCamp(){
   return `<h2>${parent ? (c.id ? 'Edit your fundraiser' : 'Lead a fundraiser') : c.id ? 'Edit campaign' : 'New campaign'}</h2>
   ${parent ? `<p class="tf-mu tf-sm" style="margin:0">${c.id && c.ok !== false ? 'Changes show for every family right away.' : 'Tell everyone what it is and how to help. The coach gets it first and approves it before families see it.'}</p>` : c.ok === false ? `<p class="tf-mu tf-sm" style="margin:0">Idea from ${esc(fam(c.lead))}. Edit anything, then approve it from Home.</p>` : ''}
   <label class="tf-lbl">Type</label>
-  <div class="tf-chips">${Object.entries(KINDS).map(([k, v]) => `<button class="${c.kind === k ? 'on' : ''}" data-a="fk:${k}">${KI(k, 16)} ${v[1]}</button>`).join('')}</div>
+  ${pick('fk', Object.entries(KINDS).map(([k, v]) => [k, v[1]]), c.kind, {label: 'Kind of fundraiser'})}
   <label class="tf-lbl">Name</label><input class="tf-in" placeholder="Spring car wash at Hometown Tire" value="${esc(c.name || '')}" data-f="name">
   <div class="tf-two"><div><label class="tf-lbl">Goal</label><input class="tf-in" inputmode="numeric" placeholder="Optional" value="${c.goal || ''}" data-f="goal"></div>
   <div>${parent ? `<label class="tf-lbl">Led by</label><div class="tf-in" style="color:var(--mu)">${esc(fam(S.me))}</div>` : `<label class="tf-lbl">Led by</label><select class="tf-in" data-f="lead"><option value="p0">Coach</option>${S.players.map(p => `<option value="${p.id}" ${c.lead === p.id ? 'selected' : ''}>${esc(fam(p.id))}</option>`).join('')}</select>`}</div></div>
@@ -1163,9 +1173,9 @@ function sheetNewSpon(){
   return `<h2>Sponsor said yes</h2>
   <label class="tf-lbl">Business</label><input class="tf-in" list="bizlist" placeholder="Start typing a business" value="${esc(F.n || '')}" data-f="n"><datalist id="bizlist">${bizAll().map(x => `<option value="${esc(x.n)}">`).join('')}</datalist>
   <label class="tf-lbl">Level</label>
-  <div class="tf-chips">${LEVELS().map(([n, a]) => `<button class="${F.lv === n ? 'on' : ''}" data-a="fl:${n}">${n}${a ? ' · ' + fmt(a) : ''}</button>`).join('')}</div>
+  ${pick('fl', LEVELS().map(([n, a]) => [n, n + (a ? ' · ' + fmt(a) : '')]), F.lv, {label: 'Sponsor level', ph: 'Pick a level', dd: true})}
   <label class="tf-lbl">Brought in by</label>
-  <div class="tf-chips">${S.players.map(p => `<button class="${F.p === p.id ? 'on' : ''}" data-a="fp:${p.id}">${esc(famShort(p))}</button>`).join('')}<button class="${F.p === 'p0' ? 'on' : ''}" data-a="fp:p0">Coach</button></div>
+  ${pick('fp', S.players.map(p => [p.id, famShort(p)]).concat([['p0', 'Coach']]), F.p, {label: 'Brought in by', ph: 'Pick a family', dd: true})}
   <label class="tf-tog">They’ve paid already<input type="checkbox" ${F.paid ? 'checked' : ''} data-f="paid"></label>
   <button class="tf-cta" data-a="savespon">Add sponsor</button>`;
 }
@@ -1204,8 +1214,8 @@ function sheetProg(n){
     return `<button class="tf-phopt ${on ? 'on' : ''}" style="--pc:${P0.c}" ${off ? 'disabled' : `data-a="setph:${k}"`}>
       <span class="ring">${k === 'no' ? ic('x', 16) : `<b>${i + 1}</b>`}</span>
       <span class="tx"><b>${P0.l}</b><small>${off ? 'The coach marks this when the money comes in.' : P0.d}</small></span>${on ? `<span class="now">Now</span>` : ''}</button>
-      ${k === 'yes' && (F.pickLv || (on && F.lvOpen)) ? `<div class="tf-lvpick"><b>Which level did they choose?</b><div class="tf-chips">${LEVELS().map(([l, a]) => `<button class="${r.lv === l ? 'on' : ''}" data-a="blv:${esc(l)}">${esc(l)}${a ? ' · ' + fmt(a) : ''}</button>`).join('')}</div></div>` : ''}`; }).join('')}</div>
-  ${coach && r.st ? `<label class="tf-lbl">Brought in by</label><div class="tf-chips">${S.players.map(p => `<button class="${r.p === p.id ? 'on' : ''}" data-a="bfam:${p.id}">${esc(famShort(p))}</button>`).join('')}<button class="${r.p === 'p0' ? 'on' : ''}" data-a="bfam:p0">Coach</button></div>` : ''}
+      ${k === 'yes' && (F.pickLv || (on && F.lvOpen)) ? `<div class="tf-lvpick"><b>Which level did they choose?</b>${pick('blv', LEVELS().map(([l, a]) => [l, l + (a ? ' · ' + fmt(a) : '')]), r.lv, {label: 'Level they chose', ph: 'Pick a level', dd: true})}</div>` : ''}`; }).join('')}</div>
+  ${coach && r.st ? `<label class="tf-lbl">Brought in by</label>${pick('bfam', S.players.map(p => [p.id, famShort(p)]).concat([['p0', 'Coach']]), r.p, {label: 'Brought in by', ph: 'Pick a family', dd: true})}` : ''}
   <button class="tf-cta alt" style="margin-top:16px" data-a="biz:${esc(n)}">Business details</button>`;
 }
 
@@ -1213,7 +1223,7 @@ const ADD_TYPES = ['Food','Health','Auto','Finance','Sports & fitness','Home ser
 function sheetAddBiz(){
   return `<h2>Add a business</h2><p class="tf-mu tf-sm" style="margin:0">Only the name is needed. The rest helps the family who asks them.</p>
   <label class="tf-lbl">Business name</label><input class="tf-in" placeholder="Business name" value="${esc(F.n || '')}" data-f="n" autofocus>
-  <label class="tf-lbl">Kind</label><div class="tf-chips">${ADD_TYPES.map(t => `<button class="${F.c === t ? 'on' : ''}" data-a="addc:${t}">${t}</button>`).join('')}</div>
+  <label class="tf-lbl">Kind</label>${pick('addc', ADD_TYPES.map(t => [t, t]), F.c, {label: 'Kind of business', ph: 'Pick a kind', dd: true})}
   <label class="tf-lbl">Address</label><input class="tf-in" placeholder="Street, town" value="${esc(F.a || '')}" data-f="a">
   <div class="tf-two"><div><label class="tf-lbl">Phone</label><input class="tf-in" inputmode="tel" placeholder="Optional" value="${esc(F.p || '')}" data-f="p"></div><div><label class="tf-lbl">Email</label><input class="tf-in" type="email" placeholder="Optional" value="${esc(F.e || '')}" data-f="e"></div></div>
   <label class="tf-lbl">Website</label><input class="tf-in" inputmode="url" placeholder="Optional" value="${esc(F.w || '')}" data-f="w">
@@ -1230,16 +1240,16 @@ const fgType = g => (FG.find(x => x[0] === g) || [g, g, 'Other'])[2];
 const FIND_KEY = 'bp-find-zip';
 const onList = n => bizAll().some(x => x.n.toLowerCase() === String(n).toLowerCase() && !bz(x.n).hid);
 function sheetFind(){
-  if (!TFX.net) return `<h2>Find businesses near you</h2><p class="tf-mu" style="margin:8px 0 0">This searches the team database, so it needs a real sign-in. Open Team Finance from the app while signed in as a coach.</p>`;
+  if (!TFX.net) return `<h2>Find sponsors near you</h2><p class="tf-mu" style="margin:8px 0 0">This searches the team database, so it needs a real sign-in. Open Team Finance from the app while signed in as a coach.</p>`;
   const R = F.by ? F.by[F.fg] : null, N = F.cnt || {}, total = Object.values(N).reduce((a, b) => a + b, 0);
   const all = F.fg === 'all' ? total : (N[F.fg] || 0), L = (R || []).slice(0, F.show || 40);
-  return `<h2>Find businesses near you</h2><p class="tf-mu tf-sm" style="margin:0">Local businesses that often sponsor youth teams. Tap <b>Add</b> to put one on your team’s list.</p>
+  return `<h2>Find sponsors near you</h2><p class="tf-mu tf-sm" style="margin:0">Local businesses that often sponsor youth teams. Tap <b>Add</b> to put one on your team’s list.</p>
   <div class="tf-two" style="margin-top:12px"><div><label class="tf-lbl" style="margin-top:0">Zip code</label><input class="tf-in" inputmode="numeric" maxlength="5" placeholder="48390" value="${esc(F.zip || '')}" data-f="zip"></div>
     <div><label class="tf-lbl" style="margin-top:0">Search (optional)</label><input class="tf-in" placeholder="pizza, dentist…" value="${esc(F.q || '')}" data-f="q"></div></div>
-  <label class="tf-lbl">How far</label><div class="tf-chips">${[5, 10, 15, 25].map(m => `<button class="${F.mi === m ? 'on' : ''}" data-a="fmi:${m}">${m} mi</button>`).join('')}</div>
+  <label class="tf-lbl">How far</label>${pick('fmi', [5, 10, 15, 25].map(m => [String(m), m + ' mi']), String(F.mi), {label: 'How far'})}
   <button class="tf-cta" style="margin-top:14px" data-a="fgo" ${F.busy ? 'disabled' : ''}>${F.busy ? 'Searching…' : `${ic('search')} Search`}</button>
   ${F.err ? `<div class="tf-empty" style="margin-top:12px">${esc(F.err)}</div>` : ''}
-  ${F.by ? `<div class="tf-chips tf-scroll" style="margin-top:14px"><button class="${F.fg === 'all' ? 'on' : ''}" data-a="ffg:all">All ${num(total)}</button>${FG.filter(g => N[g[0]]).map(g => `<button class="${F.fg === g[0] ? 'on' : ''}" data-a="ffg:${g[0]}">${g[1]} ${num(N[g[0]])}</button>`).join('')}</div>
+  ${F.by ? `${pick('ffg', [['all', 'All kinds · ' + num(total)]].concat(FG.filter(g => N[g[0]]).map(g => [g[0], g[1] + ' · ' + num(N[g[0]])])), F.fg, {label: 'Kind of business', dd: true, style: 'margin-top:14px'})}
     <p class="tf-mu tf-sm" style="margin:10px 2px">${num(all)} ${F.fg === 'all' ? '' : esc(fgName(F.fg).toLowerCase()) + ' '}${all === 1 ? 'business' : 'businesses'} within ${F.lastMi} mi of ${esc(F.lastZip)}, closest first${R && all > R.length ? `. Showing the closest ${num(R.length)}: ${F.fg === 'all' ? 'pick a kind above or search a name' : 'search a name or pick a smaller distance'} to see the rest.` : ''}</p>
     ${!R ? `<div class="tf-empty">Loading…</div>` : L.map(x => { const has = onList(x.name);
       return `<div class="tf-row tf-frow"><span class="tx"><b>${esc(x.name)}</b><small>${esc(x.kind || fgName(x.grp))} · ${esc(x.city || '')} · ${(+x.miles).toFixed(1)} mi</small>
@@ -1340,6 +1350,9 @@ function viewSeg(){
 function render(){
   if (TFX.wait){ $('#app').innerHTML = tfHead() + `<div class="tf-card tf-load" role="status">${TFX.wait === true ? 'Opening the team’s books…' : TFX.wait}</div>`; return; }
   if (S.view === 'parent' && !P(S.me)) S.me = (S.players[0] || {}).id || '';
+  if (!TFX.hd){ TFX.hd = 1; const h = (location.hash || '').slice(1);   /* Dec 20: the management pages open a tab directly */
+    if (['home', 'dues', 'camps', 'fams', 'spons'].includes(h)) S.tab = h;
+    if (h === 'biz' || h === 'find'){ S.tab = 'spons'; S.stab = 'biz'; if (h === 'find' && S.view === 'coach') setTimeout(() => openSheet('find')); } }
   saveTeam();
   const coach = S.view === 'coach', pub = S.view === 'public';
   if (pub){   // the shared link: businesses see only the sponsor page
@@ -1618,7 +1631,7 @@ function act0(a, el){
     case 'ffg': findGroup(v); break;
     case 'fmore': F.show = (F.show || 40) + 60; drawSheet(); break;
     case 'fadd': findAdd(v); break;
-    case 'addc': F.c = F.c === v ? '' : v; drawSheet(); break;
+    case 'addc': F.c = v; drawSheet(); break;
     case 'saveaddbiz': {
       const n = (F.n || '').trim(); if (!n) return toast('Type the business name');
       const known = bizAll().find(x => x.n.toLowerCase() === n.toLowerCase());
@@ -1683,6 +1696,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.pick){ act(t.dataset.pick + ':' + t.value, t); return; }
   if (t.dataset.f && t.type === 'checkbox') F[t.dataset.f] = t.checked;
   if (t.dataset.redraw){ F[t.dataset.f] = t.value; drawSheet(); return; }
   if (t.dataset.in === 'me'){ S.me = t.value; render(); }
