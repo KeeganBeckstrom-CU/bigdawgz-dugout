@@ -285,3 +285,7 @@ body.pv .sm-card{background:var(--pvs,#171522);font-family:Inter,system-ui,sans-
 .sm-tile.hot{border:1.5px solid var(--ta,#FFC93D);background:color-mix(in srgb,var(--ta,#FFC93D) 14%,color-mix(in srgb,var(--tp,#24406E) 55%,#120c20))}
 body.pv .sm-tile{background:var(--pvs,#171522);font-family:Inter,system-ui,sans-serif}
 .sm-tx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+/* Dec 20: Sibling on Roster and logins */
+.sm-sibpick{margin:8px 0 2px;padding:12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12)}
+.sm-sibpick label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.sm-sibpick .sm-two{margin-top:8px}
