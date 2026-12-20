@@ -251,10 +251,31 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
     var L = Object.keys(n).sort(function (a, b) { return n[b] - n[a] || (a < b ? -1 : 1); }).slice(0, 6);
     return (L.length >= 3 ? L : L.concat(['09:00', '16:30', '17:00', '18:00', '18:30', '19:00'].filter(function (x) { return L.indexOf(x) < 0; })).slice(0, 6)).sort();
   }
-  function timePick(key, v) {   /* Dec 17: any time, down to the minute (the phone's own time wheel) */
-    return '<div class="zc-tp"><input class="zc-time" type="time" step="60" data-ztime="' + key + '" value="' + E(v || '') + '" aria-label="Time">' +
-      (v ? '<span class="zc-tshow">' + clock(v) + '</span>' : '<span class="zc-tshow dim">Tap to pick a time</span>') + '</div>';
+  /* Dec 20: hour and minute dropdowns plus an AM/PM bar. The phone's time wheel over the box was too touchy
+     (any touch opened it, and every spin saved and redrew the sheet). */
+  function timePick(key, v) {
+    var m = /^(\d{1,2}):(\d{2})/.exec(v || ''), h24 = m ? +m[1] : -1, mi = m ? +m[2] : 0, pm = h24 >= 12, h12 = h24 < 0 ? 0 : (h24 % 12 || 12);
+    var mins = []; for (var i = 0; i < 60; i += 5) mins.push(i); if (m && mins.indexOf(mi) < 0) { mins.push(mi); mins.sort(function (a, b) { return a - b; }); }
+    var o = function (val, txt, on) { return '<option value="' + val + '"' + (on ? ' selected' : '') + '>' + txt + '</option>'; };
+    return '<div class="zc-tp2" data-tkey="' + key + '">' +
+      '<div class="zc-tsel"><select data-tpart="h" aria-label="Hour">' + (h12 ? '' : o('', 'Hour', true)) + [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function (h) { return o(h, h, h === h12); }).join('') + '</select></div>' +
+      '<span class="zc-tcolon">:</span>' +
+      '<div class="zc-tsel"><select data-tpart="m" aria-label="Minutes">' + mins.map(function (x) { return o(x, (x < 10 ? '0' : '') + x, x === mi); }).join('') + '</select></div>' +
+      '<div class="zc-tap" role="group" aria-label="AM or PM"><button type="button" data-tap="am" class="' + (h12 && !pm ? 'on' : '') + '">AM</button><button type="button" data-tap="pm" class="' + (h12 && pm ? 'on' : '') + '">PM</button></div></div>';
   }
+  function tpRead(box, ampm) {
+    var h = +(box.querySelector('[data-tpart="h"]') || {}).value || 0, mi = +(box.querySelector('[data-tpart="m"]') || {}).value || 0;
+    var pm = ampm ? ampm === 'pm' : (box.querySelector('[data-tap="pm"].on') ? true : box.querySelector('[data-tap="am"].on') ? false : h >= 1 && h <= 9);   /* no pick yet: 1-9 means afternoon (practice time) */
+    if (!h) return null;
+    var h24 = (h % 12) + (pm ? 12 : 0);
+    return (h24 < 10 ? '0' : '') + h24 + ':' + (mi < 10 ? '0' : '') + mi;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.zc-tp2 [data-tap]'); if (!b) return; e.preventDefault();
+    var box = b.closest('.zc-tp2'), t = tpRead(box, b.dataset.tap);
+    if (!t) { box.querySelectorAll('[data-tap]').forEach(function (x) { x.classList.toggle('on', x === b); }); return; }
+    if (canEdit()) setTime(box.dataset.tkey, t);
+  });
   /* --- type to find any drill (and, for homework, any Film Room video) --- */
   function findItems(kind, q) {
     q = String(q || '').trim().toLowerCase(); if (!q) return [];
@@ -830,6 +851,7 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
       draw(); return;
     }
     if (ds.ztime) { if (canEdit()) setTime(ds.ztime, v); return; }
+    if (ds.tpart) { var box = el.closest('.zc-tp2'), t = box && tpRead(box); if (t && canEdit()) setTime(box.dataset.tkey, t); return; }
     if (ds.zn || ds.zh || ds.zs) return;
     if (ds.ze) { draw(); return; }
     if (ds.zl) { CC.hd[ds.zl] = v; draw(); return; }

@@ -338,3 +338,13 @@ html.paint #zcsheet .zc-find input[type=search]{border:0!important;background:no
 .zc-mini{min-height:36px}
 
 .zc-out{color:#ffb0a8;font-weight:700}
+/* Dec 20: time = hour and minute dropdowns + an AM/PM bar */
+.zc-tp2{display:flex;align-items:center;gap:6px}
+.zc-tsel{position:relative;flex:1;min-width:0}
+.zc-tsel select{-webkit-appearance:none;appearance:none;width:100%;min-height:52px;padding:0 28px 0 14px;border-radius:14px;border:1.5px solid rgba(255,211,90,.45);background:rgba(0,0,0,.28);color:#fff4dc;font:700 20px Fredoka,system-ui,sans-serif}
+.zc-tsel::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;border:solid #FFD35A;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.zc-tsel select option{background:#2a1406;color:#fff4dc}
+.zc-tcolon{font:700 22px Fredoka,system-ui,sans-serif;color:#fff4dc}
+.zc-tap{flex:none;display:flex;gap:3px;padding:3px;border-radius:14px;background:rgba(0,0,0,.28);border:1.5px solid rgba(255,211,90,.25)}
+.zc-tap button{min-width:48px;min-height:44px;border:0;border-radius:11px;background:transparent;color:#fff4dc;font:700 15px Fredoka,system-ui,sans-serif;cursor:pointer}
+.zc-tap button.on{background:#FFD35A;color:#2c1608}

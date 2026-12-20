@@ -307,7 +307,7 @@
       var kid = function (id) { return (q.L.filter(function (p) { return p.id === id; })[0] || {}).n || 'a player'; };
       var card = function (b, sm, btns) { return '<div class="sm-req"><span><b>' + b + '</b>' + (sm ? '<small>' + sm + '</small>' : '') + '</span><div>' + btns + '</div></div>'; };
       var yesno = function (yes, no) { return '<button type="button" class="sm-ok" data-a="' + yes + '">Approve</button><button type="button" class="sm-no" data-a="' + no + '">Deny</button>'; };
-      var h = title('Team requests', 'zmore', n ? n + ' waiting on you' : 'All caught up') +
+      var h = title('Team requests', 'zteam', n ? n + ' waiting on you' : 'All caught up') +
         '<button type="button" class="sm-refresh" data-zr="refresh"' + (REQ.busy ? ' disabled' : '') + '>' + (REQ.busy ? 'Checking…' : '↻ Refresh') + '</button>' +
         (REQ.t ? '<p class="sm-upd">Checked ' + new Date(REQ.t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '</p>' : '');
       if (!n) return h + '<div class="sm-none">Nobody is waiting. New requests show up here when you tap Refresh.</div>';
@@ -381,7 +381,7 @@
     var X = { staff: null, sbusy: false, serr: '', rm: '', fnew: false };
     function realNet() { return safe(function () { return !!(NET && TOK) && !S.peek; }, false); }
     /* the team's settings that ride along with the rest of the team (the coach saves them; every phone reads them) */
-    var XKEYS = ['forms', 'scrDef'];
+    var XKEYS = ['forms', 'scrDef', 'tourn'];
     if (typeof teamDoc === 'function') { var _td = teamDoc; teamDoc = function () { var d = _td.apply(this, arguments); XKEYS.forEach(function (k) { d[k] = S[k] || null; }); return d; }; }
     if (typeof teamDocOf === 'function') { var _tdo = teamDocOf; teamDocOf = function (b) { var d = _tdo.apply(this, arguments); XKEYS.forEach(function (k) { d[k] = (b && b[k]) || null; }); return d; }; }
     if (typeof applyServer === 'function') { var _as = applyServer; applyServer = function (r) { var x = _as.apply(this, arguments); try { var T = (r && r.team) || {}; XKEYS.forEach(function (k) { S[k] = T[k] || null; }); } catch (e) {} return x; }; }
@@ -641,6 +641,7 @@
       if (view === 'live') liveAuto(r);
       try { if (S.peek && S.who === 'parent') sessionStorage.setItem('tf-preview', String((S.kids || [])[0] || '1')); else sessionStorage.removeItem('tf-preview'); } catch (x) {}   /* Team Finance shows one family's view in a coach's parent preview */
       if (view === 'sched' && (r === 'parent' || r === 'player')) rsvpSched(m, r);
+      if (view === 'sched' && (r === 'parent' || r === 'player')) safe(function () { tournSec(m, false); });
       if (r) rsvpLoad();
       if (r === 'player') { if (view === 'home') playerToday(m); else if (view === 'me') playerMe(m); else if (view === 'locker') m.classList.add('sm-lock'); }
       if (r === 'parent') { if (view === 'fam') parentHome(m); else if (view === 'money') parentPay(m); else if (view === 'acct') parentAcct(m); }
@@ -783,7 +784,8 @@
       var chips = group ? '<div class="sm-chips">' + [['players', 'Progress'], ['hw', 'Homework'], ['act', 'Activity']].map(function (x) { return '<button type="button" data-sm="ct:' + x[0] + '" class="' + (c === x[0] || (c === 'watch' && x[0] === 'act') ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' : '';
       var h = document.createElement('div'); h.innerHTML = title(CTN[c] || 'Team', c === 'cal' ? '' : group || c === 'master' || c === 'meet' ? 'zteam' : 'zmore') + chips; m.prepend(h);
       if (c === 'players') { drop(m, '.zcstats'); drop(m, '[data-a="bpvopen"]'); var sib = kid(m, '.zsib'); if (sib) { var f = fold('sib', 'Brothers and sisters', [sib]); m.append(f); } $$(':scope > h3.sec, :scope > .nudges', m).forEach(function (x) { if (x.className === 'nudges' || /nudge/i.test(x.textContent)) x.remove(); }); }
-      if (c === 'master') safe(function () { sibRoster(m); });
+      if (c === 'cal') safe(function () { tournSec(m, true); });
+      if (c === 'master') { safe(function () { sibRoster(m); }); safe(function () { linkRoster(m); }); safe(function () { linkLogins(m); }); }
       if (c === 'settings') $$(':scope > h3.sec', m).forEach(function (s) {
         if (/Schedule/.test(s.textContent)) { var n = s.nextElementSibling; if (n && n.classList.contains('form')) n.replaceWith(el(row({ img: 'scoreboard', t: 'Edit the schedule', s: 'Games and practices are on the Calendar', go: 'ct:cal' }))); }
       });
@@ -817,6 +819,92 @@
       if (k === 'no') { SIBO = ''; render(); }
       if (k === 'yes') { var of = (document.getElementById('sm-sibof') || {}).value || ''; SIBO = ''; window.zSetSib(id, true, of); }
       if (k === 'back') { window.zSetSib(id, false); }
+    }, true);
+    /* ---- Dec 20: match parents and players right in Roster and logins ----
+       Uses the coach's own link / unlink (dz_admin), the same thing Team requests' Approve does. */
+    var KLO = '', PLO = '';
+    function acctList() { return safe(accts, []) || []; }
+    function linkList() { return safe(links, []) || []; }
+    function rosterPl() { return (S.players || []).filter(function (p) { return !p.tmp; }); }
+    function plName(id) { var p = (S.players || []).filter(function (x) { return String(x.id) === String(id); })[0]; return p ? String(p.n) : 'a player'; }
+    function linkRoster(m) {
+      var par = acctList().filter(function (a) { return a.role === 'parent'; }), L = linkList();
+      $$('.mf:not(.sm-sibrow)', m).forEach(function (row) {
+        var b = $1('[data-a^="xped:"]', row); if (!b || $1('.sm-kadd', row)) return; var kid = b.dataset.a.slice(5);
+        var line = $$('.mfl', row).filter(function (l) { return /Parents/i.test(($1('.mft', l) || {}).textContent || ''); })[0]; if (!line) return;
+        var have = L.filter(function (l) { return String(l.kid) === kid; }).map(function (l) { return String(l.parent); });
+        var free = par.filter(function (a) { return have.indexOf(String(a.id)) < 0; });
+        line.insertAdjacentHTML('beforeend', KLO === kid ? '' : '<button type="button" class="lnk sm-kadd" data-zpl="kopen:' + E(kid) + '">+ Add a parent</button>');
+        if (KLO === kid) line.insertAdjacentHTML('afterend', '<div class="sm-sibpick sm-kadd">' + (free.length ? '<label for="sm-kp">Which parent is ' + E(plName(kid).split(' ')[0]) + '\u2019s?</label><div class="sm-dd"><select id="sm-kp"><option value="">Pick a parent\u2026</option>' + free.map(function (a) { return '<option value="' + E(a.id) + '">' + E(a.name) + (a.email ? ' \u00b7 ' + E(a.email) : '') + '</option>'; }).join('') + '</select></div>' +
+          '<div class="sm-two"><button type="button" class="cta sm" data-zpl="kgo:' + E(kid) + '">Link them</button><button type="button" class="ghost sm" data-zpl="close:">Cancel</button></div>' : '<p class="sm-fine">Every parent on the team is already linked to this player. A parent shows here once they make an account and join the team.</p><button type="button" class="ghost sm" data-zpl="close:">Close</button>') + '</div>');
+      });
+    }
+    function linkLogins(m) {
+      var box = $1('#mfl', m); if (!box) return;
+      var L = linkList(), R = rosterPl();
+      $$('.acc', box).forEach(function (acc) {
+        var sel = $1('select.mfrole', acc); if (!sel || sel.value !== 'parent' || $1('.sm-plink', acc)) return; var pid = sel.dataset.uid;
+        var mine = L.filter(function (l) { return String(l.parent) === String(pid); }), free = R.filter(function (p) { return !mine.some(function (l) { return String(l.kid) === String(p.id); }); });
+        var h = '<div class="sm-plink' + (mine.length ? '' : ' none') + '"><span class="mft">Their players</span>' +
+          (mine.length ? mine.map(function (l) { return '<span class="pchip">' + E(plName(l.kid)) + (l.status === 'pending' ? ' (waiting)' : '') + '<button aria-label="Unlink ' + E(plName(l.kid)) + '" data-a="xunl:' + E(pid) + ':' + E(l.kid) + '">\u2715</button></span>'; }).join('') : '<span class="sm-nolink">Not linked to a player yet</span>') +
+          (PLO === pid ? '' : '<button type="button" class="lnk" data-zpl="popen:' + E(pid) + '">' + (mine.length ? '+ Link another player' : '+ Link to a player') + '</button>') + '</div>';
+        if (PLO === pid) h += '<div class="sm-sibpick">' + (free.length ? '<label for="sm-pp">Which player is theirs?</label><div class="sm-dd"><select id="sm-pp"><option value="">Pick a player\u2026</option>' + free.map(function (p) { return '<option value="' + E(p.id) + '">' + E(p.n) + (p.num ? ' #' + E(p.num) : '') + '</option>'; }).join('') + '</select></div>' +
+          '<div class="sm-two"><button type="button" class="cta sm" data-zpl="pgo:' + E(pid) + '">Link them</button><button type="button" class="ghost sm" data-zpl="close:">Cancel</button></div>' : '<p class="sm-fine">They\u2019re linked to every player on the roster.</p><button type="button" class="ghost sm" data-zpl="close:">Close</button>') + '</div>';
+        $1('.acch', acc).insertAdjacentHTML('afterend', h);
+      });
+    }
+    document.addEventListener('input', function (e) { if (e.target && e.target.id === 'mq') setTimeout(function () { var m = $1('#app > main'); if (m) safe(function () { linkLogins(m); }); }, 80); });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-zpl]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+      var a = b.dataset.zpl.split(':'), k = a[0], id = a.slice(1).join(':');
+      if (k === 'kopen') { KLO = id; PLO = ''; render(); var s1 = document.getElementById('sm-kp'); if (s1) s1.scrollIntoView({ block: 'center' }); return; }
+      if (k === 'popen') { PLO = id; KLO = ''; render(); var s2 = document.getElementById('sm-pp'); if (s2) s2.scrollIntoView({ block: 'center' }); return; }
+      if (k === 'close') { KLO = ''; PLO = ''; render(); return; }
+      var par = k === 'kgo' ? (document.getElementById('sm-kp') || {}).value : id, kid = k === 'kgo' ? id : (document.getElementById('sm-pp') || {}).value;
+      if (!par || !kid) { toast(k === 'kgo' ? 'Pick a parent first' : 'Pick a player first'); return; }
+      KLO = ''; PLO = '';
+      xcall('dz_admin', { p_action: 'link', p_uid: par, p_val: kid }, 'Linked. They now see ' + plName(kid).split(' ')[0] + ' in the app.');
+    }, true);
+    /* ---- Dec 20: Tournaments on the calendar. Until the coach adds one: someone building a wall, "In progress" ---- */
+    var TN = { open: false, del: '' };
+    var WALL = '<svg class="sm-wall" viewBox="0 0 240 150" role="img" aria-label="Someone building a brick wall"><g fill="none" stroke-linejoin="round">' +
+      '<path d="M18 132h204" stroke="#FFD35A" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>' +
+      [[0, 0], [1, 0], [2, 0], [3, 0], [0.5, 1], [1.5, 1], [2.5, 1], [0, 2], [1, 2]].map(function (b) { var x = 28 + b[0] * 34, y = 112 - b[1] * 18; return '<rect x="' + x + '" y="' + y + '" width="32" height="16" rx="3" fill="#C8553D" stroke="#7A2E1F" stroke-width="2"/>'; }).join('') +
+      '<rect class="sm-wall-b" x="62" y="76" width="32" height="16" rx="3" fill="#C8553D" stroke="#7A2E1F" stroke-width="2"/>' +
+      '<g class="sm-wall-guy"><circle cx="178" cy="54" r="11" fill="#F2C9A0" stroke="#5A3A22" stroke-width="2"/>' +
+      '<path d="M165 50a13 13 0 0 1 26 0z" fill="#FFD35A" stroke="#8A6A10" stroke-width="2"/><path d="M163 50h30" stroke="#8A6A10" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M178 66v34" stroke="#3B6FD4" stroke-width="12" stroke-linecap="round"/><path d="M174 100l-8 30M182 100l8 30" stroke="#2A3550" stroke-width="7" stroke-linecap="round"/>' +
+      '<path class="sm-wall-arm" d="M176 74l-24 10" stroke="#3B6FD4" stroke-width="6" stroke-linecap="round"/><path class="sm-wall-arm" d="M152 84l-12-6" stroke="#9AA3B5" stroke-width="5" stroke-linecap="round"/></g></g></svg>';
+    function tournSec(m, coach) {
+      if ($1('.sm-tourn', m)) return;
+      var T = (S.tourn || []).slice().sort(function (a, b) { return a.s.localeCompare(b.s); }), t = today();
+      var up = T.filter(function (x) { return (x.e || x.s) >= t; }), past = T.filter(function (x) { return (x.e || x.s) < t; }).reverse();
+      var when = function (x) { return nice(x.s) + (x.e && x.e !== x.s ? ' \u2013 ' + nice(x.e) : ''); };
+      var card = function (x) { return '<div class="sm-tcard"><div><b>' + E(x.n) + '</b><small>' + when(x) + (x.at ? ' \u00b7 ' + E(x.at) : '') + '</small>' + (x.note ? '<p>' + E(x.note) + '</p>' : '') + '</div>' +
+        (coach ? '<button type="button" class="lnk" data-ztn="del:' + E(x.id) + '">' + (TN.del === x.id ? 'Tap again to delete' : 'Delete') + '</button>' : '') + '</div>'; };
+      var h = '<section class="sm-tourn" aria-label="Tournaments"><h2 class="sm-sec">\uD83C\uDFC6 Tournaments</h2>';
+      if (!T.length) h += '<div class="sm-tempty">' + WALL + '<b>In progress</b><small>' + (coach ? 'Add your team\u2019s tournaments and every family sees them here.' : 'Your coach is building the tournament schedule.') + '</small></div>';
+      else h += (up.length ? up.map(card).join('') : '<p class="sm-fine">No tournaments coming up.</p>') + (past.length ? '<details class="sm-det"><summary>Past tournaments (' + past.length + ')</summary>' + past.map(card).join('') + '</details>' : '');
+      if (coach) h += TN.open ? '<div class="sm-card" style="margin-top:10px"><label class="sm-lbl" for="tn_n">Tournament</label><input id="tn_n" maxlength="60" placeholder="Summer Slam">' +
+          '<div class="sm-two"><div><label class="sm-lbl" for="tn_s">Starts</label><input id="tn_s" type="date" value="' + t + '"></div><div><label class="sm-lbl" for="tn_e">Ends</label><input id="tn_e" type="date"></div></div>' +
+          '<label class="sm-lbl" for="tn_a">Where</label><input id="tn_a" maxlength="80" placeholder="Park or complex"><label class="sm-lbl" for="tn_x">Note for families</label><input id="tn_x" maxlength="140" placeholder="Hotel block, check-in time\u2026">' +
+          '<div class="sm-two" style="margin-top:12px"><button type="button" class="cta" data-ztn="save:">Add tournament</button><button type="button" class="ghost" data-ztn="cancel:">Cancel</button></div></div>'
+        : '<button type="button" class="cta" style="margin-top:10px" data-ztn="open:">\uFF0B Add a tournament</button>';
+      m.insertAdjacentHTML(coach ? 'beforeend' : 'beforeend', h + '</section>');
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-ztn]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+      if (S.peek) { toast('This is a preview. Nothing is saved.'); return; }
+      var a = b.dataset.ztn.split(':'), k = a[0], id = a.slice(1).join(':');
+      if (k === 'open') { TN.open = true; render(); var i = document.getElementById('tn_n'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } return; }
+      if (k === 'cancel') { TN.open = false; render(); return; }
+      if (k === 'del') { if (TN.del !== id) { TN.del = id; render(); return; } S.tourn = (S.tourn || []).filter(function (x) { return x.id !== id; }); TN.del = ''; save(); toast('Tournament deleted'); render(); return; }
+      if (k === 'save') {
+        var v = function (x) { return ((document.getElementById(x) || {}).value || '').trim(); }, n = v('tn_n'), st = v('tn_s'), en = v('tn_e');
+        if (!n) { toast('Give it a name'); return; } if (!st) { toast('Pick the start date'); return; } if (en && en < st) en = st;
+        S.tourn = (S.tourn || []).concat([{ id: 't' + Date.now().toString(36), n: n.slice(0, 60), s: st, e: en || st, at: v('tn_a').slice(0, 80), note: v('tn_x').slice(0, 140) }]);
+        TN.open = false; save(); toast('Added. Families see it on their Schedule.'); render();
+      }
     }, true);
     var VR = 0;
     function oneVideo() {
