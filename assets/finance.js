@@ -821,8 +821,8 @@ function bizTab(){
   const cats = ['All', ...new Set(bizAll().map(x => x.c))];
   if (!bizAll().length) return `<div class="tf-card tf-hero"><div class="tf-kick">Businesses to ask</div><div class="tf-big" style="font-size:26px">Build your sponsor list</div>
     <p class="tf-mu" style="margin:6px 0 14px">Add the local businesses your families could ask: restaurants, dentists, car dealers, gyms, anyone who’d want to be seen by your team’s families. Everyone on the team sees the list, so no one gets asked twice.</p>
-    <button class="tf-cta" data-a="addbiz">${ic('plus')} Add a business</button></div>`;
-  return `<button class="tf-cta sm" style="margin-bottom:12px" data-a="addbiz">${ic('plus', 16)} Add a business</button>
+    ${coach ? `<button class="tf-cta" data-a="find">${ic('search')} Find businesses near you</button><button class="tf-cta alt" style="margin-top:8px" data-a="addbiz">${ic('plus')} Add a business by hand</button>` : `<button class="tf-cta" data-a="addbiz">${ic('plus')} Add a business</button>`}</div>`;
+  return `${coach ? `<div class="tf-two" style="margin-bottom:12px"><button class="tf-cta sm" data-a="find">${ic('search', 16)} Find businesses</button><button class="tf-cta sm alt" data-a="addbiz">${ic('plus', 16)} Add by hand</button></div>` : `<button class="tf-cta sm" style="margin-bottom:12px" data-a="addbiz">${ic('plus', 16)} Add a business</button>`}
   <div class="tf-seg tf-phseg">${tabs.map(([k, n]) => `<button class="${f.st === k ? 'on' : ''}" data-a="bst:${k}">${n}<small>${stCount(k)}</small></button>`).join('')}</div>
     <input class="tf-in" type="search" placeholder="Search businesses" value="${esc(f.q)}" data-in="bq" style="margin:10px 0 8px">
     <div class="tf-chips tf-scroll">${cats.map(c => `<button class="${f.cat === c ? 'on' : ''}" data-a="bcat:${esc(c)}">${esc(c)}</button>`).join('')}</div>
@@ -1222,6 +1222,67 @@ function sheetAddBiz(){
   <button class="tf-cta" data-a="saveaddbiz">Add business</button>`;
 }
 
+/* ---- Find businesses near you: searches the business list in the team database (dz_biz_near) ---- */
+const FG = [['food', 'Restaurants & treats', 'Food'], ['health', 'Kid & sports health', 'Health'], ['sports', 'Sports & fitness', 'Sports & fitness'], ['auto', 'Auto', 'Auto'],
+  ['home', 'Home services', 'Home services'], ['realty', 'Real estate', 'Real estate'], ['insure', 'Insurance', 'Insurance'], ['bank', 'Banks & credit unions', 'Finance'], ['fun', 'Family fun', 'Family fun']];
+const fgName = g => (FG.find(x => x[0] === g) || [g, g, 'Other'])[1];
+const fgType = g => (FG.find(x => x[0] === g) || [g, g, 'Other'])[2];
+const FIND_KEY = 'bp-find-zip';
+const onList = n => bizAll().some(x => x.n.toLowerCase() === String(n).toLowerCase() && !bz(x.n).hid);
+function sheetFind(){
+  if (!TFX.net) return `<h2>Find businesses near you</h2><p class="tf-mu" style="margin:8px 0 0">This searches the team database, so it needs a real sign-in. Open Team Finance from the app while signed in as a coach.</p>`;
+  const R = F.by ? F.by[F.fg] : null, N = F.cnt || {}, total = Object.values(N).reduce((a, b) => a + b, 0);
+  const all = F.fg === 'all' ? total : (N[F.fg] || 0), L = (R || []).slice(0, F.show || 40);
+  return `<h2>Find businesses near you</h2><p class="tf-mu tf-sm" style="margin:0">Local businesses that often sponsor youth teams. Tap <b>Add</b> to put one on your team’s list.</p>
+  <div class="tf-two" style="margin-top:12px"><div><label class="tf-lbl" style="margin-top:0">Zip code</label><input class="tf-in" inputmode="numeric" maxlength="5" placeholder="48390" value="${esc(F.zip || '')}" data-f="zip"></div>
+    <div><label class="tf-lbl" style="margin-top:0">Search (optional)</label><input class="tf-in" placeholder="pizza, dentist…" value="${esc(F.q || '')}" data-f="q"></div></div>
+  <label class="tf-lbl">How far</label><div class="tf-chips">${[5, 10, 15, 25].map(m => `<button class="${F.mi === m ? 'on' : ''}" data-a="fmi:${m}">${m} mi</button>`).join('')}</div>
+  <button class="tf-cta" style="margin-top:14px" data-a="fgo" ${F.busy ? 'disabled' : ''}>${F.busy ? 'Searching…' : `${ic('search')} Search`}</button>
+  ${F.err ? `<div class="tf-empty" style="margin-top:12px">${esc(F.err)}</div>` : ''}
+  ${F.by ? `<div class="tf-chips tf-scroll" style="margin-top:14px"><button class="${F.fg === 'all' ? 'on' : ''}" data-a="ffg:all">All ${num(total)}</button>${FG.filter(g => N[g[0]]).map(g => `<button class="${F.fg === g[0] ? 'on' : ''}" data-a="ffg:${g[0]}">${g[1]} ${num(N[g[0]])}</button>`).join('')}</div>
+    <p class="tf-mu tf-sm" style="margin:10px 2px">${num(all)} ${F.fg === 'all' ? '' : esc(fgName(F.fg).toLowerCase()) + ' '}${all === 1 ? 'business' : 'businesses'} within ${F.lastMi} mi of ${esc(F.lastZip)}, closest first${R && all > R.length ? `. Showing the closest ${num(R.length)}: ${F.fg === 'all' ? 'pick a kind above or search a name' : 'search a name or pick a smaller distance'} to see the rest.` : ''}</p>
+    ${!R ? `<div class="tf-empty">Loading…</div>` : L.map(x => { const has = onList(x.name);
+      return `<div class="tf-row tf-frow"><span class="tx"><b>${esc(x.name)}</b><small>${esc(x.kind || fgName(x.grp))} · ${esc(x.city || '')} · ${(+x.miles).toFixed(1)} mi</small>
+        <small class="tf-fhas">${[x.phone ? 'Phone' : '', x.email ? 'Email' : '', x.web ? 'Website' : ''].filter(Boolean).join(' · ') || 'No contact info listed'}</small></span>
+        ${has ? `<span class="tf-fon">${ic('check', 14)} On list</span>` : `<button class="tf-fadd" data-a="fadd:${esc(x.id)}">${ic('plus', 15)} Add</button>`}</div>`; }).join('') || `<div class="tf-empty">Nothing here. Try a bigger distance or another search.</div>`}
+    ${R && R.length > L.length ? `<button class="tf-cta alt" style="margin-top:10px" data-a="fmore">Show more (${num(R.length - L.length)} left)</button>` : ''}
+    <p class="tf-note">From Overture Maps, a free public map of businesses. Some listings are out of date, so check before you stop in.</p>` : ''}`;
+}
+const num = n => Number(n || 0).toLocaleString('en-US');
+const findErr = e => { const m = String(e && e.message || '');
+  return /unknown_zip/.test(m) ? 'We don’t have businesses for that zip yet. Michigan is loaded so far.' : /coaches_only|signed_out/.test(m) ? 'Only a signed-in coach can search. Try signing in again.' : /dz_biz_count|schema cache|PGRST202/.test(m) ? 'The business finder isn’t finished setting up. Try again in a bit.' : 'Couldn’t reach the team database. Check your connection and try again.'; };
+async function findGo(){
+  const z = String(F.zip || '').replace(/\D/g, '').slice(0, 5);
+  if (z.length !== 5) return toast('Type a 5-digit zip code');
+  F.busy = true; F.err = ''; drawSheet();
+  const q = (F.q || '').trim() || null;
+  try {
+    const [cnt, res] = await Promise.all([tfRpc('dz_biz_count', {p_zip: z, p_miles: F.mi, p_q: q}), tfRpc('dz_biz_near', {p_zip: z, p_miles: F.mi, p_groups: null, p_q: q, p_limit: 1000})]);
+    F.cnt = {}; (cnt || []).forEach(r => F.cnt[r.grp] = +r.n);
+    F.by = {all: Array.isArray(res) ? res : []}; F.fg = 'all'; F.show = 40; F.lastZip = z; F.lastMi = F.mi; F.lastQ = q;
+    try { localStorage.setItem(FIND_KEY, z); } catch (e) {}
+  } catch (e) { F.err = findErr(e); F.by = null; F.cnt = null; }
+  F.busy = false; if (S.sheet && S.sheet.kind === 'find') drawSheet();
+}
+async function findGroup(g){
+  F.fg = g; F.show = 40; drawSheet();
+  if (!F.by || F.by[g]) return;
+  try {
+    const r = await tfRpc('dz_biz_near', {p_zip: F.lastZip, p_miles: F.lastMi, p_groups: [g], p_q: F.lastQ, p_limit: 1000});
+    F.by[g] = Array.isArray(r) ? r : [];
+  } catch (e) { F.err = findErr(e); F.by[g] = []; }
+  if (S.sheet && S.sheet.kind === 'find') drawSheet();
+}
+function findAdd(id){
+  const x = Object.values(F.by || {}).flat().find(r => r.id === id); if (!x) return;
+  if (onList(x.name)) return toast('Already on your list');
+  const w = String(x.web || '').trim(), a = [x.addr, x.city].filter(Boolean).join(', ');
+  const known = bizAll().find(b => b.n.toLowerCase() === x.name.toLowerCase());
+  if (!known) S.found = (S.found || []).concat([{n: x.name, c: fgType(x.grp), t: '', mi: +x.miles || 99, from: F.lastZip, a, p: x.phone || '', e: /@/.test(x.email || '') ? x.email : '', w: w ? (/^https?:\/\//i.test(w) ? w : 'https://' + w) : '', h: '', fb: '', ig: '', ct: '', g: '', note: '', why: x.kind ? x.kind.charAt(0).toUpperCase() + x.kind.slice(1) : '', src: 'overture:' + x.id}]);
+  setBiz(known ? known.n : x.name, {hid: false});
+  drawSheet(); render(); toast(x.name + ' added to To ask');
+}
+
 function sheetPage(){
   const pg = F;
   return `<h2>Edit sponsor page</h2><p class="tf-mu tf-sm" style="margin:0">Changes show on the public link right away.</p>
@@ -1254,6 +1315,7 @@ function openSheet(kind, arg){
   if (kind === 'newcamp') Object.assign(F, arg ? JSON.parse(JSON.stringify(C(arg))) : {kind: 'event', lead: S.view === 'parent' ? S.me : 'p0', board: S.view !== 'parent'});
   if (kind === 'newspon') Object.assign(F, {lv: 'Single', paid: true});
   if (kind === 'addbiz') F.ask = true;
+  if (kind === 'find'){ let z = ''; try { z = localStorage.getItem(FIND_KEY) || ''; } catch (e) {} Object.assign(F, {zip: z, mi: 10, fg: 'all', show: 40}); }
   if (kind === 'goal') Object.assign(F, {teamName: S.teamName, payHow: S.payHow || ''}, S.trip, {tbd: !!S.trip.tbd});
   if (kind === 'log' && !F.k) F.k = 'fund';
   if (kind === 'page') Object.assign(F, JSON.parse(JSON.stringify(S.page)));
@@ -1262,7 +1324,7 @@ function openSheet(kind, arg){
 function drawSheet(){
   const s = S.sheet, el = $('#sheet');
   if (!s){ el.innerHTML = ''; return; }
-  const body = s.kind === 'log' ? sheetLog() : s.kind === 'camp' ? sheetCamp(C(s.arg)) : s.kind === 'fam' ? sheetFam(s.arg) : s.kind === 'newcamp' ? sheetNewCamp() : s.kind === 'page' ? sheetPage() : s.kind === 'biz' ? sheetBiz(s.arg) : s.kind === 'prog' ? sheetProg(s.arg) : s.kind === 'addfam' ? sheetAddFam() : s.kind === 'goal' ? sheetGoal() : s.kind === 'plan' ? sheetPlan() : s.kind === 'kid' ? sheetKid() : s.kind === 'ledger' ? sheetLedger() : s.kind === 'hist' ? sheetHist() : s.kind === 'season' ? sheetSeason() : s.kind === 'stmt' ? sheetStmt(s.arg) :  s.kind === 'tx' ? sheetTx() : s.kind === 'pick' ? sheetPick() : s.kind === 'venmo' ? sheetVenmo() : s.kind === 'addbiz' ? sheetAddBiz() : sheetNewSpon();
+  const body = s.kind === 'log' ? sheetLog() : s.kind === 'camp' ? sheetCamp(C(s.arg)) : s.kind === 'fam' ? sheetFam(s.arg) : s.kind === 'newcamp' ? sheetNewCamp() : s.kind === 'page' ? sheetPage() : s.kind === 'biz' ? sheetBiz(s.arg) : s.kind === 'prog' ? sheetProg(s.arg) : s.kind === 'addfam' ? sheetAddFam() : s.kind === 'goal' ? sheetGoal() : s.kind === 'plan' ? sheetPlan() : s.kind === 'kid' ? sheetKid() : s.kind === 'ledger' ? sheetLedger() : s.kind === 'hist' ? sheetHist() : s.kind === 'season' ? sheetSeason() : s.kind === 'stmt' ? sheetStmt(s.arg) :  s.kind === 'tx' ? sheetTx() : s.kind === 'pick' ? sheetPick() : s.kind === 'venmo' ? sheetVenmo() : s.kind === 'addbiz' ? sheetAddBiz() : s.kind === 'find' ? sheetFind() : sheetNewSpon();
   const old = el.querySelector('.tf-sheet'), keep = old?.scrollTop || 0;
   el.innerHTML = `<div class="tf-scrim${old ? ' still' : ''}" data-a="close"><div class="tf-sheet" role="dialog" aria-modal="true"><div class="tf-grab"></div><button class="tf-x" data-a="close" aria-label="Close">✕</button>${body}</div></div>`;
   el.querySelector('.tf-sheet').scrollTop = keep;
@@ -1550,6 +1612,12 @@ function act0(a, el){
     case 'bsort': S.bf.sort = v; render(); break;
     case 'biz': openSheet('biz', v); break;
     case 'addbiz': openSheet('addbiz'); break;
+    case 'find': openSheet('find'); break;
+    case 'fmi': F.mi = +v; drawSheet(); break;
+    case 'fgo': findGo(); break;
+    case 'ffg': findGroup(v); break;
+    case 'fmore': F.show = (F.show || 40) + 60; drawSheet(); break;
+    case 'fadd': findAdd(v); break;
     case 'addc': F.c = F.c === v ? '' : v; drawSheet(); break;
     case 'saveaddbiz': {
       const n = (F.n || '').trim(); if (!n) return toast('Type the business name');
@@ -1629,6 +1697,7 @@ document.addEventListener('change', e => {
   if (t.dataset.in && t.dataset.in.startsWith('ecamp:')){ const hb = moneySnap(); setTimeout(() => logChange(hb, 'Moved a payment to another campaign')); const e = S.entries.find(x => x.id === t.dataset.in.slice(6)); if (e){ e.c = t.value; delete e.chk; drawSheet(); render(); toast(t.value ? 'Moved to ' + C(t.value).name : 'Moved to General fundraising'); } }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && S.sheet && S.sheet.kind === 'find' && /^(zip|q)$/.test(e.target.dataset.f || '')){ e.preventDefault(); e.target.blur(); findGo(); } });
 
 tfBoot();
 
