@@ -783,10 +783,41 @@
       var chips = group ? '<div class="sm-chips">' + [['players', 'Progress'], ['hw', 'Homework'], ['act', 'Activity']].map(function (x) { return '<button type="button" data-sm="ct:' + x[0] + '" class="' + (c === x[0] || (c === 'watch' && x[0] === 'act') ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' : '';
       var h = document.createElement('div'); h.innerHTML = title(CTN[c] || 'Team', c === 'cal' ? '' : group || c === 'master' || c === 'meet' ? 'zteam' : 'zmore') + chips; m.prepend(h);
       if (c === 'players') { drop(m, '.zcstats'); drop(m, '[data-a="bpvopen"]'); var sib = kid(m, '.zsib'); if (sib) { var f = fold('sib', 'Brothers and sisters', [sib]); m.append(f); } $$(':scope > h3.sec, :scope > .nudges', m).forEach(function (x) { if (x.className === 'nudges' || /nudge/i.test(x.textContent)) x.remove(); }); }
+      if (c === 'master') safe(function () { sibRoster(m); });
       if (c === 'settings') $$(':scope > h3.sec', m).forEach(function (s) {
         if (/Schedule/.test(s.textContent)) { var n = s.nextElementSibling; if (n && n.classList.contains('form')) n.replaceWith(el(row({ img: 'scoreboard', t: 'Edit the schedule', s: 'Games and practices are on the Calendar', go: 'ct:cal' }))); }
       });
     }
+    /* ---- Dec 20: Sibling, right on each player in Roster and logins ----
+       Uses the app's own sibling setting (zSetSib in siblings.js): a sibling plays the games and shows on the
+       leaderboards, but isn't on the roster, homework, dues or family lists. */
+    var SIBO = '';
+    function sibRoster(m) {
+      if (typeof window.zSetSib !== 'function') return;
+      var roster = (S.players || []).filter(function (p) { return !p.tmp; }), sibs = (S.players || []).filter(function (p) { return p.sib; });
+      $$('.mf', m).forEach(function (row) {
+        var b = $1('[data-a^="xped:"]', row), box = $1('.mfb', row); if (!b || !box || $1('.sm-sibl', row)) return;
+        var id = b.dataset.a.slice(5), p = roster.filter(function (x) { return String(x.id) === id; })[0]; if (!p) return;
+        var others = roster.filter(function (x) { return x.id !== p.id; });
+        box.insertAdjacentHTML('beforeend', '<div class="mfl sm-sibl"><span class="mft">Family</span>' + (SIBO === id ? '' : '<button type="button" class="lnk" data-zs="open:' + E(id) + '">Mark as a sibling</button>') + '</div>' +
+          (SIBO === id ? '<div class="sm-sibpick"><label for="sm-sibof">Whose brother or sister is ' + E(String(p.n).split(' ')[0]) + '?</label><div class="sm-dd"><select id="sm-sibof"><option value="">Just a sibling (don\u2019t say whose)</option>' + others.map(function (x) { return '<option value="' + E(x.id) + '">' + E(x.n) + (x.num ? ' #' + E(x.num) : '') + '</option>'; }).join('') + '</select></div>' +
+            '<p class="sm-fine">They keep their login and play every game, but come off the roster, homework, dues and family lists.</p><div class="sm-two"><button type="button" class="cta sm" data-zs="yes:' + E(id) + '">Make a sibling</button><button type="button" class="ghost sm" data-zs="no:">Cancel</button></div></div>' : ''));
+      });
+      var add = $$(':scope > h3.sec', m).filter(function (h) { return /Add a player/i.test(h.textContent); })[0];
+      if (add && !$1('.sm-sibsec', m)) add.insertAdjacentHTML('beforebegin', '<h3 class="sec sm-sibsec">\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC66 Siblings <span>' + sibs.length + '</span></h3>' +
+        (sibs.length ? sibs.map(function (p) { var of = (S.sibOf || {})[p.id] || p.sibOf, by = (S.players || []).filter(function (x) { return x.id === of; })[0];
+          return '<div class="mf sm-sibrow"><span class="av" style="--c:' + E(p.col || '#888') + '"><b>' + E(p.num || '') + '</b></span><div class="mfb"><div class="mfh"><b>' + E(p.n) + '</b><small>' + (by ? E(String(by.n).split(' ')[0]) + '\u2019s sibling' : 'Sibling') + '</small><button type="button" class="lnk" data-zs="back:' + E(p.id) + '">Put back on roster</button></div></div></div>'; }).join('')
+          : '<p class="sm-fine" style="margin:0 0 12px">No siblings yet. Tap \u201cMark as a sibling\u201d on a player above.</p>'));
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-zs]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+      if (S.peek) { toast('This is a preview. Nothing is saved.'); return; }
+      var a = b.dataset.zs.split(':'), k = a[0], id = a.slice(1).join(':');
+      if (k === 'open') { SIBO = id; render(); var sel = document.getElementById('sm-sibof'); if (sel) sel.scrollIntoView({ block: 'center' }); }
+      if (k === 'no') { SIBO = ''; render(); }
+      if (k === 'yes') { var of = (document.getElementById('sm-sibof') || {}).value || ''; SIBO = ''; window.zSetSib(id, true, of); }
+      if (k === 'back') { window.zSetSib(id, false); }
+    }, true);
     var VR = 0;
     function oneVideo() {
       var m = $1('#app > main'), L = $$('.ibc', m); if (!m || !L.length) return;

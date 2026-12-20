@@ -59,7 +59,7 @@
     S.sibOf = S.sibOf || {}; if (on && of) S.sibOf[id] = of; else if (!on) delete S.sibOf[id];
     var p = (S.players || []).filter(function (x) { return x.id === id; })[0];
     if (p) { if (on) { p.sib = 1; p.tmp = 1; } else { delete p.sib; delete p.tmp; } }
-    save(); toast(on ? (p ? p.n.split(' ')[0] + ' is now a family member' : 'Done') : (p ? p.n.split(' ')[0] + ' is back on the roster' : 'Done')); render();
+    save(); toast(on ? (p ? p.n.split(' ')[0] + ' is now listed as a sibling' : 'Done') : (p ? p.n.split(' ')[0] + ' is back on the roster' : 'Done')); render();
   }
 
   window.zSetSib = setSib;   /* Team requests can approve someone straight in as a sibling */
