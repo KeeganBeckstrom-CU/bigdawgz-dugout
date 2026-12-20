@@ -289,3 +289,23 @@ body.pv .sm-tile{background:var(--pvs,#171522);font-family:Inter,system-ui,sans-
 .sm-sibpick{margin:8px 0 2px;padding:12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12)}
 .sm-sibpick label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
 .sm-sibpick .sm-two{margin-top:8px}
+/* Dec 20: parent ↔ player links in Roster and logins */
+.sm-plink{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px}
+.sm-plink .mft{flex-basis:100%}
+.sm-plink.none{padding:8px 10px;border-radius:12px;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.35)}
+.sm-nolink{font-size:14px;font-weight:700;color:#ffb3b3}
+.sm-kadd.lnk{margin-left:4px}
+/* Dec 20: Tournaments */
+.sm-tourn{margin-top:18px}
+.sm-tempty{display:grid;justify-items:center;gap:4px;padding:16px 14px 18px;border-radius:20px;border:1.5px dashed rgba(255,211,90,.45);background:rgba(0,0,0,.22);text-align:center}
+.sm-tempty b{font:700 20px Fredoka,system-ui,sans-serif;color:#FFD35A}
+.sm-tempty small{font-size:13.5px;color:rgba(255,255,255,.75);max-width:280px}
+.sm-wall{width:220px;max-width:100%;height:auto}
+.sm-wall-b{animation:smbrick 2.4s ease-in-out infinite}
+.sm-wall-arm{transform-origin:176px 74px;animation:smarm 1.2s ease-in-out infinite}
+@keyframes smbrick{0%,20%{transform:translate(70px,-40px);opacity:0}45%{opacity:1}70%,100%{transform:none;opacity:1}}
+@keyframes smarm{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+@media (prefers-reduced-motion:reduce){.sm-wall-b,.sm-wall-arm{animation:none}}
+.sm-tcard{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:8px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--ta,#FFC93D) 35%,transparent);background:color-mix(in srgb,var(--tp,#24406E) 58%,#120c20);color:#fff}
+.sm-tcard b{display:block;font-size:16px}.sm-tcard small{display:block;color:rgba(255,255,255,.72);font-size:13px;margin-top:2px}.sm-tcard p{margin:6px 0 0;font-size:13.5px;color:rgba(255,255,255,.85)}
+.sm-tourn .sm-card input{width:100%}
