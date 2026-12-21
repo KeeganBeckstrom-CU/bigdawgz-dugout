@@ -708,6 +708,7 @@
       if (r === 'player') { if (view === 'home') playerToday(m); else if (view === 'me') playerMe(m); else if (view === 'locker') m.classList.add('sm-lock'); }
       if (r === 'parent') { if (view === 'fam') parentHome(m); else if (view === 'money') parentPay(m); else if (view === 'acct') parentAcct(m); }
       if (r === 'coach') { if (view === 'team') coachTeam(m); else if (view === 'vrev') oneVideo(); }
+      safe(function () { pushAsk(m, r); });
       m.classList.add('sm-done');
     }
     function mgBack() {
@@ -715,6 +716,32 @@
       var b = el('<button type="button" class="sm-mgb" data-sm="' + to + '">' + svg('back') + '<b>' + (to === 'zpm' ? 'Player management' : 'Team management') + '</b></button>');
       m.insertBefore(b, m.firstChild);
     }
+    /* Dec 20: the first screen asks once whether to turn on notifications (phones only show "Allow?" after a tap).
+       "Not now" hides it for 14 days; a phone that's on, blocked or can't get them never sees it. */
+    function pushAsk(m, r) {
+      if (!window.zPush || !r || S.peek || !safe(function () { return !!(NET && TOK); }, false)) return;
+      if (!(r === 'coach' ? view === 'ztoday' : r === 'parent' ? view === 'fam' : view === 'home')) return;
+      var t = +safe(function () { return localStorage.getItem('bp-push-ask'); }, 0) || 0; if (Date.now() - t < 14 * 864e5) return;
+      zPush.state().then(function (st) {
+        if ((st !== 'off' && st !== 'ios-home') || !m.isConnected || $1('.sm-pask', m)) return;
+        var c = el('<div class="sm-card sm-pask" role="region" aria-label="Notifications"><div class="sm-card-h"><b>\uD83D\uDD14 Get notifications on this phone?</b></div><small>' +
+          (r === 'coach' ? 'Join requests, families who can\u2019t make it, sore arms and team chat.' : r === 'parent' ? 'Coach\u2019s announcements, forms to sign, schedule changes and team chat.' : 'New homework, Coach\u2019s announcements and schedule changes.') + '</small>' +
+          '<div class="sm-two"><button type="button" class="cta sm" data-zpa="' + (st === 'ios-home' ? 'how' : 'on') + '">' + (st === 'ios-home' ? 'Show me how' : 'Turn on') + '</button><button type="button" class="ghost sm" data-zpa="no">Not now</button></div></div>');
+        var after = $1('.sm-title', m) || $1('.sm-teams', m); if (after && after.parentNode === m) after.after(c); else m.insertBefore(c, m.firstChild);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-zpa]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+      var k = b.dataset.zpa, card = b.closest('.sm-pask');
+      if (k === 'no') { safe(function () { localStorage.setItem('bp-push-ask', String(Date.now())); }); if (card) card.remove(); return; }
+      if (k === 'how') { go('znotif'); return; }
+      b.disabled = true;
+      zPush.on().then(function () { if (card) card.remove(); toast('Notifications are on. More \u2192 Notifications to pick what you get.'); },
+        function (x) { b.disabled = false; var w = x && x.message;
+          if (w === 'blocked') { if (card) card.remove(); toast('Notifications are blocked for Basepaths. Turn them on in your phone\u2019s settings.'); }
+          else if (w === 'not_now') toast('No problem. Tap Turn on any time, or More \u2192 Notifications.');
+          else toast('That didn\u2019t work. Try More \u2192 Notifications.'); });
+    }, true);
     /* the app adds its back-to-the-park arrow after drawing: hide it on a tab's first screen, else make it go back to the tab */
     function chromeFix() {
       $$('#app .top .parkb').forEach(function (a) {
