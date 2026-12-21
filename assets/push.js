@@ -31,7 +31,7 @@
   var standalone = safe(function () { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }, false);
   function supported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function u8(b64) {
-    var s = (b64 + '===='.slice((b64.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/'), raw = atob(s), a = new Uint8Array(raw.length);
+    var t = String(b64).replace(/[^A-Za-z0-9_-]/g, ''), s = (t + '='.repeat((4 - t.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'), raw = atob(s), a = new Uint8Array(raw.length);
     for (var i = 0; i < raw.length; i++) a[i] = raw.charCodeAt(i);
     return a;
   }
