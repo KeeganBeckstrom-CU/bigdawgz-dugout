@@ -568,6 +568,7 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
       });
     });
     commit();
+    if (window.zPush) zPush.send('hw', { kids: ids, text: f.ids.map(function (x) { return (DR[x] || {}).n || ''; }).filter(Boolean).slice(0, 3).join(', ') + (f.ids.length > 3 ? ' +' + (f.ids.length - 3) + ' more' : '') + ' \u00b7 due ' + short(due) });
     say('Sent ' + plural(f.ids.length, 'drill') + ', due ' + short(due) + (skip ? ' · ' + skip + ' skipped (other sport that day)' : ''));
     CC.hw = { d: d, ids: [], who: f.who, sel: f.sel, mode: f.mode, reps: '', note: '', due: f.due };
     refresh();
@@ -677,7 +678,26 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
       });
     });
     if (moved && CC.sh && CC.sh.d === e0.d) say('Moved to ' + short(f.d));
+    offer(n > 1 ? 'Changed: ' + n + ' ' + t + ' dates' + (tm ? ' \u00b7 now ' + tm : '') + (at ? ' \u00b7 ' + at : '') : 'Changed: ' + evLine({ t: t, d: moved ? add(e0.d, moved) : e0.d, time: tm, at: at }));
   }
+  /* Dec 20: after a schedule change the coach can send families a notification (only if they tap Send) */
+  function evLine(e) { var w = D0(e.d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); return e.t + ' \u00b7 ' + w + (e.time ? ' \u00b7 ' + e.time : '') + (e.at ? ' \u00b7 ' + e.at : ''); }
+  function offer(text) {
+    if (!window.zPush || !text) return;
+    var b = document.getElementById('zc-notify'); if (b) b.remove();
+    b = document.createElement('div'); b.id = 'zc-notify'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Tell families');
+    b.innerHTML = '<b>\uD83D\uDCE3 Let families know?</b><p></p><div><button type="button" class="zc-btn go" data-zn2="send">Send a notification</button><button type="button" class="zc-lnk" data-zn2="no">No thanks</button></div>';
+    b.querySelector('p').textContent = text;
+    document.body.appendChild(b);
+    var t = setTimeout(function () { b.remove(); }, 30000);
+    b.addEventListener('click', function (e) {
+      var k = e.target.closest('[data-zn2]'); if (!k) return; clearTimeout(t); b.remove();
+      if (k.dataset.zn2 !== 'send') return;
+      var real = safe(function () { return !!(NET && TOK) && !S.peek; }, false);
+      zPush.send('sched', { text: text }); say(real ? 'Sent to families' : 'Practice copy: nothing was sent');
+    });
+  }
+  window.zCalOffer = offer;
   function addEvent() {
     var f = CC.ev, k = KINDS.filter(function (x) { return x[0] === f.kind; })[0] || KINDS[0];
     if (f.kind === 'other' && !f.title.trim()) { say('Say what it is first'); return; }
@@ -693,6 +713,7 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
     });
     if (!list.length) { say('Those are already on the schedule'); return; }
     S.sched = schedList().concat(list); commit();
+    offer(list.length > 1 ? 'New: ' + list.length + ' ' + t + ' dates, ' + short(list[0].d) + ' to ' + short(list[list.length - 1].d) + (tm ? ' \u00b7 ' + tm : '') : 'New: ' + evLine(list[0]));
     say(list.length > 1 ? 'Added ' + list.length + ' ' + (f.kind === 'practice' ? 'practices' : 'dates') + ', ' + short(list[0].d) + ' to ' + short(list[list.length - 1].d) : 'Added ' + t + ' on ' + short(list[0].d));
     CC.ev = { d: f.d, kind: f.kind, title: '', time: f.time, at: f.at, away: f.away };
     refresh();
@@ -803,10 +824,11 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
       var how = a2[0], eid = a2[1], e0 = schedList().filter(function (e) { return e.id === eid; })[0]; CC.delRep = '';
       if (how === 'no' || !e0) { draw(); return; }
       var gone = function (e) { return how === 'one' ? e.id === eid : e.rg === e0.rg && (how === 'all' || e.d >= e0.d); }, cnt = schedList().filter(gone).length;
-      zap('Deleted ' + (cnt > 1 ? cnt + ' ' + e0.t + ' dates' : e0.t), function () { S.sched = schedList().filter(function (e) { return !gone(e); }); }); return;
+      zap('Deleted ' + (cnt > 1 ? cnt + ' ' + e0.t + ' dates' : e0.t), function () { S.sched = schedList().filter(function (e) { return !gone(e); }); });
+      offer(cnt > 1 ? 'Canceled: ' + cnt + ' ' + e0.t + ' dates' + (how === 'after' ? ' from ' + short(e0.d) + ' on' : '') : 'Canceled: ' + evLine(e0)); return;
     }
     if (k === 'evdel' && (schedList().filter(function (e) { return e.id === v; })[0] || {}).rg) { CC.delRep = CC.delRep === v ? '' : v; draw(); return; }
-    if (k === 'evdel') { var en = (schedList().filter(function (e) { return e.id === v; })[0] || {}).t; zap('Deleted ' + (en || 'event'), function () { S.sched = schedList().filter(function (e) { return e.id !== v; }); }); return; }
+    if (k === 'evdel') { var ev0 = schedList().filter(function (e) { return e.id === v; })[0], en = (ev0 || {}).t; zap('Deleted ' + (en || 'event'), function () { S.sched = schedList().filter(function (e) { return e.id !== v; }); }); if (ev0) offer('Canceled: ' + evLine(ev0)); return; }
     if (k === 'ld') { var hd = CC.hd; tog(hd.days, +v); if (hd.days.length > 2) hd.days.shift(); hd.days.sort(); draw(); return; }
     if (k === 'lq') { CC.hd.quiz = +v; draw(); return; }
     if (k === 'lsave') {

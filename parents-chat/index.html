@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script src="../assets/net.js"></script><meta name="bp-build" content="20261220194125">
+<head><script src="../assets/net.js"></script><meta name="bp-build" content="20261220204147">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3c1e0c">
@@ -176,6 +176,12 @@ html.simple body .bar button:disabled{opacity:.4}
     if (!r.ok) { var e = new Error((j && j.message) || t || 'error'); e.code = (j && j.code) || r.status; throw e; }
     return j;
   }
+  /* Dec 20: tell the room's phones (supabase/functions/push; the server reads the message itself) */
+  function ping() {
+    if (DEMO || !REAL || !tok) return;
+    try { fetch(CFG.url.replace(/\/$/, '') + '/functions/v1/push', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key },
+      body: JSON.stringify({ action: 'send', tok: tok, kind: 'chat', data: {}, site: /\/bigdawgz-dugout-next\//.test(location.pathname) ? 'test' : 'live' }) }).catch(function () {}); } catch (e) {}
+  }
   function stop(msg) { box.innerHTML = '<p class="empty">' + msg + '</p>'; bar.hidden = true; clearInterval(timer); }
   function dayOf(d) { var t = new Date(d), n = new Date(), y = new Date(Date.now() - 864e5);
     if (t.toDateString() === n.toDateString()) return 'Today'; if (t.toDateString() === y.toDateString()) return 'Yesterday';
@@ -249,7 +255,7 @@ html.simple body .bar button:disabled{opacity:.4}
     e.preventDefault();
     var v = tx.value.trim(); if (!v) return;
     var b = document.getElementById('send'); b.disabled = true;
-    try { await rpc('dz_pchat_send', { p_body: v }); tx.value = ''; tx.style.height = ''; draw.first = true; await pull(DEMO); }
+    try { await rpc('dz_pchat_send', { p_body: v }); ping(); tx.value = ''; tx.style.height = ''; draw.first = true; await pull(DEMO); }
     catch (x) { say(/slow_down/.test(x.message) ? 'Slow down a little' : /bad_words/.test(x.message) ? 'Not sent. Keep it clean: that word isn\u2019t allowed in team chat.' : /no_contact/.test(x.message) ? 'Not sent. Players can\u2019t share phone numbers, emails or links here.' : /muted/.test(x.message) ? 'A coach paused your chat for now.' : 'Not sent. Check your connection.'); }
     b.disabled = false;
   });
