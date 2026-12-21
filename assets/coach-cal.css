@@ -348,3 +348,8 @@ html.paint #zcsheet .zc-find input[type=search]{border:0!important;background:no
 .zc-tap{flex:none;display:flex;gap:3px;padding:3px;border-radius:14px;background:rgba(0,0,0,.28);border:1.5px solid rgba(255,211,90,.25)}
 .zc-tap button{min-width:48px;min-height:44px;border:0;border-radius:11px;background:transparent;color:#fff4dc;font:700 15px Fredoka,system-ui,sans-serif;cursor:pointer}
 .zc-tap button.on{background:#FFD35A;color:#2c1608}
+
+/* Dec 20: "Let families know?" after a schedule change */
+#zc-notify{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:9600;max-width:520px;margin:0 auto;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--tp,#3a2470) 70%,#0d0a16);border:1.5px solid rgba(255,211,90,.6);color:#fff;box-shadow:0 12px 34px rgba(0,0,0,.45);font:15px Inter,-apple-system,sans-serif}
+#zc-notify b{display:block;font-size:16px}#zc-notify p{margin:4px 0 10px;opacity:.9;line-height:1.35}
+#zc-notify div{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#zc-notify .zc-btn{margin:0}

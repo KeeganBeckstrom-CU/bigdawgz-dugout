@@ -39,6 +39,7 @@
     more: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     team: '<circle cx="9" cy="9" r="3.500"/><path d="M2.500 19c.8-3.500 3.200-5 6.500-5s5.700 1.500 6.500 5"/><path d="M15.500 5.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500c2.200.6 3.500 2 4 4.500"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15z"/><path d="M10 20.500a2 2 0 0 0 4 0"/>',
     star: '<path d="M12 4l2.500 5.200 5.500.7-4 3.900 1 5.700-5-2.800-5 2.800 1-5.700-4-3.900 5.500-.7z"/>',
     book: '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/>',
     gear: '<circle cx="12" cy="12" r="3.200"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>'
@@ -53,9 +54,9 @@
     coach: [['today', 'Today', A('ztoday'), 'ztoday'], ['cal', 'Calendar', A('team&a=ct:cal'), 'ct:cal'], ['team', 'Team management', A('zteam'), 'zteam'], ['chat', 'Chat', ROOT + 'parents-chat/'], ['more', 'More', A('zmore'), 'zmore']]
   };
   var VTAB = {
-    player: { home: 'today', sched: 'today', me: 'me', xp: 'me', cards: 'me', cguide: 'me', locker: 'me', trade: 'me', osp: 'me', acct: 'me', hsp: 'play', boards: 'play', duel: 'play', chal: 'play', live: 'play', game: 'play', reels: 'drills', path: 'drills' },
-    parent: { fam: 'today', sched: 'cal', money: 'pay', zpm: 'pay', zpforms: 'pay', zuse: 'pay', acct: 'more', live: 'more' },
-    coach: { ztoday: 'today', assign: 'today', plans: 'cal', zteam: 'team', zreq: 'team', zstaff: 'team', zatt: 'team', zforms: 'team', zscrt: 'team', live: 'more' }
+    player: { znotif: 'me', home: 'today', sched: 'today', me: 'me', xp: 'me', cards: 'me', cguide: 'me', locker: 'me', trade: 'me', osp: 'me', acct: 'me', hsp: 'play', boards: 'play', duel: 'play', chal: 'play', live: 'play', game: 'play', reels: 'drills', path: 'drills' },
+    parent: { fam: 'today', sched: 'cal', money: 'pay', zpm: 'pay', zpforms: 'pay', zuse: 'pay', acct: 'more', live: 'more', znotif: 'more' },
+    coach: { ztoday: 'today', assign: 'today', plans: 'cal', zteam: 'team', zreq: 'team', zstaff: 'team', zatt: 'team', zforms: 'team', zscrt: 'team', live: 'more', znotif: 'more' }
   };
   /* Dec 20: pages opened from a Team/Player management tile that aren't management pages themselves get a back button to it */
   var MGV = /^(acct|pguide|bplook|fam|sched)$/;
@@ -136,7 +137,7 @@
   if (APP) {
     var _home = homeView; homeView = function () { return isCoach() ? 'ztoday' : _home(); };
     tutMark = function () {};                                /* no step-by-step checklist, so no pop-ups about it */
-    var MINE = { ztoday: 'coach', zmore: 'coach parent', zreq: 'coach', zteam: 'coach', zpm: 'parent', zstaff: 'coach', zatt: 'coach', zforms: 'coach', zscrt: 'coach', zpforms: 'parent', zuse: 'parent' };
+    var MINE = { ztoday: 'coach', zmore: 'coach parent', zreq: 'coach', zteam: 'coach', zpm: 'parent', zstaff: 'coach', zatt: 'coach', zforms: 'coach', zscrt: 'coach', zpforms: 'parent', zuse: 'parent', znotif: 'coach parent player' };
     var NOCARDS = /^(cards|trade|cguide|prog)$/;   /* + the old throwing program screen (removed Dec 17) */                 /* cards are left out for now; everyone's saved cards stay as they are */
     var _r = render;
     render = function () {
@@ -144,7 +145,7 @@
       if (MINE[view] && MINE[view].indexOf(r || '-') < 0) view = r ? homeView() : view;
       var ready = safe(function () { return S.who && !(NET && (!ME || BP.out)); }, false);
       if (MINE[view] && r && ready) {
-        $1('#app').innerHTML = topbar() + '<main class="zmain">' + (view === 'ztoday' ? coachToday() : view === 'zreq' ? reqPage() : view === 'zteam' ? teamMgmt() : view === 'zpm' ? playerMgmt() : view === 'zstaff' ? staffPage() : view === 'zatt' ? attPage() : view === 'zforms' ? formsPage() : view === 'zscrt' ? scrTeamPage() : view === 'zpforms' ? pFormsPage() : view === 'zuse' ? usePage() : r === 'coach' ? coachMore() : parentMore()) + '</main>';
+        $1('#app').innerHTML = topbar() + '<main class="zmain">' + (view === 'ztoday' ? coachToday() : view === 'zreq' ? reqPage() : view === 'zteam' ? teamMgmt() : view === 'zpm' ? playerMgmt() : view === 'zstaff' ? staffPage() : view === 'zatt' ? attPage() : view === 'zforms' ? formsPage() : view === 'zscrt' ? scrTeamPage() : view === 'zpforms' ? pFormsPage() : view === 'zuse' ? usePage() : view === 'znotif' ? notifPage() : r === 'coach' ? coachMore() : parentMore()) + '</main>';
         /* a drill, player or video sheet opened from here is drawn by the app's own code */
         if (typeof sheet !== 'undefined' && sheet) {
           var keep = $1('#app').innerHTML, v0 = view; view = 'team'; _r(); view = v0; $1('#app').innerHTML = keep;
@@ -487,6 +488,58 @@
     }
 
     /* ---- Usage this week (parent) ---- */
+    /* ---- Dec 20: Notifications (phone notifications; assets/push.js does the work) ---- */
+    var NS = { st: '', busy: false, kinds: null, err: '', msg: '' };
+    function nsLoad() {
+      if (!window.zPush || NS.busy) return; NS.busy = true;
+      Promise.all([zPush.state().catch(function () { return 'unsupported'; }), zPush.prefs().catch(function () { return null; })]).then(function (a) {
+        NS.busy = false; NS.st = a[0]; NS.kinds = (a[1] && a[1].kinds) || {}; if (view === 'znotif') render();
+      });
+    }
+    var NKIND = {
+      coach: [['coach', 'Coach alerts', 'Someone asks to join, a family can\u2019t make it, or a parent flags a sore arm'], ['ann', 'Team chat', 'New messages in the team chats']],
+      parent: [['ann', 'Announcements and team chat', 'When Coach posts an announcement or someone writes in the team chat'], ['hw', 'Forms to sign', 'When Coach sends a form'], ['sched', 'Schedule changes', 'When Coach sends one about a practice, game or tournament']],
+      player: [['ann', 'Announcements and team chat', 'When Coach posts an announcement or someone writes in the team chat'], ['hw', 'New homework', 'When Coach sends you something to work on'], ['sched', 'Schedule changes', 'When Coach sends one about a practice, game or tournament']]
+    };
+    var NERRS = { blocked: 'Notifications are blocked for Basepaths on this phone. Turn them on in your phone\u2019s settings, then come back.', not_now: 'Nothing changed. Tap the button again and pick Allow.', offline: 'You\u2019re offline. Try again when you have signal.', 'ios-home': 'On iPhone, add Basepaths to your Home Screen first (see below).', slow_down: 'That\u2019s a lot of test notifications. Try again in a bit.' };
+    function notifPage() {
+      var r = role(), back = r === 'player' ? 'me' : 'zmore', st = NS.st;
+      if (!st && !NS.busy) nsLoad();
+      var h = title('Notifications', back, 'What this phone tells you about');
+      if (NS.err) h += '<div class="sm-note">' + E(NS.err) + '</div>';
+      if (NS.msg) h += '<div class="sm-note sm-ok">' + E(NS.msg) + '</div>';
+      if (!st) return h + '<div class="sm-note">Checking this phone\u2026</div>';
+      if (st === 'sample') return h + '<div class="sm-note">Notifications work with real sign-in. On a real team this is where you turn them on for this phone and pick what you hear about.</div>' + nkinds(r, true);
+      var card = '';
+      if (st === 'on') card = '<div class="sm-card sm-nst on"><div class="sm-card-h"><b>\u2705 On for this phone</b></div><p class="sm-fine">You\u2019ll get the kinds you leave on below.</p><div class="sm-two"><button type="button" class="ghost sm" data-zn="test">Send me a test</button><button type="button" class="ghost sm" data-zn="off">Turn off on this phone</button></div></div>';
+      else if (st === 'off') card = '<div class="sm-card sm-nst"><div class="sm-card-h"><b>Off on this phone</b></div><p class="sm-fine">Your phone will ask once. Pick Allow.</p><button type="button" class="cta" data-zn="on">\uD83D\uDD14 Turn on notifications</button></div>';
+      else if (st === 'blocked') card = '<div class="sm-card sm-nst"><div class="sm-card-h"><b>Blocked on this phone</b></div><p class="sm-fine">' + (zPush.iOS ? 'iPhone: Settings \u2192 Notifications \u2192 Basepaths \u2192 Allow Notifications.' : 'Android: tap the lock or \u24D8 next to the web address \u2192 Notifications \u2192 Allow. Or long-press the Basepaths icon \u2192 App info \u2192 Notifications.') + ' Then come back here.</p><button type="button" class="ghost sm" data-zn="check">Check again</button></div>';
+      else if (st === 'ios-home') card = '<div class="sm-card sm-nst"><div class="sm-card-h"><b>One step first on iPhone</b></div><ol class="sm-steps"><li>In Safari, tap the Share button (the square with the arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open Basepaths from the new icon on your Home Screen.</li><li>Come back here (More \u2192 Notifications) and turn them on.</li></ol><p class="sm-fine">Apple only lets apps on the Home Screen send notifications. You need iOS 16.4 or newer.</p></div>';
+      else card = '<div class="sm-card sm-nst"><div class="sm-card-h"><b>This browser can\u2019t get notifications</b></div><p class="sm-fine">Try Chrome or Safari on your phone. On iPhone, add Basepaths to your Home Screen first.</p></div>';
+      return h + card + nkinds(r, false);
+    }
+    function nkinds(r, sample) {
+      var K = NS.kinds || {};
+      return '<h2 class="sm-sec">What to tell you about</h2><div class="sm-list">' + (NKIND[r] || []).map(function (k) {
+        var onv = K[k[0]] !== false;
+        return '<div class="sm-card sm-nk"><div class="sm-card-h"><b>' + k[1] + '</b></div><small>' + k[2] + '</small>' + seg('znk:' + k[0], [['1', 'On'], ['0', 'Off']], onv ? '1' : '0') + '</div>';
+      }).join('') + '</div>' + (sample ? '' : '<p class="sm-fine">These follow you to any phone you turn notifications on.</p>');
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-zn]'); if (!b || !window.zPush) return; e.preventDefault(); e.stopImmediatePropagation();
+      var k = b.dataset.zn; NS.err = ''; NS.msg = '';
+      var done = function (s) { NS.st = s || NS.st; render(); }, fail = function (x) { NS.err = NERRS[x && x.message] || 'That didn\u2019t work. Try again.'; nsLoad(); render(); };
+      if (k === 'on') { b.disabled = true; zPush.on().then(function (s) { NS.msg = 'Notifications are on. Tap \u201cSend me a test\u201d to see one.'; done(s); }, function (x) { if (x && x.message === 'blocked') NS.st = 'blocked'; fail(x); }); }
+      if (k === 'off') zPush.off().then(function (s) { NS.msg = 'Turned off on this phone.'; done(s); }, fail);
+      if (k === 'test') zPush.test().then(function (r) { NS.msg = r && r.sent ? 'Sent. It should show up in a few seconds.' : 'This phone isn\u2019t saved yet. Turn notifications off and on again.'; render(); }, fail);
+      if (k === 'check') { NS.st = ''; nsLoad(); render(); }
+    }, true);
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-zx^="znk:"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+      var a = b.dataset.zx.split(':'), k = a[1], v = a[2] === '1', o = {}; o[k] = v;
+      NS.kinds = Object.assign({}, NS.kinds || {}, o); render();
+      if (window.zPush && safe(function () { return !!(NET && TOK); }, false)) zPush.prefs(o).then(function (r) { if (r && r.kinds) NS.kinds = r.kinds; }, function () { toast('Didn\u2019t save. Check your connection.'); });
+    }, true);
     function usePage() {
       var K = safe(kidsOf, []) || [], t = today(), days = []; for (var i = 6; i >= 0; i--) days.push(addDays(t, -i));
       var h = title('Usage this week', 'zpm', 'Time in the app and practice, last 7 days');
@@ -519,7 +572,7 @@
       if (c === 'fmnew') { X.fnew = true; render(); var ft = document.getElementById('fm_t'); if (ft) ft.focus(); }
       if (c === 'fmcancel') { X.fnew = false; render(); }
       if (c === 'fmsave') { var tt = (document.getElementById('fm_t') || {}).value || '', bb = (document.getElementById('fm_b') || {}).value || ''; if (!tt.trim() || !bb.trim()) { toast('Give the form a name and its text'); return; }
-        S.forms = (S.forms || []).concat([{ id: 'f' + Date.now().toString(36), t: tt.trim().slice(0, 60), b: bb.trim().slice(0, 4000), at: today() }]); X.fnew = false; save(); toast('Sent. Parents see it on Player management.'); render(); }
+        S.forms = (S.forms || []).concat([{ id: 'f' + Date.now().toString(36), t: tt.trim().slice(0, 60), b: bb.trim().slice(0, 4000), at: today() }]); X.fnew = false; save(); if (window.zPush) zPush.send('form', { text: tt.trim().slice(0, 60) }); toast('Sent. Parents see it on Player management.'); render(); }
       if (c === 'fmdel') { if (X.rm !== v) { X.rm = v; render(); return; } S.forms = (S.forms || []).filter(function (f) { return f.id !== v; }); X.rm = ''; save(); toast('Form deleted'); render(); }
       if (c === 'fmsign') {
         var nmI = document.getElementById('fs_' + v), ck = document.getElementById('fc_' + v), by = nmI ? nmI.value.trim() : '';
@@ -542,13 +595,13 @@
         sec('Drills and arms', [row({ img: 'bats', t: 'Drill library', s: 'Every drill, with videos', href: ROOT + 'bullpen/' }), row({ img: 'cat/arm', t: 'Arm care', s: 'Pitch counts and who can pitch', go: 'arm' }), row({ img: 'cat/goal', t: 'Review videos', s: 'One at a time', go: 'vrev' }), row({ img: 'chest-open', t: 'Drill inbox', s: 'Clips you saved from social media', go: 'inbox' }), row({ img: 'cat/hit', t: 'Add a drill', s: 'Paste a video link', go: 'qdrill' }), row({ img: 'cat/film', t: 'Who watched what', s: 'Every video and its views', go: 'vdb' })]) +
         sec('What the kids use', [row({ img: 'glove', t: 'Arcade', href: ROOT + 'play/' }), row({ img: 'scoreboard', t: 'High scores', go: 'hstab' }), row({ img: 'cat/path', t: 'Film Room', href: ROOT + 'clubhouse/film.html' }), row({ img: 'museum-icon', t: 'Baseball history', href: ROOT + 'museum/' })]) +
         sec('See the app as someone else', [row({ ic: 'me', t: 'Player or parent view', s: 'Nothing you tap there is saved', a: 'pvopen' })]) +
-        sec('Help and account', [row({ ic: 'book', t: 'Parent guide', go: 'pguide' }), row({ ic: 'gear', t: 'My settings', go: 'acct' })]);
+        sec('Help and account', [row({ ic: 'bell', t: 'Notifications', s: 'Get alerts on this phone', go: 'znotif' }), row({ ic: 'book', t: 'Parent guide', go: 'pguide' }), row({ ic: 'gear', t: 'My settings', go: 'acct' })]);
     }
     /* ---- parent: More ---- */
     function parentMore() {
       return title('More') +
         sec('For your player', [row({ ic: 'drills', t: 'Drills', s: 'Every drill, with videos', href: ROOT + 'bullpen/' }), row({ ic: 'star', t: 'Leaderboards', s: 'Team top scores', go: 'boards' }), row({ img: 'scoreboard', t: 'Basepaths Live', s: 'Watch the team\u2019s live trivia game', a: 'xlive' })]) +
-        sec('Help and account', [row({ ic: 'book', t: 'Parent guide', s: 'How the app works', go: 'pguide' }), row({ ic: 'gear', t: 'Account and players', s: 'Passwords, add a player, sign out', go: 'acct' })]);
+        sec('Help and account', [row({ ic: 'bell', t: 'Notifications', s: 'Announcements, forms and schedule changes', go: 'znotif' }), row({ ic: 'book', t: 'Parent guide', s: 'How the app works', go: 'pguide' }), row({ ic: 'gear', t: 'Account and players', s: 'Passwords, add a player, sign out', go: 'acct' })]);
     }
     /* Players don't pick their name from the roster (Dec 17). They wait; the coach matches them in Roster and logins. */
     if (typeof claimHTML === 'function') claimHTML = function () {
@@ -752,7 +805,8 @@
         row({ img: 'glove', t: 'Locker', s: 'Jersey and gear', go: 'locker' }),
         row({ img: 'coin', t: 'My XP', s: 'Level and how to earn more', go: 'xp' }),
         row({ img: 'trophy', t: 'My high scores', go: 'x:hsp' }),
-        row({ img: 'scoreboard', t: 'Team schedule', go: 'sched' })].join('') + '</div>');
+        row({ img: 'scoreboard', t: 'Team schedule', go: 'sched' }),
+        row({ ic: 'bell', t: 'Notifications', s: 'Homework, announcements and schedule', go: 'znotif' })].join('') + '</div>');
       var hs = $1('[data-sm="x:hsp"]', L); if (hs) { hs.removeAttribute('data-sm'); hs.dataset.a = 'hsp:me'; }
       if (q) q.replaceWith(L); else m.append(L);
       var b = $$(':scope > .zboard', m); if (b[1]) { var f = fold('skills', 'My skills', [b[1]]); if (b[0]) b[0].after(f); }

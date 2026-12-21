@@ -313,3 +313,10 @@ body.pv .sm-tile{background:var(--pvs,#171522);font-family:Inter,system-ui,sans-
 /* Dec 20: back to Team/Player management from pages its tiles open */
 .sm-mgb{display:inline-flex;width:fit-content;max-width:100%;align-self:flex-start;justify-self:start;align-items:center;gap:6px;min-height:44px;margin:4px 0 10px;padding:0 16px 0 10px;border:0;border-radius:999px;background:rgba(0,0,0,.3);color:inherit;font:700 15px Inter,-apple-system,sans-serif;cursor:pointer}
 .sm-mgb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* Dec 20: Notifications page */
+.sm-nst{margin-bottom:12px}.sm-nst.on{border-color:rgba(255,211,90,.55)}
+.sm-nst .cta{width:100%;margin-top:6px}
+.sm-steps{margin:6px 0 8px 20px;padding:0;line-height:1.5}.sm-steps li{margin:4px 0}
+.sm-nk small{display:block;opacity:.8;margin:2px 0 10px}
+.sm-note.sm-ok{border-color:rgba(120,220,150,.5)}
