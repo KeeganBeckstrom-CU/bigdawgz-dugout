@@ -611,7 +611,7 @@
     if (typeof masterPanel === 'function') { var mp0 = masterPanel; masterPanel = function () {
       var h = mp0.apply(this, arguments);
       try {
-        var A = accts(), L = S.players.filter(function (p) { return !p.tmp; }), took = {}; L.forEach(function (p) { if (p.claimed) took[p.claimed] = 1; });
+        var A = accts(), L = S.players.filter(function (p) { return !p.tmp; }), took = {}; S.players.forEach(function (p) { if (p.claimed) took[p.claimed] = 1; });   /* siblings have a spot too, just off the roster */
         var free = A.filter(function (a) { return a.role === 'player' && !took[a.id]; }), open = L.filter(function (p) { return !p.claimed; });
         h = h.replace('Players pick their name from this list when they sign up.', 'Players ask to join, then you match them to their name here.');
         if (!free.length) return h;
