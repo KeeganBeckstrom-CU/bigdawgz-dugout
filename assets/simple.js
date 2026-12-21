@@ -156,6 +156,8 @@
     };
 
     /* ---- coach: Today ---- */
+    /* siblings (p.tmp) aren't on the roster, so they don't belong in "Needs a nudge" either (Dec 20) */
+    if (typeof nudgeHTML === 'function') { var _nudge = nudgeHTML; nudgeHTML = function () { var all = S.players; try { S.players = (all || []).filter(function (p) { return !p.tmp; }); return _nudge.apply(this, arguments); } finally { S.players = all; } }; }
     function coachToday() {
       var t = today(), U = safe(upcoming, [])[0], PL = S.players.filter(function (p) { return !p.tmp; });
       var act = PL.filter(function (p) { return p.last === t; }).length, dn = 0, op = 0, late = 0;

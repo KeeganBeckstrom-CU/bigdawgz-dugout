@@ -1244,33 +1244,80 @@ function sheetFind(){
   const R = F.by ? F.by[F.fg] : null, N = F.cnt || {}, total = Object.values(N).reduce((a, b) => a + b, 0);
   const all = F.fg === 'all' ? total : (N[F.fg] || 0), L = (R || []).slice(0, F.show || 40);
   return `<h2>Find sponsors near you</h2><p class="tf-mu tf-sm" style="margin:0">Local businesses that often sponsor youth teams. Tap <b>Add</b> to put one on your team’s list.</p>
-  <div class="tf-two" style="margin-top:12px"><div><label class="tf-lbl" style="margin-top:0">Zip code</label><input class="tf-in" inputmode="numeric" maxlength="5" placeholder="48390" value="${esc(F.zip || '')}" data-f="zip"></div>
-    <div><label class="tf-lbl" style="margin-top:0">Search (optional)</label><input class="tf-in" placeholder="pizza, dentist…" value="${esc(F.q || '')}" data-f="q"></div></div>
+  <label class="tf-lbl" style="margin-top:12px" for="tf-where">Where</label>
+  <div class="tf-whr"><input id="tf-where" class="tf-in" autocomplete="off" placeholder="Zip, city, address or place" value="${esc(F.where || '')}" data-f="where" role="combobox" aria-autocomplete="list" aria-controls="tf-sug" aria-expanded="${F.sug && F.sug.length ? 'true' : 'false'}">
+    <div id="tf-sug" class="tf-sug" role="listbox">${sugHTML()}</div></div>
+  <label class="tf-lbl">Search (optional)</label><input class="tf-in" placeholder="pizza, dentist…" value="${esc(F.q || '')}" data-f="q">
   <label class="tf-lbl">How far</label>${pick('fmi', [5, 10, 15, 25].map(m => [String(m), m + ' mi']), String(F.mi), {label: 'How far'})}
   <button class="tf-cta" style="margin-top:14px" data-a="fgo" ${F.busy ? 'disabled' : ''}>${F.busy ? 'Searching…' : `${ic('search')} Search`}</button>
   ${F.err ? `<div class="tf-empty" style="margin-top:12px">${esc(F.err)}</div>` : ''}
   ${F.by ? `${pick('ffg', [['all', 'All kinds · ' + num(total)]].concat(FG.filter(g => N[g[0]]).map(g => [g[0], g[1] + ' · ' + num(N[g[0]])])), F.fg, {label: 'Kind of business', dd: true, style: 'margin-top:14px'})}
-    <p class="tf-mu tf-sm" style="margin:10px 2px">${num(all)} ${F.fg === 'all' ? '' : esc(fgName(F.fg).toLowerCase()) + ' '}${all === 1 ? 'business' : 'businesses'} within ${F.lastMi} mi of ${esc(F.lastZip)}, closest first${R && all > R.length ? `. Showing the closest ${num(R.length)}: ${F.fg === 'all' ? 'pick a kind above or search a name' : 'search a name or pick a smaller distance'} to see the rest.` : ''}</p>
+    <p class="tf-mu tf-sm" style="margin:10px 2px">${num(all)} ${F.fg === 'all' ? '' : esc(fgName(F.fg).toLowerCase()) + ' '}${all === 1 ? 'business' : 'businesses'} within ${F.lastMi} mi of ${esc(F.lastWhere || F.lastZip)}, closest first${R && all > R.length ? `. Showing the closest ${num(R.length)}: ${F.fg === 'all' ? 'pick a kind above or search a name' : 'search a name or pick a smaller distance'} to see the rest.` : ''}</p>
     ${!R ? `<div class="tf-empty">Loading…</div>` : L.map(x => { const has = onList(x.name);
       return `<div class="tf-row tf-frow"><span class="tx"><b>${esc(x.name)}</b><small>${esc(x.kind || fgName(x.grp))} · ${esc(x.city || '')} · ${(+x.miles).toFixed(1)} mi</small>
         <small class="tf-fhas">${[x.phone ? 'Phone' : '', x.email ? 'Email' : '', x.web ? 'Website' : ''].filter(Boolean).join(' · ') || 'No contact info listed'}</small></span>
-        ${has ? `<span class="tf-fon">${ic('check', 14)} On list</span>` : `<button class="tf-fadd" data-a="fadd:${esc(x.id)}">${ic('plus', 15)} Add</button>`}</div>`; }).join('') || `<div class="tf-empty">Nothing here. Try a bigger distance or another search.</div>`}
+        <span class="tf-facts"><a class="tf-fmap" href="${esc(mapUrl(x))}" target="_blank" rel="noopener">Map</a>${has ? `<span class="tf-fon">${ic('check', 14)} On list</span>` : `<button class="tf-fadd" data-a="fadd:${esc(x.id)}">${ic('plus', 15)} Add</button>`}</span></div>`; }).join('') || `<div class="tf-empty">Nothing here. Try a bigger distance or another search.</div>`}
     ${R && R.length > L.length ? `<button class="tf-cta alt" style="margin-top:10px" data-a="fmore">Show more (${num(R.length - L.length)} left)</button>` : ''}
     <p class="tf-note">From Overture Maps, a free public map of businesses. Some listings are out of date, so check before you stop in.</p>` : ''}`;
 }
 const num = n => Number(n || 0).toLocaleString('en-US');
 const findErr = e => { const m = String(e && e.message || '');
-  return /unknown_zip/.test(m) ? 'We don’t have businesses for that zip yet. Michigan is loaded so far.' : /coaches_only|signed_out/.test(m) ? 'Only a signed-in coach can search. Try signing in again.' : /dz_biz_count|schema cache|PGRST202/.test(m) ? 'The business finder isn’t finished setting up. Try again in a bit.' : 'Couldn’t reach the team database. Check your connection and try again.'; };
+  return /unknown_zip/.test(m) ? 'We don’t have businesses for that zip yet. Michigan is loaded so far.' : /no_place/.test(m) ? 'Couldn’t find that place. Try a city, a full address, or a zip.' : /dz_biz_near_pt|dz_biz_count_pt|dz_biz_city/.test(m) ? 'Searching by city or address isn’t switched on yet. Use a zip for now.' : /bad_place/.test(m) ? 'Couldn’t find that place. Try another one.' : /coaches_only|signed_out/.test(m) ? 'Only a signed-in coach can search. Try signing in again.' : /dz_biz_count|schema cache|PGRST202/.test(m) ? 'The business finder isn’t finished setting up. Try again in a bit.' : 'Couldn’t reach the team database. Check your connection and try again.'; };
+/* Where: a zip (as before), or any city, address or place, looked up like a maps search. Suggestions come from
+   Photon (komoot's free OpenStreetMap search) as you type; Search without picking one uses the top match, then
+   Nominatim, then the team database's own city list (dz_biz_city). Then dz_biz_near_pt / dz_biz_count_pt search around that spot. */
+const WHERE_KEY = 'bp-find-where';
+const MAPC = {lat: 42.6, lon: -83.6};   /* Michigan, so nearby places come first */
+const placeLabel = p => { const x = p.properties || {};
+  const line1 = x.housenumber && x.street ? x.housenumber + ' ' + x.street : x.name || x.street || '';
+  return [line1, x.city && x.city !== line1 ? x.city : (x.county || ''), x.state === 'Michigan' ? 'MI' : x.state, x.postcode].filter(Boolean).join(', '); };
+async function photon(q, n){
+  const u = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=' + (n || 6) + '&lang=en&lat=' + MAPC.lat + '&lon=' + MAPC.lon;
+  const r = await fetch(u); if (!r.ok) throw new Error('lookup');
+  const j = await r.json();
+  return (j.features || []).filter(f => (f.properties || {}).countrycode === 'US' && f.geometry).map(f => ({label: placeLabel(f), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0]})).filter(x => x.label);
+}
+async function nominatim(q){
+  const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q=' + encodeURIComponent(q)); if (!r.ok) throw new Error('lookup');
+  const j = await r.json(); return j && j[0] ? {label: String(j[0].display_name || q).split(', ').slice(0, 3).join(', '), lat: +j[0].lat, lon: +j[0].lon} : null;
+}
+const isZip = w => /^\d{5}$/.test(String(w || '').trim());
+function sugHTML(){ return (F.sug || []).map((x, i) => `<button type="button" role="option" class="tf-sugr" data-a="fpt:${i}">${ic('pin', 15)}<span>${esc(x.label)}</span></button>`).join(''); }
+function drawSug(){ const b = document.getElementById('tf-sug'), i = document.getElementById('tf-where'); if (b) b.innerHTML = sugHTML(); if (i) i.setAttribute('aria-expanded', F.sug && F.sug.length ? 'true' : 'false'); }
+let sugT = 0, sugN = 0;
+function whereTyped(){
+  F.pt = null; clearTimeout(sugT);
+  const w = String(F.where || '').trim();
+  if (w.length < 3 || isZip(w)) { F.sug = []; drawSug(); return; }
+  const n = ++sugN;
+  sugT = setTimeout(() => photon(w).then(L => { if (n === sugN) { F.sug = L.slice(0, 6); drawSug(); } }).catch(() => {}), 350);
+}
+const mapUrl = x => { const q = [x.name, x.addr, x.city, 'MI', x.zip].filter(Boolean).join(', ');
+  return /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'https://maps.apple.com/?q=' + encodeURIComponent(x.name) + '&address=' + encodeURIComponent([x.addr, x.city, 'MI', x.zip].filter(Boolean).join(', ')) : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); };
+async function findPlace(w){
+  try { const L = await photon(w, 1); if (L[0]) return L[0]; } catch (e) {}
+  try { const x = await nominatim(w); if (x) return x; } catch (e) {}
+  const c = await tfRpc('dz_biz_city', {p_city: w}); if (c && c[0]) return {label: c[0].city + ', MI', lat: +c[0].lat, lon: +c[0].lon};
+  throw new Error('no_place');
+}
 async function findGo(){
-  const z = String(F.zip || '').replace(/\D/g, '').slice(0, 5);
-  if (z.length !== 5) return toast('Type a 5-digit zip code');
-  F.busy = true; F.err = ''; drawSheet();
+  const w = String(F.where || '').trim();
+  if (!w) return toast('Type a zip, city or address');
+  F.busy = true; F.err = ''; F.sug = []; drawSheet();
   const q = (F.q || '').trim() || null;
   try {
-    const [cnt, res] = await Promise.all([tfRpc('dz_biz_count', {p_zip: z, p_miles: F.mi, p_q: q}), tfRpc('dz_biz_near', {p_zip: z, p_miles: F.mi, p_groups: null, p_q: q, p_limit: 1000})]);
+    let cnt, res, pt = null;
+    if (isZip(w) && !F.pt) {
+      [cnt, res] = await Promise.all([tfRpc('dz_biz_count', {p_zip: w, p_miles: F.mi, p_q: q}), tfRpc('dz_biz_near', {p_zip: w, p_miles: F.mi, p_groups: null, p_q: q, p_limit: 1000})]);
+    } else {
+      pt = F.pt || await findPlace(w);
+      [cnt, res] = await Promise.all([tfRpc('dz_biz_count_pt', {p_lat: pt.lat, p_lon: pt.lon, p_miles: F.mi, p_q: q}), tfRpc('dz_biz_near_pt', {p_lat: pt.lat, p_lon: pt.lon, p_miles: F.mi, p_groups: null, p_q: q, p_limit: 1000})]);
+      F.pt = pt; F.where = pt.label;
+    }
     F.cnt = {}; (cnt || []).forEach(r => F.cnt[r.grp] = +r.n);
-    F.by = {all: Array.isArray(res) ? res : []}; F.fg = 'all'; F.show = 40; F.lastZip = z; F.lastMi = F.mi; F.lastQ = q;
-    try { localStorage.setItem(FIND_KEY, z); } catch (e) {}
+    F.by = {all: Array.isArray(res) ? res : []}; F.fg = 'all'; F.show = 40; F.lastMi = F.mi; F.lastQ = q;
+    F.lastPt = pt; F.lastZip = pt ? '' : w; F.lastWhere = pt ? pt.label : w;
+    try { localStorage.setItem(WHERE_KEY, JSON.stringify({w: F.where, pt: pt})); if (!pt) localStorage.setItem(FIND_KEY, w); } catch (e) {}
   } catch (e) { F.err = findErr(e); F.by = null; F.cnt = null; }
   F.busy = false; if (S.sheet && S.sheet.kind === 'find') drawSheet();
 }
@@ -1278,7 +1325,8 @@ async function findGroup(g){
   F.fg = g; F.show = 40; drawSheet();
   if (!F.by || F.by[g]) return;
   try {
-    const r = await tfRpc('dz_biz_near', {p_zip: F.lastZip, p_miles: F.lastMi, p_groups: [g], p_q: F.lastQ, p_limit: 1000});
+    const r = F.lastPt ? await tfRpc('dz_biz_near_pt', {p_lat: F.lastPt.lat, p_lon: F.lastPt.lon, p_miles: F.lastMi, p_groups: [g], p_q: F.lastQ, p_limit: 1000})
+      : await tfRpc('dz_biz_near', {p_zip: F.lastZip, p_miles: F.lastMi, p_groups: [g], p_q: F.lastQ, p_limit: 1000});
     F.by[g] = Array.isArray(r) ? r : [];
   } catch (e) { F.err = findErr(e); F.by[g] = []; }
   if (S.sheet && S.sheet.kind === 'find') drawSheet();
@@ -1288,7 +1336,7 @@ function findAdd(id){
   if (onList(x.name)) return toast('Already on your list');
   const w = String(x.web || '').trim(), a = [x.addr, x.city].filter(Boolean).join(', ');
   const known = bizAll().find(b => b.n.toLowerCase() === x.name.toLowerCase());
-  if (!known) S.found = (S.found || []).concat([{n: x.name, c: fgType(x.grp), t: '', mi: +x.miles || 99, from: F.lastZip, a, p: x.phone || '', e: /@/.test(x.email || '') ? x.email : '', w: w ? (/^https?:\/\//i.test(w) ? w : 'https://' + w) : '', h: '', fb: '', ig: '', ct: '', g: '', note: '', why: x.kind ? x.kind.charAt(0).toUpperCase() + x.kind.slice(1) : '', src: 'overture:' + x.id}]);
+  if (!known) S.found = (S.found || []).concat([{n: x.name, c: fgType(x.grp), t: '', mi: +x.miles || 99, from: F.lastWhere || F.lastZip, a, p: x.phone || '', e: /@/.test(x.email || '') ? x.email : '', w: w ? (/^https?:\/\//i.test(w) ? w : 'https://' + w) : '', h: '', fb: '', ig: '', ct: '', g: '', note: '', why: x.kind ? x.kind.charAt(0).toUpperCase() + x.kind.slice(1) : '', src: 'overture:' + x.id}]);
   setBiz(known ? known.n : x.name, {hid: false});
   drawSheet(); render(); toast(x.name + ' added to To ask');
 }
@@ -1325,7 +1373,8 @@ function openSheet(kind, arg){
   if (kind === 'newcamp') Object.assign(F, arg ? JSON.parse(JSON.stringify(C(arg))) : {kind: 'event', lead: S.view === 'parent' ? S.me : 'p0', board: S.view !== 'parent'});
   if (kind === 'newspon') Object.assign(F, {lv: 'Single', paid: true});
   if (kind === 'addbiz') F.ask = true;
-  if (kind === 'find'){ let z = ''; try { z = localStorage.getItem(FIND_KEY) || ''; } catch (e) {} Object.assign(F, {zip: z, mi: 10, fg: 'all', show: 40}); }
+  if (kind === 'find'){ let z = '', l = null; try { z = localStorage.getItem(FIND_KEY) || ''; l = JSON.parse(localStorage.getItem(WHERE_KEY) || 'null'); } catch (e) {}
+    Object.assign(F, {where: (l && l.w) || z, pt: (l && l.pt) || null, mi: 10, fg: 'all', show: 40, sug: []}); }
   if (kind === 'goal') Object.assign(F, {teamName: S.teamName, payHow: S.payHow || ''}, S.trip, {tbd: !!S.trip.tbd});
   if (kind === 'log' && !F.k) F.k = 'fund';
   if (kind === 'page') Object.assign(F, JSON.parse(JSON.stringify(S.page)));
@@ -1631,6 +1680,7 @@ function act0(a, el){
     case 'ffg': findGroup(v); break;
     case 'fmore': F.show = (F.show || 40) + 60; drawSheet(); break;
     case 'fadd': findAdd(v); break;
+    case 'fpt': { const x = (F.sug || [])[+v]; if (x) { F.pt = x; F.where = x.label; F.sug = []; findGo(); } break; }
     case 'addc': F.c = v; drawSheet(); break;
     case 'saveaddbiz': {
       const n = (F.n || '').trim(); if (!n) return toast('Type the business name');
@@ -1686,7 +1736,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.f){ F[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value; if (t.dataset.f === 'split') drawSheet(); return; }
+  if (t.dataset.f){ F[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value; if (t.dataset.f === 'split') drawSheet(); if (t.dataset.f === 'where') whereTyped(); return; }
   if (t.dataset.st){ const [i, k] = t.dataset.st.split(':'), x = F.steps[+i]; if (k === 'rest'){ x.rest = t.checked; drawSheet(); } else x[k] = t.value; return; }
   if (t.dataset.lv){ const [i, k] = t.dataset.lv.split(':'), l = F.levels[+i];
     if (k === 'top') F.levels.forEach((x, j) => x.top = j === +i); else if (k === 'perks') l.perks = t.value.split('\n'); else l[k] = t.value; return; }
@@ -1711,7 +1761,7 @@ document.addEventListener('change', e => {
   if (t.dataset.in && t.dataset.in.startsWith('ecamp:')){ const hb = moneySnap(); setTimeout(() => logChange(hb, 'Moved a payment to another campaign')); const e = S.entries.find(x => x.id === t.dataset.in.slice(6)); if (e){ e.c = t.value; delete e.chk; drawSheet(); render(); toast(t.value ? 'Moved to ' + C(t.value).name : 'Moved to General fundraising'); } }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet) closeSheet(); });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && S.sheet && S.sheet.kind === 'find' && /^(zip|q)$/.test(e.target.dataset.f || '')){ e.preventDefault(); e.target.blur(); findGo(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && S.sheet && S.sheet.kind === 'find' && /^(where|q)$/.test(e.target.dataset.f || '')){ e.preventDefault(); e.target.blur(); findGo(); } });
 
 tfBoot();
 

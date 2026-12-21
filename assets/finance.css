@@ -387,3 +387,14 @@ html.ztc-team:not(.paint) .tf-wrap :is(.tf-card,.tf-row,.tf-camp){background:col
 .tf-find .tx{flex:1;min-width:0}.tf-find b{display:block;font-size:16px}.tf-find small{display:block;color:var(--mu);font-size:13px;margin-top:2px;line-height:1.35}
 .tf-find-i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--ta);color:#1b1405}
 .tf-find-go{flex:none;color:var(--ta);transform:rotate(180deg);display:grid}
+
+/* Dec 20: Find sponsors near you: Where (zip, city, address or place) with suggestions, and a Map link per business */
+.tf-whr{position:relative}
+.tf-whr>.tf-in{display:block;width:100%;box-sizing:border-box}
+.tf-whr>.tf-sug{width:100%}
+.tf-sug{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.tf-sug:empty{display:none}
+.tf-sugr{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--pvl);border-radius:12px;background:var(--pvs);color:inherit;text-align:left;font-size:15px;cursor:pointer}
+.tf-sugr svg{flex:none;opacity:.8}
+.tf-facts{flex:none;display:flex;align-items:center;gap:8px}
+.tf-fmap{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--pvl);color:inherit;font-weight:700;font-size:14px;text-decoration:none}
