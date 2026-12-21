@@ -50,29 +50,78 @@
   }
   var SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
   var DOT = { cal: '#6FB1FF', out: '#FF8A80', ann: '#FFD35A', hw: '#7EE0A1', gift: '#FFB74D', req: '#C9A7FF', arm: '#FF8A80' };
+  /* Dec 20: the bell is all notifications: Right now (worked out on the phone, as before), Recent (what the team's
+     notifications sent this person in the last 30 days: dz_push_inbox) and Settings (the same as More > Notifications). */
+  var IN = { rows: null, at: 0, busy: false, off: false };
+  function net() { return safe(function () { return !!(NET && TOK) && !S.peek; }, false); }
+  function inKey() { return key() + '-in'; }
+  function inSeen() { return +safe(function () { return localStorage.getItem(inKey()); }, 0) || 0; }
+  function loadIn(force) {
+    if (IN.busy || IN.off || !net() || typeof rpc !== 'function') return;
+    if (!force && Date.now() - IN.at < 60000) return;
+    IN.busy = true;
+    rpc('dz_push_inbox', { p_tok: TOK }).then(function (r) { IN.rows = (r && r.items) || []; IN.at = Date.now(); IN.busy = false; badge(); refresh(); },
+      function (e) { IN.busy = false; IN.at = Date.now(); if (/dz_push_inbox|PGRST202|schema cache|Could not find/i.test(String(e && e.message))) IN.off = true; if (!IN.rows) IN.rows = []; refresh(); });
+  }
+  function unseen() {
+    var S0 = seen(), s = inSeen();
+    return items().filter(function (x) { return !S0[x.k]; }).length + (IN.rows || []).filter(function (x) { return x.id > s; }).length;
+  }
+  function badge() {
+    var b = document.querySelector('.sm-bell'); if (!b) return; var n = unseen(), i = b.querySelector('i');
+    b.classList.toggle('on', !!n); b.setAttribute('aria-label', n ? pl(n, 'new notification') + '. Open notifications' : 'Notifications');
+    if (n) { if (!i) { i = document.createElement('i'); b.appendChild(i); } i.textContent = n > 9 ? '9+' : n; } else if (i) i.remove();
+  }
   function place() {
     var r = role(), m = document.querySelector('#app > main'); if (!r || !m || safe(function () { return view; }, '') !== HOME[r]) return;
-    if (m.querySelector('.sm-bell')) return;
-    var L = items(), S0 = seen(), n = L.filter(function (x) { return !S0[x.k]; }).length;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'sm-bell' + (n ? ' on' : ''); b.dataset.bell = '1';
-    b.setAttribute('aria-label', n ? pl(n, 'new thing') + '. Open what\u2019s new' : 'What\u2019s new');
-    b.innerHTML = SVG + (n ? '<i>' + (n > 9 ? '9+' : n) + '</i>' : '');
+    loadIn(false);
+    if (m.querySelector('.sm-bell')) { badge(); return; }
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sm-bell'; b.dataset.bell = '1';
+    b.innerHTML = SVG;
     var row = document.createElement('div'); row.className = 'sm-toprow';
     var tb = m.querySelector(':scope > .sm-teams');
     if (tb) { tb.before(row); row.append(tb, b); } else { row.classList.add('alone'); row.append(b); m.prepend(row); }
+    badge();
   }
+  function ago(t) {
+    var d = (Date.now() - new Date(t).getTime()) / 6e4; if (!(d >= 0)) return '';
+    if (d < 1) return 'Just now'; if (d < 60) return Math.round(d) + ' min ago'; if (d < 1440) return Math.round(d / 60) + ' hr ago';
+    var n = Math.round(d / 1440); return n === 1 ? 'Yesterday' : n < 7 ? n + ' days ago' : new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+  function body(L, S0, s0) {
+    var r = role(), h = '<button type="button" class="sm-bell-x" data-bell="x" aria-label="Close">\u2715</button><h2>Notifications</h2>';
+    h += '<h3 class="sm-bell-h">Right now</h3>' + (L.length ? L.map(function (x, i) { return '<button type="button" class="sm-bell-r' + (S0[x.k] ? '' : ' new') + '" data-bell="go:' + i + '"><i style="background:' + (DOT[x.ic] || '#fff') + '"></i><span><b>' + E(x.t) + '</b>' + (x.s ? '<small>' + E(x.s) + '</small>' : '') + '</span><em aria-hidden="true">\u203A</em></button>'; }).join('')
+      : '<p class="sm-bell-e">Nothing for today or tomorrow. You\u2019re all caught up.</p>');
+    if (!IN.off) {
+      h += '<h3 class="sm-bell-h">Recent</h3>';
+      if (!net()) h += '<p class="sm-bell-e">With real sign-in, every notification you\u2019re sent shows up here for 30 days.</p>';
+      else if (!IN.rows) h += '<p class="sm-bell-e">Loading\u2026</p>';
+      else if (!IN.rows.length) h += '<p class="sm-bell-e">Nothing yet. Announcements, team chat, ' + (r === 'coach' ? 'join requests and families who can\u2019t make it' : r === 'parent' ? 'forms and schedule changes' : 'homework and schedule changes') + ' show up here.</p>';
+      else h += IN.rows.map(function (x, i) { return '<button type="button" class="sm-bell-r' + (x.id > s0 ? ' new' : '') + '" data-bell="in:' + i + '"><i style="background:' + (DOT[{ ann: 'ann', chat: 'ann', hw: 'hw', form: 'hw', sched: 'cal', join: 'req', out: 'out', arm: 'arm' }[x.kind]] || '#fff') + '"></i><span><b>' + E(x.title) + '</b><small>' + E(x.body) + '</small><small class="sm-bell-t">' + E(ago(x.at)) + '</small></span><em aria-hidden="true">\u203A</em></button>'; }).join('');
+    }
+    h += '<h3 class="sm-bell-h">Settings</h3>' + (window.zNotifSettings ? safe(function () { return zNotifSettings.html(); }, '') : '');
+    return h;
+  }
+  var SHOWN = null;
+  function refresh() {
+    var d = document.getElementById('sm-bellsh'), c = d && d.querySelector('.sm-bell-c'); if (!c || !SHOWN) return;
+    var y = c.scrollTop; d._items = items(); c.innerHTML = body(d._items, SHOWN.S0, SHOWN.s0); c.scrollTop = y;
+    var mx = (IN.rows || []).reduce(function (a, x) { return Math.max(a, x.id); }, SHOWN.s0); try { localStorage.setItem(inKey(), String(mx)); } catch (e) {}
+    badge();
+  }
+  window.zBellRefresh = refresh;
   function open() {
-    var L = items(), S0 = seen(), old = document.getElementById('sm-bellsh'); if (old) old.remove();
-    var d = document.createElement('div'); d.id = 'sm-bellsh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'What\u2019s new');
-    d.innerHTML = '<div class="sm-bell-c"><button type="button" class="sm-bell-x" data-bell="x" aria-label="Close">\u2715</button><h2>What\u2019s new</h2>' +
-      (L.length ? L.map(function (x, i) { return '<button type="button" class="sm-bell-r' + (S0[x.k] ? '' : ' new') + '" data-bell="go:' + i + '"><i style="background:' + (DOT[x.ic] || '#fff') + '"></i><span><b>' + E(x.t) + '</b>' + (x.s ? '<small>' + E(x.s) + '</small>' : '') + '</span><em aria-hidden="true">\u203A</em></button>'; }).join('')
-        : '<p class="sm-bell-e">You\u2019re all caught up.</p>') +
-      '<p class="sm-bell-f">Reminders for today and tomorrow show up here each time you open the app.</p></div>';
+    var L = items(), S0 = seen(), s0 = inSeen(), old = document.getElementById('sm-bellsh'); if (old) old.remove();
+    SHOWN = { S0: S0, s0: s0 };
+    var d = document.createElement('div'); d.id = 'sm-bellsh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Notifications');
+    d.innerHTML = '<div class="sm-bell-c">' + body(L, S0, s0) + '</div>';
     d._items = L; document.body.appendChild(d);
     var S1 = {}; L.forEach(function (x) { S1[x.k] = 1; }); try { localStorage.setItem(key(), JSON.stringify(S1)); } catch (e) {}
-    var b = document.querySelector('.sm-bell'); if (b) { b.classList.remove('on'); var i = b.querySelector('i'); if (i) i.remove(); }
+    var mx = (IN.rows || []).reduce(function (a, x) { return Math.max(a, x.id); }, s0); try { localStorage.setItem(inKey(), String(mx)); } catch (e) {}
+    badge(); loadIn(true);
+    if (window.zNotifSettings) safe(function () { zNotifSettings.load(); });
   }
-  function close() { var d = document.getElementById('sm-bellsh'); if (d) d.remove(); }
+  function close() { var d = document.getElementById('sm-bellsh'); if (d) d.remove(); SHOWN = null; }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-bell]');
     if (!b) { if (e.target.id === 'sm-bellsh') close(); return; }
@@ -80,6 +129,15 @@
     var k = b.dataset.bell;
     if (k === '1') { safe(open); return; }
     if (k === 'x') { close(); return; }
+    if (k.indexOf('in:') === 0) {
+      var x2 = (IN.rows || [])[+k.slice(3)]; close(); if (!x2) return;
+      safe(function () {
+        var pth = String(x2.path || 'app/'), g = pth.match(/#go=([\w:]+)/);
+        if (/^parents-chat\//.test(pth)) { location.href = '../parents-chat/'; return; }
+        var v = g ? g[1] : HOME[role()]; if (/^ct:/.test(v)) { window._ct = v.slice(3); go('team'); } else go(v);
+      });
+      return;
+    }
     if (k.indexOf('go:') === 0) {
       var d = document.getElementById('sm-bellsh'), x = d && d._items && d._items[+k.slice(3)]; close(); if (!x) return;
       safe(function () {

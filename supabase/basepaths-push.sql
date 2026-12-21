@@ -1,5 +1,5 @@
 -- =====================================================================
--- Basepaths: phone notifications (Dec 20, 2026)
+-- Basepaths: phone notifications (Dec 20, 2026; the bell's Recent list added the same night)
 --
 -- Phones that turn on notifications are saved in dg_push. Each person picks
 -- which kinds they want (dg_push_prefs): ann = announcements and team chat,
@@ -48,11 +48,25 @@ create table if not exists dg_push_log (
 );
 create index if not exists dg_push_log_ix on dg_push_log(sender, at);
 
+-- every notification someone was sent (even if their phone was off), for the bell's "Recent" list. Kept 30 days.
+create table if not exists dg_push_inbox (
+  id bigserial primary key,
+  account_id uuid not null references dg_users(id) on delete cascade,
+  org_id uuid,
+  kind text not null,
+  title text not null,
+  body text not null,
+  path text not null default 'app/',
+  at timestamptz not null default now()
+);
+create index if not exists dg_push_inbox_ix on dg_push_inbox(account_id, org_id, id desc);
+
 alter table dg_push enable row level security;
+alter table dg_push_inbox enable row level security;
 alter table dg_push_prefs enable row level security;
 alter table dg_push_keys enable row level security;
 alter table dg_push_log enable row level security;
-revoke all on dg_push, dg_push_prefs, dg_push_keys, dg_push_log from public, anon, authenticated;
+revoke all on dg_push, dg_push_prefs, dg_push_keys, dg_push_log, dg_push_inbox from public, anon, authenticated;
 
 -- ---------- what a phone calls ----------
 -- save this phone (a Web Push subscription: endpoint + keys.p256dh + keys.auth)
@@ -96,6 +110,16 @@ begin
   end if;
   return jsonb_build_object('kinds', coalesce((select kinds from dg_push_prefs where account_id = u.id), '{}'::jsonb),
     'phones', (select count(*) from dg_push where account_id = u.id));
+end $$;
+
+-- the bell: what this person was sent on this team in the last 30 days (newest first)
+create or replace function dz_push_inbox(p_tok text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a dg_accounts;
+begin
+  a := dg_me(p_tok);
+  return jsonb_build_object('items', coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'kind', i.kind, 'title', i.title, 'body', i.body, 'path', i.path, 'at', i.at) order by i.id desc)
+    from (select * from dg_push_inbox where account_id = a.id and org_id = dg_org() and at > now() - interval '30 days' order by id desc limit 40) i), '[]'::jsonb));
 end $$;
 
 -- ---------- what the push function calls (service role only) ----------
@@ -172,6 +196,12 @@ begin
     select coalesce(array_agg(m.account_id), '{}') into who from dg_members m
       where m.org_id = org and m.status = 'active' and m.role = any(roles) and m.account_id <> a.id;
   end if;
+  -- the bell's list gets it whether or not their phone is on (not test ones)
+  if p_kind <> 'test' and coalesce(array_length(who, 1), 0) > 0 then
+    insert into dg_push_inbox(account_id, org_id, kind, title, body, path)
+      select x, org, p_kind, left(title, 80), left(body, 180), path from unnest(who) x;
+    if random() < 0.05 then delete from dg_push_inbox where at < now() - interval '30 days'; end if;
+  end if;
   if pk <> '' then
     who := array(select x from unnest(who) x
       where coalesce((select (p.kinds->>pk)::boolean from dg_push_prefs p where p.account_id = x), true));
@@ -192,4 +222,4 @@ language sql security definer set search_path = public as $$ delete from dg_push
 revoke execute on function dg_push_plan(text, text, jsonb), dg_push_gone(text) from public, anon, authenticated;
 grant execute on function dg_push_plan(text, text, jsonb), dg_push_gone(text) to service_role;
 grant select, insert on dg_push_keys to service_role;
-grant execute on function dz_push_sub(text, jsonb, text), dz_push_unsub(text, text), dz_push_prefs(text, jsonb) to anon, authenticated;
+grant execute on function dz_push_sub(text, jsonb, text), dz_push_unsub(text, text), dz_push_prefs(text, jsonb), dz_push_inbox(text) to anon, authenticated;

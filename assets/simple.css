@@ -323,3 +323,8 @@ body.pv .sm-tile{background:var(--pvs,#171522);font-family:Inter,system-ui,sans-
 
 /* Dec 20: notifications ask on the first screen */
 .sm-pask{margin:4px 0 14px;border-color:rgba(255,211,90,.55)}.sm-pask small{display:block;opacity:.85;margin:2px 0 10px}
+
+/* Dec 20: the bell is all notifications */
+.sm-bell-h{margin:16px 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.sm-bell-c .sm-bell-t{opacity:.6;font-size:12px}
+.sm-bell-c .sm-card{margin:8px 0}.sm-bell-c .sm-nst .cta{width:100%}

@@ -48,18 +48,29 @@
     var s = r && await r.pushManager.getSubscription().catch(function () { return null; });
     return s && Notification.permission === 'granted' ? 'on' : 'off';
   }
+  /* the server's public key and this phone's worker are fetched ahead of time, so after "Allow" the phone
+     can sign up with its push service right away (iPhones refuse if it waits on the network first) */
+  var KEY = safe(function () { return localStorage.getItem('bp-push-key') || ''; }, '');
+  function getKey() { return KEY ? Promise.resolve(KEY) : call({ action: 'key' }).then(function (k) { KEY = k.key; try { localStorage.setItem('bp-push-key', KEY); } catch (e) {} return KEY; }); }
+  setTimeout(function () { if (net() && supported()) { reg().catch(function () {}); getKey().catch(function () {}); } }, 2500);
+  function step(name, e) { var x = new Error(name + ': ' + ((e && (e.name + ' ' + e.message)) || e)); x.step = name; return x; }
   async function on() {
     if (!net()) throw new Error('sample');
     if (!supported()) throw new Error(iOS && !standalone ? 'ios-home' : 'unsupported');
     var p = await Notification.requestPermission();   /* must come first, straight from the tap */
     if (p !== 'granted') throw new Error(p === 'denied' ? 'blocked' : 'not_now');
-    var r = await reg(), k = await call({ action: 'key' }), key = u8(k.key), s = await r.pushManager.getSubscription();
-    if (s && s.options && s.options.applicationServerKey) {
-      var old = new Uint8Array(s.options.applicationServerKey), same = old.length === key.length && old.every(function (x, i) { return x === key[i]; });
-      if (!same) { await s.unsubscribe(); s = null; }
-    }
-    if (!s) s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-    await rpc('dz_push_sub', { p_tok: TOK, p_sub: s.toJSON(), p_ua: navigator.userAgent.slice(0, 120) });
+    var r, key, s;
+    try { r = (await navigator.serviceWorker.getRegistration('./')) || await reg(); } catch (e) { throw step('worker', e); }
+    try { key = u8(await getKey()); } catch (e) { throw step('key', e); }
+    try {
+      s = await r.pushManager.getSubscription();
+      if (s && s.options && s.options.applicationServerKey) {
+        var old = new Uint8Array(s.options.applicationServerKey), same = old.length === key.length && old.every(function (x, i) { return x === key[i]; });
+        if (!same) { await s.unsubscribe(); s = null; }
+      }
+      if (!s) s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    } catch (e) { throw step('signup', e); }
+    try { await rpc('dz_push_sub', { p_tok: TOK, p_sub: s.toJSON(), p_ua: navigator.userAgent.slice(0, 120) }); } catch (e) { throw step('save', e); }
     return 'on';
   }
   async function off() {
