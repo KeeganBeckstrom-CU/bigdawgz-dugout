@@ -309,3 +309,7 @@ body.pv .sm-tile{background:var(--pvs,#171522);font-family:Inter,system-ui,sans-
 .sm-tcard{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:8px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--ta,#FFC93D) 35%,transparent);background:color-mix(in srgb,var(--tp,#24406E) 58%,#120c20);color:#fff}
 .sm-tcard b{display:block;font-size:16px}.sm-tcard small{display:block;color:rgba(255,255,255,.72);font-size:13px;margin-top:2px}.sm-tcard p{margin:6px 0 0;font-size:13.5px;color:rgba(255,255,255,.85)}
 .sm-tourn .sm-card input{width:100%}
+
+/* Dec 20: back to Team/Player management from pages its tiles open */
+.sm-mgb{display:inline-flex;width:fit-content;max-width:100%;align-self:flex-start;justify-self:start;align-items:center;gap:6px;min-height:44px;margin:4px 0 10px;padding:0 16px 0 10px;border:0;border-radius:999px;background:rgba(0,0,0,.3);color:inherit;font:700 15px Inter,-apple-system,sans-serif;cursor:pointer}
+.sm-mgb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}

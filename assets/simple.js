@@ -57,9 +57,16 @@
     parent: { fam: 'today', sched: 'cal', money: 'pay', zpm: 'pay', zpforms: 'pay', zuse: 'pay', acct: 'more', live: 'more' },
     coach: { ztoday: 'today', assign: 'today', plans: 'cal', zteam: 'team', zreq: 'team', zstaff: 'team', zatt: 'team', zforms: 'team', zscrt: 'team', live: 'more' }
   };
+  /* Dec 20: pages opened from a Team/Player management tile that aren't management pages themselves get a back button to it */
+  var MGV = /^(acct|pguide|bplook|fam|sched)$/;
+  window.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.sm-tile, #zbar'); if (!t) return;
+    window._zMg = t.id !== 'zbar' && (view === 'zteam' || view === 'zpm') ? view : '';
+  }, true);
   function ct() { return safe(function () { return window._ct || 'players'; }, 'players'); }
   function tabNow() {
     var r = role();
+    if (APP && window._zMg && MGV.test(view)) return r === 'parent' ? 'pay' : 'team';   /* opened from a management tile */
     if (!APP) {
       if (/^finance\//.test(page)) return r === 'parent' ? 'pay' : 'team';   /* Dec 20: Team Finance lives under the management tabs */
       if (/^play\/|^clubhouse\/(leaders|soon)/.test(page)) return r === 'player' ? 'play' : 'more';
@@ -633,7 +640,9 @@
       var r = role();
       if (view === 'more' && r) { setTimeout(function () { go(r === 'player' ? 'me' : 'zmore'); }, 0); return; }   /* the old app's own More screen */
       if (NOCARDS.test(view) && r) { setTimeout(function () { go(r === 'player' ? 'me' : homeView()); }, 0); return; }
+      if (window._zMg && !MGV.test(view)) window._zMg = '';
       bar(); safe(chromeFix);
+      safe(mgBack);
       $$('#app [data-a="go:cards"], #app [data-a="go:trade"], #app .cardsbtn, #app [data-a="prog:"], #app [data-a="go:prog"]').forEach(function (b) { b.remove(); });
       H.classList.toggle('sm-coins', r === 'player' && /^(locker)$/.test(view));
       var m = $1('#app > main'); if (!m || m.dataset.smok) return; m.dataset.smok = 1;
@@ -647,6 +656,11 @@
       if (r === 'parent') { if (view === 'fam') parentHome(m); else if (view === 'money') parentPay(m); else if (view === 'acct') parentAcct(m); }
       if (r === 'coach') { if (view === 'team') coachTeam(m); else if (view === 'vrev') oneVideo(); }
       m.classList.add('sm-done');
+    }
+    function mgBack() {
+      var to = window._zMg, m = $1('#app > main') || $1('#app main'); if (!to || !m || !MGV.test(view) || $1('.sm-mgb', m)) return;
+      var b = el('<button type="button" class="sm-mgb" data-sm="' + to + '">' + svg('back') + '<b>' + (to === 'zpm' ? 'Player management' : 'Team management') + '</b></button>');
+      m.insertBefore(b, m.firstChild);
     }
     /* the app adds its back-to-the-park arrow after drawing: hide it on a tab's first screen, else make it go back to the tab */
     function chromeFix() {
