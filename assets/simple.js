@@ -799,7 +799,7 @@
       var h = document.createElement('div'); h.innerHTML = title(CTN[c] || 'Team', c === 'cal' ? '' : group || c === 'master' || c === 'meet' ? 'zteam' : 'zmore') + chips; m.prepend(h);
       if (c === 'players') { drop(m, '.zcstats'); drop(m, '[data-a="bpvopen"]'); var sib = kid(m, '.zsib'); if (sib) { var f = fold('sib', 'Brothers and sisters', [sib]); m.append(f); } $$(':scope > h3.sec, :scope > .nudges', m).forEach(function (x) { if (x.className === 'nudges' || /nudge/i.test(x.textContent)) x.remove(); }); }
       if (c === 'cal') safe(function () { tournSec(m, true); });
-      if (c === 'master') { safe(function () { sibRoster(m); }); safe(function () { linkRoster(m); }); safe(function () { linkLogins(m); }); }
+      if (c === 'master') { safe(function () { sibRoster(m); }); safe(function () { linkRoster(m); }); safe(function () { linkLogins(m); }); safe(function () { famLogins(m); }); }
       if (c === 'settings') $$(':scope > h3.sec', m).forEach(function (s) {
         if (/Schedule/.test(s.textContent)) { var n = s.nextElementSibling; if (n && n.classList.contains('form')) n.replaceWith(el(row({ img: 'scoreboard', t: 'Edit the schedule', s: 'Games and practices are on the Calendar', go: 'ct:cal' }))); }
       });
@@ -867,7 +867,54 @@
         $1('.acch', acc).insertAdjacentHTML('afterend', h);
       });
     }
-    document.addEventListener('input', function (e) { if (e.target && e.target.id === 'mq') setTimeout(function () { var m = $1('#app > main'); if (m) safe(function () { linkLogins(m); }); }, 80); });
+    /* Dec 20: each login's role menu also offers Family member (the team's 'fan' role: schedule only) and Sibling
+       (a player login that comes off the roster). Family members get their own group in All logins. */
+    function famLogins(m) {
+      var box = $1('#mfl', m); if (!box) return;
+      var q = (($1('#mq', m) || {}).value || '').toLowerCase();
+      $$('select.mfrole', box).forEach(function (sel) {
+        if (sel.dataset.zfam) return; sel.dataset.zfam = 1;
+        var uid = sel.dataset.uid, mine = (S.players || []).filter(function (p) { return String(p.claimed) === String(uid); })[0];
+        sel.insertAdjacentHTML('beforeend', '<option value="fan">Family member</option><option value="sib">Sibling</option>');
+        if (sel.value === 'player' && mine && mine.sib) sel.value = 'sib';
+      });
+      if ($1('.sm-famg', box)) return;
+      var F = (safe(accts, []) || []).filter(function (a) { return a.role === 'fan' && (!q || (a.name + ' ' + (a.email || '')).toLowerCase().indexOf(q) >= 0); });
+      if (!F.length) return;
+      var h = '<h4 class="mfg sm-famg">\uD83D\uDC6A Family members <span>' + F.length + '</span></h4><p class="sm-fine" style="margin:-2px 0 8px">Grandparents, aunts, uncles and other family. They see the team\u2019s schedule only.</p>' + F.map(function (u) {
+        return '<div class="acc"><div class="acch"><span class="dtx"><b>' + E(u.name) + '</b><small>' + E(u.email || '') + (u.status === 'pending' ? ' \u00b7 waiting for approval' : '') + '</small><small class="mfk">Family member</small></span>' +
+          '<select class="mfrole" aria-label="Role for ' + E(u.name) + '" data-uid="' + E(u.id) + '" data-zfam="1">' + [['player', 'Player'], ['parent', 'Parent'], ['coach', 'Coach'], ['fan', 'Family member'], ['sib', 'Sibling']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === 'fan' ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' +
+          '<div class="accr"><button type="button" class="ghost sm ' + (window._rm === u.id ? 'warn' : '') + '" data-a="xrm:' + E(u.id) + '">' + (window._rm === u.id ? 'Tap again to remove' : 'Remove') + '</button></div></div>';
+      }).join('');
+      var empty = $1('.empty', box); if (empty && !$1('.acc', box)) empty.remove();
+      box.insertAdjacentHTML('beforeend', h);
+    }
+    /* Sibling: a player login with their own player spot gets the "whose brother or sister" picker. Anyone else
+       becomes a player login, gets a player spot in their name, and then the same picker. */
+    document.addEventListener('change', function (e) {
+      var t = e.target; if (!t || !t.classList || !t.classList.contains('mfrole') || t.value !== 'sib') return;
+      e.stopImmediatePropagation();
+      if (S.peek) { toast('This is a preview. Nothing is saved.'); render(); return; }
+      var uid = t.dataset.uid, acc = (safe(accts, []) || []).filter(function (a) { return String(a.id) === String(uid); })[0];
+      var mine = function () { return (S.players || []).filter(function (p) { return String(p.claimed) === String(uid); })[0]; };
+      var pick = function (p) { SIBO = p.id; render(); var sel = document.getElementById('sm-sibof'); if (sel) sel.scrollIntoView({ block: 'center' }); toast('Now pick whose brother or sister ' + String(p.n).split(' ')[0] + ' is'); };
+      if (!acc) { render(); return; }
+      var p0 = acc.role === 'player' && mine(); if (p0) { if (p0.sib) { toast(String(p0.n).split(' ')[0] + ' is already a sibling'); render(); } else pick(p0); return; }
+      (async function () {
+        if (acc.role !== 'player' && !(await xcall('dz_admin', { p_action: 'role', p_uid: uid, p_val: 'player' }))) return;
+        var p = mine();
+        if (!p) {
+          var ids = (S.players || []).map(function (x) { return x.id; });
+          if (!(await xcall('dz_admin', { p_action: 'player_add', p_val: { name: String(acc.name || 'Sibling').slice(0, 40), num: '', pos: '' } }))) return;
+          p = (S.players || []).filter(function (x) { return ids.indexOf(x.id) < 0 && !x.claimed; }).pop();
+          if (!p) { toast('Added. Match their login to their player, then pick Sibling again.'); return; }
+          if (!(await xcall('dz_admin', { p_action: 'claim', p_uid: p.id, p_val: uid }))) return;
+          p = mine() || p;
+        }
+        pick(p);
+      })();
+    }, true);
+    document.addEventListener('input', function (e) { if (e.target && e.target.id === 'mq') setTimeout(function () { var m = $1('#app > main'); if (m) safe(function () { linkLogins(m); famLogins(m); }); }, 80); });
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-zpl]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
       var a = b.dataset.zpl.split(':'), k = a[0], id = a.slice(1).join(':');
