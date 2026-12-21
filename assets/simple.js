@@ -493,7 +493,7 @@
     function nsLoad() {
       if (!window.zPush || NS.busy) return; NS.busy = true;
       Promise.all([zPush.state().catch(function () { return 'unsupported'; }), zPush.prefs().catch(function () { return null; })]).then(function (a) {
-        NS.busy = false; NS.st = a[0]; NS.kinds = (a[1] && a[1].kinds) || {}; if (view === 'znotif') render();
+        NS.busy = false; NS.st = a[0]; NS.kinds = (a[1] && a[1].kinds) || {}; if (view === 'znotif') render(); bellRe();
       });
     }
     var NKIND = {
@@ -505,19 +505,30 @@
     function notifPage() {
       var r = role(), back = r === 'player' ? 'me' : 'zmore', st = NS.st;
       if (!st && !NS.busy) nsLoad();
-      var h = title('Notifications', back, 'What this phone tells you about');
+      return title('Notifications', back, 'What this phone tells you about') + notifInner(r);
+    }
+    function bellRe() { if (window.zBellRefresh) safe(function () { zBellRefresh(); }); }
+    function notifInner(r) {
+      var st = NS.st, h = '';
+      if (!st && !NS.busy) nsLoad();
       if (NS.err) h += '<div class="sm-note">' + E(NS.err) + '</div>';
       if (NS.msg) h += '<div class="sm-note sm-ok">' + E(NS.msg) + '</div>';
       if (!st) return h + '<div class="sm-note">Checking this phone\u2026</div>';
       if (st === 'sample') return h + '<div class="sm-note">Notifications work with real sign-in. On a real team this is where you turn them on for this phone and pick what you hear about.</div>' + nkinds(r, true);
+      var offK = (NKIND[r] || []).filter(function (k) { return (NS.kinds || {})[k[0]] === false; }).map(function (k) { return k[1]; });
       var card = '';
       if (st === 'on') card = '<div class="sm-card sm-nst on"><div class="sm-card-h"><b>\u2705 On for this phone</b></div><p class="sm-fine">You\u2019ll get the kinds you leave on below.</p><div class="sm-two"><button type="button" class="ghost sm" data-zn="test">Send me a test</button><button type="button" class="ghost sm" data-zn="off">Turn off on this phone</button></div></div>';
       else if (st === 'off') card = '<div class="sm-card sm-nst"><div class="sm-card-h"><b>Off on this phone</b></div><p class="sm-fine">Your phone will ask once. Pick Allow.</p><button type="button" class="cta" data-zn="on">\uD83D\uDD14 Turn on notifications</button></div>';
-      else if (st === 'blocked') card = '<div class="sm-card sm-nst"><div class="sm-card-h"><b>Blocked on this phone</b></div><p class="sm-fine">' + (zPush.iOS ? 'iPhone: Settings \u2192 Notifications \u2192 Basepaths \u2192 Allow Notifications.' : 'Android: tap the lock or \u24D8 next to the web address \u2192 Notifications \u2192 Allow. Or long-press the Basepaths icon \u2192 App info \u2192 Notifications.') + ' Then come back here.</p><button type="button" class="ghost sm" data-zn="check">Check again</button></div>';
+      else if (st === 'blocked') card = '<div class="sm-card sm-nst"><div class="sm-card-h"><b>Turned off in your phone\u2019s settings</b></div><p class="sm-fine">The app can\u2019t ask again once they\u2019re blocked. Turn them back on here:</p><ol class="sm-steps">' +
+        (zPush.iOS ? '<li>Open your iPhone\u2019s <b>Settings</b> app.</li><li>Tap <b>Notifications</b>, then <b>Basepaths</b>.</li><li>Turn on <b>Allow Notifications</b>.</li><li>Come back here and tap <b>Check again</b>.</li>'
+          : '<li>Long-press the Basepaths icon \u2192 <b>App info</b> \u2192 <b>Notifications</b> \u2192 turn them on.</li><li>Or in Chrome: tap the icon next to the web address (or \u22EE \u2192 Settings \u2192 Site settings) \u2192 <b>Notifications</b> \u2192 <b>Allow</b>.</li><li>Come back here and tap <b>Check again</b>.</li>') +
+        '</ol><button type="button" class="ghost sm" data-zn="check">Check again</button></div>';
       else if (st === 'ios-home') card = '<div class="sm-card sm-nst"><div class="sm-card-h"><b>One step first on iPhone</b></div><ol class="sm-steps"><li>In Safari, tap the Share button (the square with the arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open Basepaths from the new icon on your Home Screen.</li><li>Come back here (More \u2192 Notifications) and turn them on.</li></ol><p class="sm-fine">Apple only lets apps on the Home Screen send notifications. You need iOS 16.4 or newer.</p></div>';
       else card = '<div class="sm-card sm-nst"><div class="sm-card-h"><b>This browser can\u2019t get notifications</b></div><p class="sm-fine">Try Chrome or Safari on your phone. On iPhone, add Basepaths to your Home Screen first.</p></div>';
+      if (offK.length && st === 'on') card += '<div class="sm-note">You turned off: ' + E(offK.join(', ')) + '. Switch them back On below to get those again.</div>';
       return h + card + nkinds(r, false);
     }
+    window.zNotifSettings = { html: function () { return notifInner(role()); }, load: function () { NS.st = ''; nsLoad(); } };
     function nkinds(r, sample) {
       var K = NS.kinds || {};
       return '<h2 class="sm-sec">What to tell you about</h2><div class="sm-list">' + (NKIND[r] || []).map(function (k) {
@@ -528,16 +539,16 @@
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-zn]'); if (!b || !window.zPush) return; e.preventDefault(); e.stopImmediatePropagation();
       var k = b.dataset.zn; NS.err = ''; NS.msg = '';
-      var done = function (s) { NS.st = s || NS.st; render(); }, fail = function (x) { NS.err = NERRS[x && x.message] || 'That didn\u2019t work. Try again.'; nsLoad(); render(); };
+      var done = function (s) { NS.st = s || NS.st; render(); bellRe(); }, fail = function (x) { NS.err = NERRS[x && x.message] || ('That didn\u2019t work. Send Coach Keegan this: ' + String((x && x.message) || x).slice(0, 160)); nsLoad(); render(); bellRe(); };
       if (k === 'on') { b.disabled = true; zPush.on().then(function (s) { NS.msg = 'Notifications are on. Tap \u201cSend me a test\u201d to see one.'; done(s); }, function (x) { if (x && x.message === 'blocked') NS.st = 'blocked'; fail(x); }); }
       if (k === 'off') zPush.off().then(function (s) { NS.msg = 'Turned off on this phone.'; done(s); }, fail);
-      if (k === 'test') zPush.test().then(function (r) { NS.msg = r && r.sent ? 'Sent. It should show up in a few seconds.' : 'This phone isn\u2019t saved yet. Turn notifications off and on again.'; render(); }, fail);
-      if (k === 'check') { NS.st = ''; nsLoad(); render(); }
+      if (k === 'test') zPush.test().then(function (r) { NS.msg = r && r.sent ? 'Sent. It should show up in a few seconds.' : 'This phone isn\u2019t saved yet. Turn notifications off and on again.'; render(); bellRe(); }, fail);
+      if (k === 'check') { NS.st = ''; nsLoad(); render(); bellRe(); }
     }, true);
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-zx^="znk:"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
       var a = b.dataset.zx.split(':'), k = a[1], v = a[2] === '1', o = {}; o[k] = v;
-      NS.kinds = Object.assign({}, NS.kinds || {}, o); render();
+      NS.kinds = Object.assign({}, NS.kinds || {}, o); render(); bellRe();
       if (window.zPush && safe(function () { return !!(NET && TOK); }, false)) zPush.prefs(o).then(function (r) { if (r && r.kinds) NS.kinds = r.kinds; }, function () { toast('Didn\u2019t save. Check your connection.'); });
     }, true);
     function usePage() {
@@ -740,7 +751,7 @@
         function (x) { b.disabled = false; var w = x && x.message;
           if (w === 'blocked') { if (card) card.remove(); toast('Notifications are blocked for Basepaths. Turn them on in your phone\u2019s settings.'); }
           else if (w === 'not_now') toast('No problem. Tap Turn on any time, or More \u2192 Notifications.');
-          else toast('That didn\u2019t work. Try More \u2192 Notifications.'); });
+          else { NS.err = 'That didn\u2019t work. Send Coach Keegan this: ' + String(w || x).slice(0, 160); go('znotif'); } });
     }, true);
     /* the app adds its back-to-the-park arrow after drawing: hide it on a tab's first screen, else make it go back to the tab */
     function chromeFix() {
