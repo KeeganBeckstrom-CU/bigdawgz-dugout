@@ -301,12 +301,13 @@ const teamRaised = () => S.agg ? S.agg.team : S.entries.reduce((a, e) => a + e.a
 /* balance due: a team date, or TBD = each family's own schedule sets when they finish */
 const dueTBD = () => !!(S.trip && S.trip.tbd);
 const endOf = sc => dueTBD() ? (sc && sc.end) || '' : S.trip.due;
+/* a family's due date = the last payment on its own schedule; no schedule = '' (shown as TBD). Dec 22 */
 function famDue(fid){
-  if (!dueTBD()) return S.trip.due || '';
   const sc = P(fid) && P(fid).sched; if (!sc || !sc.type) return '';
-  if (sc.type === 'custom') return (sc.steps || []).reduce((a, x) => x.due > a ? x.due : a, '');
-  return sc.end || '';
+  return stepsOf(fid).reduce((a, x) => x.due > a ? x.due : a, '');
 }
+const dueLine = (fid, who) => { const d = famDue(fid); if (!d) return who === 'me' ? 'Due date: TBD · pick a payment schedule' : 'Due date: TBD';
+  const n = daysTo(d); return 'Due ' + day(d) + ' · ' + (n === 0 ? 'today' : n === 1 ? 'tomorrow' : n > 0 ? n + ' days' : -n + (n === -1 ? ' day' : ' days') + ' ago'); };
 const paid = p => S.duesLog.filter(x => x.f === p).reduce((a, x) => a + x.amt, 0);
 const left = p => Math.max(0, famFee(p) - paid(p));   // dues only; fundraising is separate
 const status = c => c.ok === false ? 'pend' : c.start > TODAY ? 'soon' : c.end < TODAY ? 'done' : 'live';
@@ -408,7 +409,7 @@ function coachCamps(){
 /* ---------- dues: schedule, on track / behind ---------- */
 // a family's payments come from its schedule (see stepsOf); 'rest' = whatever is left of the fee
 /* a family's schedule: p.sched = {type:'monthly'|'biweekly'|'weekly', start, base, by} or {type:'custom', steps:[family totals]}.
-   No schedule = the whole balance is due on the team's due date. */
+   No schedule = no dates yet, and the family's due date reads TBD. */
 const STYPES = [['monthly', 'Monthly', 'One payment a month'], ['biweekly', 'Every 2 weeks', 'One payment every other week'], ['weekly', 'Weekly', 'One payment a week'], ['custom', 'Custom', 'Pick your own dates and amounts']];
 const stypeName = t => (STYPES.find(x => x[0] === t) || [0, 'No schedule'])[1];
 function genDates(type, start, due){
@@ -437,7 +438,7 @@ function stepsOf(fid){
   const p = P(fid), sc = p && p.sched;
   if (sc && sc.type === 'custom') return calcSteps(fid, sc.steps);
   if (sc && sc.type) return genSteps(fid, sc);
-  return S.trip.due && !dueTBD() ? [{id: 'full', name: 'Rest of the balance', amt: Math.max(0, famFee(fid) - toward(fid)), due: S.trip.due, cum: famFee(fid)}] : [];
+  return [];   // no schedule = no dates yet; the due date reads TBD until they pick one
 }
 function planLabel(fid){ const p = P(fid), sc = p && p.sched; return sc && sc.type ? stypeName(sc.type) + (sc.by === 'family' ? ' · their pick' : '') : 'No schedule picked'; }
 const addDays = n => { const d = new Date(TODAY + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
@@ -492,7 +493,7 @@ function coachDues(){
   ${defaultsCard('dues')}
   <div class="tf-sec" style="margin-top:6px">Payment schedules <span>families pick their own</span></div>
     <div class="tf-card"><div class="tf-schg">${STYPES.concat([['', 'No schedule yet']]).map(([k, n]) => `<div><b>${S.players.filter(p => (p.sched && p.sched.type || '') === k).length}</b><small>${n}</small></div>`).join('')}</div>
-    <p class="tf-note" style="margin-top:10px">Monthly, every 2 weeks and weekly split what a family has left into equal payments until ${dueTBD() ? 'the pay-off date the family picks' : S.trip.due ? day(S.trip.due) : 'the balance due date'}. Custom is their own dates and amounts. ${dueTBD() ? 'The balance due date is TBD, so a family with no schedule has nothing due yet.' : `With no schedule, the whole balance is due ${S.trip.due ? day(S.trip.due) : 'on the due date'}.`}</p></div>
+    <p class="tf-note" style="margin-top:10px">Monthly, every 2 weeks and weekly split what a family has left into equal payments until ${dueTBD() ? 'the pay-off date the family picks' : S.trip.due ? day(S.trip.due) : 'the balance due date'}. Custom is their own dates and amounts. Each family’s due date is the last payment on their schedule. With no schedule, it reads TBD.</p></div>
   </details>
   <p class="tf-note">On track means a family’s dues payments cover every payment due so far. No schedule means they haven’t picked one yet. Fundraising doesn’t count toward dues.</p>`;
 }
@@ -511,7 +512,7 @@ function parentDues(){
   ${`<button class="tf-row" data-a="pick"><span class="tf-ico">${ic('cal', 20)}</span><span class="tx"><b>${P(me).sched && P(me).sched.type ? 'Change your payment schedule' : 'Pick a payment schedule'}</b><small>Monthly, every 2 weeks, weekly or custom</small></span><span class="tf-chev">›</span></button>`}
   ${st.length ? `<div class="tf-card" style="padding:4px 14px"><div class="tf-hist">${st.map(x => { const done = got >= x.cum - .005, late = !done && x.due < TODAY;
     return `<div class="r"><span><b>${done ? '✓ ' : ''}${esc(x.name || 'Payment')}</b><small>${late ? 'Past due · ' : ''}Due ${day(x.due)}</small></span><b style="${done ? 'color:var(--ok)' : late ? 'color:#ff8f85' : ''}">${fmt(x.amt)}</b></div>`; }).join('')}</div></div>
-` : `<div class="tf-empty">${dueTBD() ? 'Pick a payment schedule to set your dates.' : 'The coach hasn’t set a due date yet.'}</div>`}
+` : `<div class="tf-empty">Due date: TBD. Pick a payment schedule to set your dates.</div>`}
   <div class="tf-sec">Dues you’ve paid <span>${fmt(paid(me))}</span></div>
   ${duesRows(S.duesLog.filter(x => x.f === me), false)}`;
 }
@@ -544,7 +545,7 @@ function sheetPick(){
   ${tbd ? `<div class="tf-two"><div><label class="tf-lbl">First payment</label><input class="tf-in" type="date" value="${esc(start)}" data-f="start" data-redraw="1"></div><div><label class="tf-lbl">Paid off by</label><input class="tf-in" type="date" value="${esc(end)}" data-f="end" data-redraw="1"></div></div>` : `<label class="tf-lbl">First payment</label><input class="tf-in" type="date" value="${esc(start)}" data-f="start">`}
   ${prev.length ? `<div class="tf-card tf-prevc"><b>${prev.length} payment${prev.length === 1 ? '' : 's'} of about ${fmt(lf / prev.length)}</b><small class="tf-mu">${day(prev[0])}${prev.length > 1 ? ' → ' + day(prev[prev.length - 1]) : ''}, ${stypeName(t).toLowerCase()}</small></div>` : `<p class="tf-warn">${tbd ? (end ? 'Pick a first payment on or before ' + day(end) + '.' : 'Pick the date you’ll have it paid off by.') : 'Pick a first payment on or before ' + day(S.trip.due) + '.'}</p>`}
   <button class="tf-cta" data-a="psave" ${prev.length ? '' : 'disabled'}>${coach ? 'Save their schedule' : 'Use this schedule'}</button>`}
-  ${cur ? `<button class="tf-link" data-a="pnone">${coach ? 'Take them off a schedule' : 'Stop using a schedule'} ${tbd ? '' : `(full balance due ${day(S.trip.due)})`}</button>` : ''}`}
+  ${cur ? `<button class="tf-link" data-a="pnone">${coach ? 'Take them off a schedule' : 'Stop using a schedule'} (due date goes back to TBD)</button>` : ''}`}
   ${!coach ? '<p class="tf-note">You can change this any time. The coach sees which one you picked.</p>' : ''}`;
 }
 
@@ -589,7 +590,7 @@ function stmtBody(pid){
   return `<div class="tf-st-hd"><div><div class="tf-kick">${esc(S.teamName)}${S.trip.name ? ' · ' + esc(S.trip.name) : ''}</div><h2 style="margin:4px 0 0">${esc(fam(pid))}</h2><small class="tf-mu">${esc(p.kids.join(', '))} · Statement as of ${day(TODAY)}</small></div></div>
   <div class="tf-st-sec"><div class="tf-kick">Dues</div>
     <div class="tf-mgrid"><div><small>Dues</small><b>${fmt(fee)}</b></div><div><small>Paid</small><b>${fmt(dues)}</b></div><div class="on"><small>Left</small><b>${fmt(lf)}</b></div></div>
-    <div class="tf-sm" style="margin:8px 0">${d.k === 'none' ? esc(nextLine(d)) : esc(planLabel(pid).replace(' · their pick', '')) + ' · ' + esc(nextLine(d))}${famDue(pid) && lf ? ' · Balance due ' + day(famDue(pid)) : ''}</div>
+    <div class="tf-sm" style="margin:8px 0">${d.k === 'none' ? esc(nextLine(d)) : esc(planLabel(pid).replace(' · their pick', '')) + ' · ' + esc(nextLine(d))}${lf ? ' · Balance due ' + (famDue(pid) ? day(famDue(pid)) : 'TBD') : ''}</div>
     ${tbl(DL.map(x => `<tr><td>${day(x.d)}</td><td>${esc(x.m)}</td><td>${esc(x.note || '')}</td><td class="n">${fmt(x.amt)}</td></tr>`), ['Date', 'How', 'Note', 'Amount'])}</div>
   <div class="tf-st-sec"><div class="tf-kick">Fundraising</div>
     <div class="tf-mgrid"><div><small>Raised</small><b>${fmt(r)}</b></div><div><small>Goal</small><b>${g ? fmt(g) : '—'}</b></div><div class="on"><small>${g ? (r >= g ? 'Goal reached' : 'To go') : 'Entries'}</small><b>${g ? (r >= g ? '✓' : fmt(g - r)) : FL.length}</b></div></div>
@@ -883,7 +884,7 @@ function parentHome(){
     <div class="tf-bar"><i class="a" style="width:${pct(paid(me), f)}%"></i></div>
     <div class="tf-tiles" style="grid-template-columns:repeat(2,1fr)"><div><b>${fmt(f)}</b><small>Dues${P(me).kids.length > 1 ? ' · ' + P(me).kids.length + ' players' : ''}</small></div><div><b>${fmt(paid(me))}</b><small>Paid</small></div></div>
     ${l ? `<div class="tf-mu tf-sm" style="margin-top:10px">${nextLine(d)}</div>` : ''}
-    ${l && famDue(me) ? `<span class="tf-due">${ic('clock', 14)} Due ${day(famDue(me))} · ${daysTo(famDue(me))} days</span>` : l && dueTBD() ? `<span class="tf-due">${ic('clock', 14)} Due date: pick a payment schedule</span>` : ''}
+    ${l ? `<span class="tf-due">${ic('clock', 14)} ${dueLine(me, 'me')}</span>` : ''}
   </div>
   <div class="tf-card tf-fundc">
     <div class="tf-kick" style="color:color-mix(in srgb,var(--tp) 70%,#fff)">${esc(famShort(P(me)))}’s fundraising</div>
@@ -1001,7 +1002,7 @@ function sheetFam(pid){
   return `<h2>${esc(fam(pid))}</h2><p class="tf-mu tf-sm" style="margin:0">${esc(p.kids.join(', '))}</p>
 
   <div class="tf-card tf-left"><div><div class="tf-kick">Dues left to pay</div><div class="tf-big" style="font-size:34px">${lf ? fmt(lf) : 'Paid in full'}</div>
-    <small class="tf-mu">${famDue(pid) && lf ? `Due ${day(famDue(pid))} · ${daysTo(famDue(pid))} days` : lf && dueTBD() ? 'Due date: set by their schedule' : ''}</small></div>${duesPill(d)}</div>
+    <small class="tf-mu">${lf ? dueLine(pid) : ''}</small></div>${duesPill(d)}</div>
 
   <div class="tf-twocard">
     <div class="tf-card"><div class="tf-kick">Dues</div><div class="tf-num"><b>${fmt(dues)}</b> <span>of ${fmt(fee)}</span></div>
@@ -1138,7 +1139,7 @@ function sheetGoal(){
     <label class="tf-lbl">Dues per player</label><input class="tf-in" inputmode="numeric" value="${F.fee || ''}" placeholder="3000" data-f="fee">
     <label class="tf-lbl">Balance due</label>
     <div class="tf-seg"><button class="${tbd ? '' : 'on'}" data-a="sdue:date">Set a date</button><button class="${tbd ? 'on' : ''}" data-a="sdue:tbd">TBD</button></div>
-    ${tbd ? `<p class="tf-note">Each family’s balance is due when their own payment schedule ends. They pick the schedule and the date they’ll have it paid off by.</p>` : `<input class="tf-in" type="date" value="${F.due || ''}" data-f="due" style="margin-top:8px">`}
+    ${tbd ? `<p class="tf-note">Each family’s balance is due when their own payment schedule ends. They pick the schedule and the date they’ll have it paid off by.</p>` : `<input class="tf-in" type="date" value="${F.due || ''}" data-f="due" style="margin-top:8px"><p class="tf-note">Schedules end by this date. Each family’s due date is the last payment on their schedule, or TBD until they pick one.</p>`}
     <p class="tf-note">Families always pick their own payment schedule: monthly, every 2 weeks, weekly or custom.</p></div>
   <div class="tf-card tf-set"><div class="tf-kick">Fundraising</div>
     <div class="tf-two"><div><label class="tf-lbl">Team goal (total)</label><input class="tf-in" inputmode="numeric" value="${F.tgoal || ''}" placeholder="Optional, e.g. 10000" data-f="tgoal"></div><div><label class="tf-lbl">Goal per player</label><input class="tf-in" inputmode="numeric" value="${F.fgoal || ''}" placeholder="Optional, e.g. 500" data-f="fgoal"></div></div>
@@ -1483,7 +1484,7 @@ function act0(a, el){
       if (dueTBD() && (!end || end < start)) { toast('Pick a paid-off-by date after the first payment'); break; }
       p.sched = {type: t, start, base: toward(fid), by: S.view === 'coach' ? 'coach' : 'family', at: TODAY}; if (end) p.sched.end = end;
       closeSheet(); render(); if (S.view === 'coach') openSheet('fam', fid); toast(`${stypeName(t)} schedule saved`); break; }
-    case 'pnone': { const fid = F.fid; delete P(fid).sched; closeSheet(); render(); if (S.view === 'coach') openSheet('fam', fid); toast(dueTBD() ? 'Schedule removed' : 'No schedule. The full balance is due ' + day(S.trip.due)); break; }
+    case 'pnone': { const fid = F.fid; delete P(fid).sched; closeSheet(); render(); if (S.view === 'coach') openSheet('fam', fid); toast('Schedule removed. The due date is TBD until a new one is picked.'); break; }
     case 'pcustom': { const fid = F.fid, p = P(fid), old = p.sched && p.sched.type === 'custom' ? p.sched.steps : null;
       openSheet('plan'); F.fid = fid; F.steps = old ? JSON.parse(JSON.stringify(old)) : [{id: 's' + nid++, name: 'First payment', amt: '', due: ''}, {id: 's' + nid++, name: 'Last payment', rest: true, due: S.trip.due || ''}]; drawSheet(); break; }
     case 'stadd': F.steps.push({id: 's' + nid++, name: '', amt: '', due: ''}); drawSheet(); break;
