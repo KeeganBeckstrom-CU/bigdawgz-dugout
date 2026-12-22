@@ -138,6 +138,10 @@
     var _home = homeView; homeView = function () { return isCoach() ? 'ztoday' : _home(); };
     tutMark = function () {};                                /* no step-by-step checklist, so no pop-ups about it */
     var MINE = { ztoday: 'coach', zmore: 'coach parent', zreq: 'coach', zteam: 'coach', zpm: 'parent', zstaff: 'coach', zatt: 'coach', zforms: 'coach', zscrt: 'coach', zpforms: 'parent', zuse: 'parent', znotif: 'coach parent player' };
+    /* Dec 20: other files can add a screen of their own (assets/team-cards.js): zUI.view(name, roles, tab, draw) */
+    var XV = {};
+    window.zUI = { title: title, tile: tile, tiles: tiles, row: row, sec: sec, E: E, svg: svg, role: role, el: el,
+      view: function (name, roles, tab, fn) { XV[name] = fn; MINE[name] = roles; ['coach', 'parent', 'player'].forEach(function (r) { if (tab[r]) VTAB[r][name] = tab[r]; }); } };
     var NOCARDS = /^(cards|trade|cguide|prog)$/;   /* + the old throwing program screen (removed Dec 17) */                 /* cards are left out for now; everyone's saved cards stay as they are */
     var _r = render;
     render = function () {
@@ -145,7 +149,7 @@
       if (MINE[view] && MINE[view].indexOf(r || '-') < 0) view = r ? homeView() : view;
       var ready = safe(function () { return S.who && !(NET && (!ME || BP.out)); }, false);
       if (MINE[view] && r && ready) {
-        $1('#app').innerHTML = topbar() + '<main class="zmain">' + (view === 'ztoday' ? coachToday() : view === 'zreq' ? reqPage() : view === 'zteam' ? teamMgmt() : view === 'zpm' ? playerMgmt() : view === 'zstaff' ? staffPage() : view === 'zatt' ? attPage() : view === 'zforms' ? formsPage() : view === 'zscrt' ? scrTeamPage() : view === 'zpforms' ? pFormsPage() : view === 'zuse' ? usePage() : view === 'znotif' ? notifPage() : r === 'coach' ? coachMore() : parentMore()) + '</main>';
+        $1('#app').innerHTML = topbar() + '<main class="zmain">' + (XV[view] ? safe(XV[view], '') : view === 'ztoday' ? coachToday() : view === 'zreq' ? reqPage() : view === 'zteam' ? teamMgmt() : view === 'zpm' ? playerMgmt() : view === 'zstaff' ? staffPage() : view === 'zatt' ? attPage() : view === 'zforms' ? formsPage() : view === 'zscrt' ? scrTeamPage() : view === 'zpforms' ? pFormsPage() : view === 'zuse' ? usePage() : view === 'znotif' ? notifPage() : r === 'coach' ? coachMore() : parentMore()) + '</main>';
         /* a drill, player or video sheet opened from here is drawn by the app's own code */
         if (typeof sheet !== 'undefined' && sheet) {
           var keep = $1('#app').innerHTML, v0 = view; view = 'team'; _r(); view = v0; $1('#app').innerHTML = keep;
@@ -373,7 +377,7 @@
       var sd = S.scrDef && (S.scrDef.lim || S.scrDef.bed) ? (S.scrDef.lim ? S.scrDef.lim + ' min a day' : 'Bedtime set') : 'Set a starting limit';
       return title('Team management', '', E(S.team) + ' · ' + PL.length + ' player' + (PL.length === 1 ? '' : 's')) + moneyCards(true) +
         tiles('Players', [tile({ ic: 'team', t: 'Players and homework', s: 'Progress and who\u2019s active', go: 'ct:players' }), tile({ ic: 'team', t: 'Team requests', s: rq ? 'Waiting on you' : 'All caught up', go: 'zreq', tag: rq ? String(rq) : '', hot: !!rq }), tile({ img: 'binder', t: 'Roster and logins', s: 'Players and parents', go: 'ct:master' }), tile({ ic: 'team', t: 'Invite families', s: 'Link and QR code', a: '" data-zx="invite' })]) +
-        tiles('Schedule and families', [tile({ ic: 'cal', t: 'Attendance', s: 'Who can\u2019t make it', go: 'zatt' }), tile({ ic: 'book', t: 'Forms', s: nf ? nf + ' form' + (nf === 1 ? '' : 's') + ' sent' : 'Permission and more', go: 'zforms' })]) +
+        tiles('Schedule and families', [tile({ ic: 'cal', t: 'Attendance', s: 'Who can\u2019t make it', go: 'zatt' }), tile({ ic: 'book', t: 'Forms', s: nf ? nf + ' form' + (nf === 1 ? '' : 's') + ' sent' : 'Permission and more', go: 'zforms' }), tile({ ic: 'star', t: 'Team cards', s: 'Photos, packs and the market', go: 'zcards', wide: true })]) +
         tiles('Team setup', [tile({ img: 'cat/star', t: 'Logo and colors', s: 'Your team\u2019s look', a: 'zlook' }), tile({ img: 'coin', t: 'Team Venmo', s: 'Where dues go', a: 'zlook:venmo' }), tile({ img: 'cat/arm', t: 'Throwing drills', s: S.throwOpen ? '\uD83D\uDD13 Players can see them' : '\uD83D\uDD12 Locked for players', a: 'tlock' }), tile({ img: 'cat/iq', t: 'Parent meetings', s: 'Private notes', go: 'ct:meet' })]) +
         tiles('Coaches and rules', [tile({ ic: 'team', t: 'Coaches and roles', s: 'Titles and access', go: 'zstaff' }), tile({ ic: 'gear', t: 'Team screen time', s: sd, go: 'zscrt' })]);
     }
@@ -382,7 +386,7 @@
       var K = safe(kidsOf, []) || [], nm = K.map(function (p) { return String(p.n || '').split(' ')[0]; }).filter(Boolean).join(' & '), n = formsDue().length;
       return title('Player management', '', (nm ? E(nm) + ' · ' : '') + E(S.team)) +
         (n ? tiles('', [tile({ wide: true, hot: true, ic: 'book', t: 'Forms to sign', s: 'Your coach needs your signature', go: 'zpforms', tag: String(n) })]) : '') + moneyCards(false) +
-        tiles('Your player', [tile({ ic: 'cal', t: 'This week', s: 'Homework and practice', a: '" data-zx="ptab:week' }), tile({ ic: 'cal', t: 'Schedule', s: 'Games, practices, \u201cCan\u2019t make it\u201d', go: 'sched' }), tile({ ic: 'star', t: 'Usage', s: 'App time this week', go: 'zuse' }), tile({ ic: 'gear', t: 'Screen time', s: 'Limits and bedtime', a: '" data-zx="ptab:screen' })]) +
+        tiles('Your player', [tile({ ic: 'cal', t: 'This week', s: 'Homework and practice', a: '" data-zx="ptab:week' }), tile({ ic: 'cal', t: 'Schedule', s: 'Games, practices, \u201cCan\u2019t make it\u201d', go: 'sched' }), tile({ ic: 'star', t: 'Usage', s: 'App time this week', go: 'zuse' }), tile({ ic: 'gear', t: 'Screen time', s: 'Limits and bedtime', a: '" data-zx="ptab:screen' }), tile({ ic: 'star', t: 'Team cards', s: 'Make cards from your photos', go: 'zcards', wide: true })]) +
         tiles('Account and help', [tile({ ic: 'me', t: 'Player sign-in', s: 'Username and password', go: 'acct' }), tile({ ic: 'book', t: 'Forms', s: (S.forms || []).length ? 'What you\u2019ve signed' : 'Nothing to sign', go: 'zpforms' }), tile({ ic: 'book', t: 'Parent guide', s: 'How the app works', go: 'pguide', wide: true })]);
     }
     /* =====================================================================
@@ -846,7 +850,7 @@
         row({ img: 'coin', t: 'My XP', s: 'Level and how to earn more', go: 'xp' }),
         row({ img: 'trophy', t: 'My high scores', go: 'x:hsp' }),
         row({ img: 'scoreboard', t: 'Team schedule', go: 'sched' }),
-        row({ ic: 'bell', t: 'Notifications', s: 'Homework, announcements and schedule', go: 'znotif' })].join('') + '</div>');
+        row({ ic: 'bell', t: 'Notifications', s: 'Homework, announcements and schedule', go: 'znotif' }), row({ ic: 'star', t: 'Team cards', s: (function () { var n = safe(function () { return zCardShop.badge(); }, 0); return n ? n + ' trade offer' + (n === 1 ? '' : 's') + ' waiting' : 'Packs, binder, market and trades'; })(), go: 'zcards' })].join('') + '</div>');
       var hs = $1('[data-sm="x:hsp"]', L); if (hs) { hs.removeAttribute('data-sm'); hs.dataset.a = 'hsp:me'; }
       if (q) q.replaceWith(L); else m.append(L);
       var b = $$(':scope > .zboard', m); if (b[1]) { var f = fold('skills', 'My skills', [b[1]]); if (b[0]) b[0].after(f); }
