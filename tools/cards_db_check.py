@@ -1,0 +1,112 @@
+"""Checks for the card game's database file (supabase/basepaths-team-cards.sql) on a local Postgres called bp with
+every other supabase/*.sql file loaded (see HANDOFF, Testing). Run: python3 tools/cards_db_check.py"""
+import json, sys, threading, collections
+import psycopg2, psycopg2.extras
+def conn(): c = psycopg2.connect(host='localhost', dbname='bp', user='postgres', password='pg'); c.autocommit = True; return c
+DB = conn(); ok = 0; bad = []
+def T(n, c):
+    global ok
+    if c: ok += 1
+    else: bad.append(n)
+    print('PASS' if c else 'FAIL', n)
+def sql(q, a=None, c=None):
+    cur = (c or DB).cursor(); cur.execute(q, a); r = cur.fetchall() if cur.description else None; cur.close(); return r
+def call(fn, c=None, **k):
+    cur = (c or DB).cursor()
+    try:
+        cur.execute('set role anon'); vals = []; parts = []
+        for n, v in k.items():
+            cast = '::uuid[]' if n in ('p_u', 'p_give', 'p_want') and isinstance(v, list) else '::uuid' if n in ('p_u', 'p_to', 'p_player', 'p_org', 'p_uid') or n == 'p_id' and fn == 'dz_tc_answer' else ''
+            parts.append('%s => %%s%s' % (n, cast)); vals.append(psycopg2.extras.Json(v) if isinstance(v, dict) else v)
+        cur.execute('select to_jsonb(%s(%s))' % (fn, ', '.join(parts)), vals); return cur.fetchone()[0]
+    except psycopg2.Error as e: return 'ERR ' + (e.pgerror or str(e)).split('\n')[0].replace('ERROR:  ', '')
+    finally: cur.execute('reset role'); cur.close()
+sql("delete from dg_orgs where name like 'Card Check%'"); sql("delete from dg_users where email like '%@cards.test'")
+def user(n, role): r = call('dz_signup', p_email=n + '@cards.test', p_pw='secret1', p_name=n.title(), p_role=role); return r['token']
+co = user('coach', 'coach'); a = user('alex', 'player'); b = user('ben', 'player'); pa = user('pat', 'parent'); fan = user('gran', 'parent'); out = user('olly', 'coach')
+org = call('dz_org_create', p_tok=co, p_name='Card Check', p_age='12U', p_year=2027)['id']; call('dz_org_open', p_tok=co, p_org=org)
+org2 = call('dz_org_create', p_tok=out, p_name='Card Check Two', p_age='12U', p_year=2027)['id']; call('dz_org_open', p_tok=out, p_org=org2)
+uid = lambda e: sql('select id::text from dg_users where email=%s', (e + '@cards.test',))[0][0]
+P = {}
+for n in ('alex', 'ben'):
+    P[n] = sql("insert into dg_players_all(org_id,name,num,claimed_by,doc) values (%s,%s,7,%s,%s) returning id::text", (org, n.title(), uid(n), json.dumps({'bank': 1000})))[0][0]
+for n, r in (('alex', 'player'), ('ben', 'player'), ('pat', 'parent'), ('gran', 'fan')):
+    sql("insert into dg_members(org_id,account_id,role,status) values (%s,%s,%s,'active') on conflict (org_id,account_id) do update set role=excluded.role,status='active'", (org, uid(n), r))
+for t in (a, b, pa, fan): call('dz_org_open', p_tok=t, p_org=org)
+sql("insert into dg_links_all(org_id,parent_id,player_id,status) values (%s,%s,%s,'active')", (org, uid('pat'), P['alex']))
+IMG = 'data:image/webp;base64,AAAA'
+put = lambda t, i, who, img=IMG: call('dz_tcard_put', p_tok=t, p_id=i, p_who=who, p_meta={'n': 'X'}, p_img=img)
+T('player adds his own photo', put(a, 'photoalex1', 'p:' + P['alex']) == {'ok': True})
+T('player cannot add a photo of a teammate', 'not_yours' in put(a, 'photobad01', 'p:' + P['ben']))
+T('parent adds for his player', put(pa, 'photopat01', 'p:' + P['alex']) == {'ok': True})
+T('family member cannot add', 'not_yours' in put(fan, 'photofan01', 'u:' + uid('gran')))
+T('packs are off until the coach turns them on', 'packs_off' in call('dz_tc_open', p_tok=a))
+def team(tc): sql("insert into dg_team_all(org_id,doc) values (%s,%s) on conflict (org_id) do update set doc=excluded.doc", (org, json.dumps({'tc': tc})))
+team({'pub': True})
+S = lambda t: call('dz_tc_state', p_tok=t)
+s = S(a); T('state: first pack free, bank 1000', s['free'] and s['bank'] == 1000 and s['pub'] and s['mkt'] and s['own'] == [])
+r = call('dz_tc_open', p_tok=a); T('first pack: 4 cards, free', len(r['cards']) == 4 and not r['pay'] and S(a)['bank'] == 1000)
+r = call('dz_tc_open', p_tok=a); T('second pack: 4 cards, 300 XP', len(r['cards']) == 4 and r['pay']['n'] == -300 and S(a)['bank'] == 700)
+aid = r['pay']['aid']; sql("update dg_players_all set doc=%s where id=%s", (json.dumps({'bank': 700, 'tcg': {aid: '2026-12-22'}}), P['alex']))
+T('XP the phone already counted is not counted twice', S(a)['bank'] == 700)
+call('dz_tc_open', p_tok=a); call('dz_tc_open', p_tok=a); T('no pack without the XP', S(a)['bank'] == 100 and 'not_enough' in call('dz_tc_open', p_tok=a))
+T('coach and parent cannot open player packs', 'players_only' in call('dz_tc_open', p_tok=co) and 'players_only' in call('dz_tc_open', p_tok=pa))
+own = S(a)['own']; T('16 cards in the binder', len(own) == 16)
+W = lambda c: sql('select dg_tc_worth(split_part(substr(%s,4),%s,1),%s)', (c['id'], '-', c['par']))[0][0]
+c0 = own[0]; w = W(c0)
+T('price too low or too high is refused', 'bad_price' in call('dz_tc_list', p_tok=a, p_u=c0['u'], p_price=w - 1) and 'bad_price' in call('dz_tc_list', p_tok=a, p_u=c0['u'], p_price=w * 25 + 1))
+T("can't list a teammate's card", 'not_yours' in call('dz_tc_list', p_tok=b, p_u=c0['u'], p_price=w))
+T('list a card', call('dz_tc_list', p_tok=a, p_u=c0['u'], p_price=w * 2) == {'ok': True} and [x['price'] for x in S(b)['sale']] == [w * 2])
+T("can't buy your own card", 'own_card' in call('dz_tc_buy', p_tok=a, p_u=c0['u'], p_price=w * 2))
+T('a changed price stops the sale', 'price_changed' in call('dz_tc_buy', p_tok=b, p_u=c0['u'], p_price=w))
+T('another team sees nothing and cannot touch it', S(out)['sale'] == [] and 'ERR' in str(call('dz_tc_buy', p_tok=out, p_u=c0['u'], p_price=w * 2)) and S(b)['sale'])
+r = call('dz_tc_buy', p_tok=b, p_u=c0['u'], p_price=w * 2)
+T('buying moves the card and the XP', r['card']['u'] == c0['u'] and S(b)['bank'] == 1000 - w * 2 and S(a)['bank'] == 100 + w * 2 and len(S(a)['own']) == 15 and S(b)['own'][0]['u'] == c0['u'] and S(b)['sale'] == [])
+T('the sale is in the log', S(co)['log'][0]['k'] == 'sale' and S(co)['log'][0]['who'] == 'Ben' and S(co)['log'][0]['from'] == 'Alex')
+T('a sold card cannot be bought again', 'gone' in call('dz_tc_buy', p_tok=b, p_u=c0['u'], p_price=w * 2))
+c1 = S(a)['own'][3]; call('dz_tc_list', p_tok=a, p_u=c1['u'], p_price=W(c1) * 25)
+sql("update dg_players_all set doc='{\"bank\":0}' where id=%s", (P['ben'],)); sql("delete from dg_inbox_all where player_id=%s", (P['ben'],))
+T('cannot buy without the XP', 'not_enough' in call('dz_tc_buy', p_tok=b, p_u=c1['u'], p_price=W(c1) * 25))
+T('a teammate cannot take my card off the market, a coach can', 'not_yours' in call('dz_tc_unlist', p_tok=b, p_u=c1['u']) and call('dz_tc_unlist', p_tok=co, p_u=c1['u']) == {'ok': True} and S(a)['sale'] == [])
+# two phones buy the same card at once
+sql("update dg_players_all set doc='{\"bank\":5000}' where id=%s", (P['ben'],)); c2 = S(a)['own'][4]; call('dz_tc_list', p_tok=a, p_u=c2['u'], p_price=W(c2)); res = []
+def go(): c = conn(); res.append(call('dz_tc_buy', c, p_tok=b, p_u=c2['u'], p_price=W(c2))); c.close()
+th = [threading.Thread(target=go) for _ in range(6)]; [t.start() for t in th]; [t.join() for t in th]
+T('six taps at once buy it once', sum(isinstance(x, dict) for x in res) == 1 and S(b)['bank'] == 5000 - W(c2))
+# trades
+mine = S(a)['own']; his = S(b)['own']
+T("can't offer cards you don't have", 'not_yours' in call('dz_tc_offer', p_tok=a, p_to=P['ben'], p_give=[his[0]['u']], p_want=[his[1]['u']]))
+T('offer a trade', call('dz_tc_offer', p_tok=a, p_to=P['ben'], p_give=[mine[0]['u'], mine[1]['u']], p_want=[his[0]['u']]).get('ok'))
+of = S(b)['offers'][0]; T('the teammate sees both sides', len(of['give']) == 2 and len(of['want']) == 1 and of['fn'] == 'Alex')
+T('only the teammate can accept', 'not_yours' in call('dz_tc_answer', p_tok=a, p_id=of['id'], p_act='accept') and 'not_yours' in call('dz_tc_answer', p_tok=co, p_id=of['id'], p_act='accept'))
+T('accept swaps the cards', call('dz_tc_answer', p_tok=b, p_id=of['id'], p_act='accept') == {'ok': True} and {mine[0]['u'], mine[1]['u']} <= {x['u'] for x in S(b)['own']} and his[0]['u'] in {x['u'] for x in S(a)['own']})
+T('cannot accept twice', 'gone' in call('dz_tc_answer', p_tok=b, p_id=of['id'], p_act='accept'))
+m = S(a)['own'][0]; h = S(b)['own'][0]; call('dz_tc_offer', p_tok=a, p_to=P['ben'], p_give=[m['u']], p_want=[h['u']]); call('dz_tc_list', p_tok=a, p_u=m['u'], p_price=W(m))
+T('listing a card cancels the offer it was in', all(o['status'] != 'open' for o in S(b)['offers']))
+# sell back
+m = S(a)['own'][0]; bk = S(a)['bank']; r = call('dz_tc_back', p_tok=a, p_u=[m['u']]); T('sell back pays its worth and removes it', r['xp'] == W(m) and S(a)['bank'] == bk + W(m) and m['u'] not in [x['u'] for x in S(a)['own']])
+T('cannot sell it back twice', 'not_yours' in call('dz_tc_back', p_tok=a, p_u=[m['u']]))
+# switches
+team({'pub': True, 'mkt': False}); x = S(a)['own'][0]
+T('market off: no listing, buying or trading, packs still on', 'market_off' in call('dz_tc_list', p_tok=a, p_u=x['u'], p_price=W(x)) and S(a)['mkt'] is False and S(a)['pub'] is True); team({'pub': True})
+# odds over many packs
+sql("update dg_players_all set doc='{\"bank\":100000000}' where id=%s", (P['alex'],)); K = collections.Counter(); PR = collections.Counter(); two = 0; dry = worst = 0; dup = 0
+for i in range(900):
+    if i % 35 == 0: sql("update dg_tc_log set at = at - interval '2 days' where player_id=%s", (P['alex'],))
+    r = call('dz_tc_open', p_tok=a); ks = [sql('select dg_tc_kind(split_part(substr(%s,4),%s,1))', (c['id'], '-'))[0][0] for c in r['cards']]
+    K.update(ks); PR.update(c['par'] for c in r['cards']); two += ks.count('base') > 1; dup += len({c['id'] for c in r['cards']}) < 4; dry = 0 if 'case' in ks else dry + 1; worst = max(worst, dry)
+n = sum(K.values()); print('   ', {k: round(v / n * 100, 1) for k, v in K.items()}, {k: round(v / n * 100, 1) for k, v in PR.items()}, 'longest dry spell', worst, 'packs with a double', dup)
+T('never two base cards in a pack, mostly inserts', two == 0 and K['insert'] > K['rare'] > K['case'] and K['base'] / n < .2)
+T('a case hit at least every 10 packs', worst <= 9)
+T('numbered cards never repeat a number, never pass their run', sql("select count(*) from (select d,photo,par,sn from dg_tc_own where sn>0 and org_id=%s group by 1,2,3,4 having count(*)>1) x", (org,))[0][0] == 0 and sql("select count(*) from dg_tc_own where sn>dg_tc_run(par) and org_id=%s", (org,))[0][0] == 0 and sql("select max(n) from (select count(*) n from dg_tc_own where par='black' and org_id=%s group by d,photo) x", (org,))[0][0] == 1)
+T('forty packs a day at most', 'slow_down' in [call('dz_tc_open', p_tok=a) for _ in range(41)][-1])
+# the photo goes away
+hb = S(b); lose = [x for x in hb['own'] if x['id'].endswith('photoalex1')]; pay = sum(W(x) for x in lose); keep = len(hb['own']) - len(lose)
+T('a teammate cannot remove my photo', 'not_yours' in call('dz_tcard_del', p_tok=b, p_id='photoalex1'))
+T('removing a photo retires its cards and pays the holders', call('dz_tcard_del', p_tok=a, p_id='photoalex1') == {'ok': True} and len(S(b)['own']) == keep and S(b)['bank'] == hb['bank'] + pay and not [x for x in S(a)['own'] if x['id'].endswith('photoalex1')])
+T('family members get no card game', 'not_active' in str(S(fan))); T('parents can look, not play', S(pa)['me'] is None and 'own' not in S(pa))
+T('phones cannot read the tables or the inner functions', 'ERR' in str(call('dg_tc_pay', p_player=P['alex'], p_n=5, p_t='x')) and all(not sql("select has_table_privilege('anon',%s,'select')", (t,))[0][0] for t in ('dg_tcard', 'dg_tc_own', 'dg_tc_mkt', 'dg_tc_offer', 'dg_tc_log')))
+put(b, 'photoben01', 'p:' + P['ben']); put(co, 'photocoach', 'u:' + uid('coach')); sql('delete from dg_players_all where id=%s', (P['ben'],)); sql('delete from dg_users where id=%s', (uid('coach'),)); T('a deleted player or account takes its photos along', sql("select count(*) from dg_tcard where id in ('photoben01','photocoach')")[0][0] == 0)
+sql("delete from dg_orgs where name like 'Card Check%'"); T('deleting a team cleans everything up', sql('select count(*) from dg_tc_own')[0][0] == 0)
+sql("delete from dg_users where email like '%@cards.test'")
+print('\nPASSED', ok, 'FAILED', bad); sys.exit(1 if bad else 0)
