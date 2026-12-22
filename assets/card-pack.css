@@ -1,6 +1,6 @@
 /* Opening a team pack: assets/card-pack.js */
 #cpack{position:fixed;inset:0;z-index:9990;overflow:hidden;background:#0a0614;color:#fff;font-family:Fredoka,system-ui,sans-serif;opacity:0;transition:opacity .3s;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;--w:min(66vw,46dvh,330px)}
-#cpack.in{opacity:1}#cpack button{font:inherit;color:inherit;cursor:pointer}#cpack :focus-visible{outline:3px solid var(--c1);outline-offset:4px;border-radius:12px}
+#cpack.in{opacity:1}#cpack button{font:inherit;color:inherit;cursor:pointer}#cpack:not(.kb) :focus{outline:none}#cpack.kb :focus{outline:3px solid var(--c1);outline-offset:4px;border-radius:12px}
 .cp-bg{position:absolute;inset:-4%;background:center/cover;filter:brightness(.62) saturate(1.1);transform:scale(1.1);transition:transform 6s ease-out,filter .5s}#cpack.in .cp-bg{transform:none}
 #cpack.end .cp-bg{filter:brightness(.34) saturate(1.1) blur(3px)}
 .cp-dim{position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 48%,transparent,rgba(5,2,12,.72));transition:background-color .5s;pointer-events:none}#cpack.hush .cp-dim{background-color:rgba(3,1,8,.82)}
