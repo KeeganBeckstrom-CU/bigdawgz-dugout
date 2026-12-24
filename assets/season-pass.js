@@ -211,7 +211,17 @@
   }, true);
   document.addEventListener('change', function (e) { var t = e.target; if (!t) return; if (t.id === 'sp-who') { V.who = t.value; V.sure = ''; } if (t.id === 'sp-why') { V.why = t.value; V.sure = ''; } if (t.id === 'sp-goal' && !S.peek) { S.tc.sp.goal = +t.value; C.fresh(); save(); K.draw(); } if (t.id === 'sp-kid') { V.kid = t.value; V.leg = -1; K.draw(); } });
 
+  /* ---- prize packs from Basepaths Live: real packs once the pass (or packs) are on, still saved for later until then ---- */
+  function giftsOpen() { return !!sp() || !!(S.tc && S.tc.pub); }
+  if (typeof giftHTML === 'function') { var _gh = giftHTML; giftHTML = function (p) { if (!giftsOpen()) return _gh.apply(this, arguments); var G = (p && p.gifts) || []; if (!G.length || U.role() !== 'player') return ''; return G.map(function (g) { return '<button type="button" class="lvgift" data-sg="' + E(g.id) + '"><span>\uD83C\uDF81</span><span class="dtx"><b>Open your prize pack</b><small>' + E(String(g.t || 'Basepaths Live').replace(/^Dugout Live/, 'Basepaths Live')) + '. 4 team cards.</small></span><span class="arr">\u203a</span></button>'; }).join(''); }; }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-sg]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); if (S.peek) return toast('This is a preview. Nothing is saved.'); if (busy) return; var p = kid(), id = b.dataset.sg; if (!p) return; busy = true;
+    var had = {}, off = function () { p.gifts = (p.gifts || []).filter(function (g) { return g.id !== id; }); safe(function () { save(); }); }; ((C.state() || {}).own || []).forEach(function (c) { had[c.id] = 1; });
+    (K.net() && typeof netFlush === 'function' ? netFlush() : Promise.resolve()).then(function () { return C.api('gift', { p_aid: id }); }).then(function (r) { busy = false; off(); safe(function () { render(); }); C.run(r, had); C.load(true); }, function (x) { busy = false; var m = String((x && x.message) || x); if (m === 'had_it') { off(); safe(function () { render(); }); } toast({ had_it: 'You already opened that one. It\u2019s in your binder.', no_cards: 'The team needs a photo or two first. Your pack will wait.' }[m] || 'Couldn\u2019t open it. Try again.'); });
+  }, true);
+
   /* ---- sample data: the same rules on this phone ---- */
+  C.sim.gift = function (a) { var p = kid(); if (!(p.gifts || []).some(function (g) { return g.id === a.p_aid; })) throw new Error('bad_gift'); if (!K.cards().length) throw new Error('no_cards'); return { cards: this.roll(p) }; };
   C.sim.pass = function (a) { var p = kid(), s = this.s(), x = st(p), w = a.p_what, n = +w.slice(1), T = this.spTeam(), key = p.id + sp().start, L = (s.had = s.had || {})[key] = s.had[key] || []; if (!sp()) throw new Error('pass_off'); if (w[0] === 't' ? T.team < T.goal * n : x.n < n) throw new Error('not_yet'); if (L.indexOf(w) >= 0) throw new Error('had_it'); if (!K.cards().length) throw new Error('no_cards'); L.push(w); return { cards: this.roll(p) }; };
   C.sim.award = function (a) { var p = byId(a.p_player); mergeInbox(p, [{ aid: 'spa-' + Date.now().toString(36), kind: 'spa', why: a.p_why, at: today() }]); return { ok: true }; };
   C.sim.spTeam = function () { var p = kid(); return { team: K.roster().reduce(function (n, q) { return n + st(q).n; }, 0), goal: sp().goal || 120, had: p && this.s().had && this.s().had[p.id + sp().start] || [] }; };
