@@ -234,7 +234,7 @@
       return h;
     }
     if (r === 'parent' && t.pub) { var rest = all.filter(function (p) { return !mw[p.who]; }); h += rest.length ? '<h2 class="sm-sec">The team\u2019s set <span class="tc-n">' + C.length + ' cards</span></h2>' + grid(rest, function (p) { var c = cardsOf(p)[0]; c.no = (BY[c.id] || {}).no || ''; return '<div class="tc-cell">' + tap(c, cardHTML(c)) + '</div>'; }) : ''; }
-    if (r === 'parent') h += '<p class="sm-fine">Players open packs, sell and trade these cards with XP they earn from homework and drills. No real money is used.</p>';
+    if (r === 'parent' && t.pub) h += '<p class="sm-fine">Players open packs, sell and trade these cards with XP they earn from homework and drills. No real money is used.</p>';
     return h;
   }
   /* one photo's cards in a row you swipe through */
