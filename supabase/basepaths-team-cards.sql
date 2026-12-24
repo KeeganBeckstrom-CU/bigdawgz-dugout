@@ -69,7 +69,7 @@ declare a dg_accounts; old dg_tcard; m jsonb := coalesce(p_meta, '{}'::jsonb);
 begin
   a := dg_me(p_tok);
   if p_id !~ '^[a-z0-9]{6,24}$' then raise exception 'bad_id'; end if;
-  if length(m::text) > 600 then raise exception 'bad_meta'; end if;
+  if length(m::text) > 2400 then raise exception 'bad_meta'; end if;
   select * into old from dg_tcard where org_id = dg_org() and id = p_id;
   if old.id is not null then
     if not (dg_tcard_can(a, old.who) and dg_tcard_can(a, p_who)) then raise exception 'not_yours'; end if;
