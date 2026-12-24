@@ -29,7 +29,7 @@
   function myName() { return safe(function () { return net() ? ME.name : role() === 'coach' ? 'Coach Keegan' : 'Jen R.'; }, 'Me'); }
 
   /* ---- the team save carries S.tc (packs on/off, the year, and with sample data the photos) ---- */
-  if (typeof teamDoc === 'function') { var _td = teamDoc; teamDoc = function () { var d = _td.apply(this, arguments); d.tc = S.tc ? (net() ? { pub: !!S.tc.pub, mkt: S.tc.mkt !== false, yr: S.tc.yr } : S.tc) : null; return d; }; }
+  if (typeof teamDoc === 'function') { var _td = teamDoc; teamDoc = function () { var d = _td.apply(this, arguments); d.tc = S.tc ? (net() ? { pub: !!S.tc.pub, mkt: S.tc.mkt !== false, yr: S.tc.yr, sp: S.tc.sp || null } : S.tc) : null; return d; }; }
   if (typeof teamDocOf === 'function') { var _to = teamDocOf; teamDocOf = function (b) { var d = _to.apply(this, arguments); d.tc = (b && b.tc) || null; return d; }; }
   if (typeof applyServer === 'function') { var _as = applyServer; applyServer = function (r) { var x = _as.apply(this, arguments); try { S.tc = ((r && r.team) || {}).tc || null; load(false); } catch (e) {} return x; }; }
 
@@ -42,7 +42,7 @@
     return rpc('dz_tcard_list', { p_tok: TOK }).then(function (r) { LST = (r && r.ph) || []; keepList(); draw(); },
       function (e) { if (/dz_tcard_list|PGRST202|schema cache|Could not find/i.test(String(e && e.message))) off = true; draw(); });
   }
-  function meta(ph) { var m = {}; ['n', 'k', 'num', 'pos', 'x', 'y', 'z'].forEach(function (k) { if (ph[k] != null && ph[k] !== '') m[k] = ph[k]; }); return m; }
+  function meta(ph) { var m = {}; ['n', 'k', 'num', 'pos', 'x', 'y', 'z', 'q'].forEach(function (k) { if (ph[k] != null && ph[k] !== '') m[k] = ph[k]; }); return m; }
   function push(ph, img) { return net() ? rpc('dz_tcard_put', { p_tok: TOK, p_id: ph.id, p_who: ph.who, p_meta: meta(ph), p_img: img || null }) : Promise.resolve(); }
   function person(ph) {
     if (/^p:/.test(ph.who || '')) { var p = (S.players || []).filter(function (x) { return String(x.id) === ph.who.slice(2); })[0]; return p ? { n: p.n, num: p.num ? String(p.num) : '', pos: p.pos || '' } : ph.w && ph.w.n ? { n: ph.w.n, num: ph.w.num ? String(ph.w.num) : '', pos: ph.w.pos || '' } : ph.n ? { n: ph.n, num: '', pos: '' } : null; }
@@ -100,8 +100,11 @@
     var k = [o.tp, o.ta, name, bd, lg.length].join('|'); if (k === lookKey && lookP) return lookP; lookKey = k; LOOK = null;
     return lookP = (lg ? image(lg) : Promise.resolve(null)).then(function (i) { o.logo = i; LOOK = CardArt.team(o); return LOOK; });
   }
-  function artKey(c, big) { var p = c.ph; return [p.id, c.d, c.n, c.num, c.pos, tc().yr, p.x || 0, p.y || 0, p.z || 1, big ? 'b' : ''].join('|') + '|' + lookKey; }
-  function info(c) { return { n: c.n, num: c.num, pos: c.pos, yr: tc().yr, x: c.ph.x, y: c.ph.y, z: c.ph.z }; }
+  function artKey(c, big) { var p = c.ph; return [p.id, c.d, c.n, c.num, c.pos, tc().yr, p.x || 0, p.y || 0, p.z || 1, c.d === 'cover' ? line(p.q) : '', big ? 'b' : ''].join('|') + '|' + lookKey; }
+  function info(c) { return { n: c.n, num: c.num, pos: c.pos, yr: tc().yr, x: c.ph.x, y: c.ph.y, z: c.ph.z, q: line(c.ph.q) }; }
+  /* the line on Cover Star: the player picks one from this list, so nobody can type something unkind onto a card */
+  var LINES = ['One more rep', 'First one here, last to leave', 'Next pitch', 'I love this game', 'Dirt on my jersey', 'Call my number', 'We pick each other up', 'Practice is the fun part', 'Ask my glove', 'Every day counts'];
+  function line(q) { return LINES.indexOf(q) >= 0 ? q : ''; }
   function person_(id) { return IM[id] ? Promise.resolve(IM[id]) : image(MEM[id]).then(function (i) { if (i) { var k = Object.keys(IM); if (k.length > 12) delete IM[k[0]]; IM[id] = i; } return i; }); }
   function keepArt(k, url) { ART[k] = url; if (++artN > 260) { var used = {}; $$('img[data-tca]').forEach(function (i) { used[i.src] = 1; }); Object.keys(ART).slice(0, 80).forEach(function (q) { if (!used[ART[q]]) { URL.revokeObjectURL(ART[q]); delete ART[q]; artN--; } }); } }
   /* one card as a picture address. Cards are drawn one after another so a phone never does two at once */
@@ -148,19 +151,42 @@
       while (st.length) { var q = st.pop(), x = q % w; size[n]++; [x ? q - 1 : -1, x < w - 1 ? q + 1 : -1, q - w, q + w].forEach(function (k) { if (k >= 0 && k < a.length && !id[k] && 1 - a[k] >= 0.35) { id[k] = n; st.push(k); } }); } }
     var m = Math.max.apply(null, size), o = new Float32Array(a); for (i = 0; i < a.length; i++) if (id[i] && size[id[i]] < m * 0.08) o[i] = 1; return o;
   }
+  /* how sure the model is that each spot is background, for one piece of the photo, drawn back at w x h */
+  function look1(sg, src, x, y, ww, hh) {
+    var c = document.createElement('canvas'), k = Math.min(1, 768 / Math.max(ww, hh)); c.width = Math.max(1, Math.round(ww * k)); c.height = Math.max(1, Math.round(hh * k)); var g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, x, y, ww, hh, 0, 0, c.width, c.height);
+    var r = sg.segment(c), m = r.confidenceMasks[0], o = { w: m.width, h: m.height, a: new Float32Array(m.getAsFloat32Array()), x: x, y: y, ww: ww, hh: hh }; var f = r.confidenceMasks[3]; if (f) { var F = f.getAsFloat32Array(), n = 0, fx = 0, fy = 0, i; for (i = 0; i < F.length; i++) if (F[i] > .5) { n++; fx += i % f.width; fy += (i / f.width) | 0; } if (n > 12) o.face = { x: x + (fx / n + .5) / f.width * ww, y: y + (fy / n + .5) / f.height * hh, s: Math.sqrt(n / F.length * ww * hh) }; }
+    safe(function () { r.close(); }); return o;
+  }
+  function at1(m, x, y) { var u = Math.max(0, Math.min(m.w - 1.001, (x - m.x) / m.ww * m.w - .5)), v = Math.max(0, Math.min(m.h - 1.001, (y - m.y) / m.hh * m.h - .5)), i = u | 0, j = v | 0, f = u - i, g = v - j, q = j * m.w + i, d = i + 1 < m.w ? 1 : 0, e = j + 1 < m.h ? m.w : 0; return (m.a[q] * (1 - f) + m.a[q + d] * f) * (1 - g) + (m.a[q + e] * (1 - f) + m.a[q + e + d] * f) * g; }
+  function around(m, w, h) { var x0 = w, y0 = h, x1 = 0, y1 = 0, n = 0; for (var j = 0; j < m.h; j++) for (var i = 0; i < m.w; i++) if (m.a[j * m.w + i] < .5) { n++; var x = m.x + (i + .5) / m.w * m.ww, y = m.y + (j + .5) / m.h * m.hh; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, n: n / (m.w * m.h) }; }
+  /* average over a (2r+1) square, in one pass each way */
+  function blur1(a, w, h, r) { var t = new Float32Array(a.length), o = new Float32Array(a.length), i, j, s, n; for (j = 0; j < h; j++) { s = 0; n = 0; for (i = 0; i < Math.min(r, w); i++) { s += a[j * w + i]; n++; } for (i = 0; i < w; i++) { if (i + r < w) { s += a[j * w + i + r]; n++; } if (i - r - 1 >= 0) { s -= a[j * w + i - r - 1]; n--; } t[j * w + i] = s / n; } } for (i = 0; i < w; i++) { s = 0; n = 0; for (j = 0; j < Math.min(r, h); j++) { s += t[j * w + i]; n++; } for (j = 0; j < h; j++) { if (j + r < h) { s += t[(j + r) * w + i]; n++; } if (j - r - 1 >= 0) { s -= t[(j - r - 1) * w + i]; n--; } o[j * w + i] = s / n; } } return o; }
+  /* pull the soft edge onto the real edge in the picture (a guided filter), so fence and grass around the outline drop away */
+  function snap(al, src, w, h) {
+    var px = src.getContext('2d').getImageData(0, 0, w, h).data, N = w * h, r = Math.max(3, Math.round(Math.max(w, h) / 170)), out = new Float32Array(N), ma = blur1(al, w, h, r), I = [0, 1, 2].map(function (k) { var v = new Float32Array(N); for (var i = 0; i < N; i++) v[i] = px[i * 4 + k] / 255; return v; }), best = new Float32Array(N), cnt = new Float32Array(N);
+    I.forEach(function (g) { var gg = new Float32Array(N), ga = new Float32Array(N), i; for (i = 0; i < N; i++) { gg[i] = g[i] * g[i]; ga[i] = g[i] * al[i]; } var mg = blur1(g, w, h, r), mgg = blur1(gg, w, h, r), mga = blur1(ga, w, h, r), A = new Float32Array(N), B = new Float32Array(N), W_ = new Float32Array(N); for (i = 0; i < N; i++) { var v = mgg[i] - mg[i] * mg[i], c = mga[i] - mg[i] * ma[i]; A[i] = c / (v + .0015); B[i] = ma[i] - A[i] * mg[i]; W_[i] = Math.abs(c) + 1e-5; } A = blur1(A, w, h, r); B = blur1(B, w, h, r); W_ = blur1(W_, w, h, r); for (i = 0; i < N; i++) { best[i] += (A[i] * g[i] + B[i]) * W_[i]; cnt[i] += W_[i]; } });
+    for (var i = 0; i < N; i++) { var q = best[i] / cnt[i], c = al[i]; out[i] = c > .93 ? 1 : c < .07 ? 0 : Math.max(0, Math.min(1, q * .6 + c * .4)); } return out;
+  }
   async function cutout(file) {
-    var im = await loadImg(file), k = Math.min(1, 1024 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
-    var src = document.createElement('canvas'); src.width = w; src.height = h; src.getContext('2d').drawImage(im, 0, 0, w, h); URL.revokeObjectURL(im.src);
-    var s = await seg(), r = s.segment(src), bg = r.confidenceMasks[0], mw = bg.width, mh = bg.height, a = bg.getAsFloat32Array();
-    a = onlyPerson(a, mw, mh);
-    var mc = document.createElement('canvas'); mc.width = mw; mc.height = mh; var mx = mc.getContext('2d'), id = mx.createImageData(mw, mh), x0 = mw, y0 = mh, x1 = 0, y1 = 0, n = 0;
-    for (var i = 0; i < a.length; i++) { var v = Math.max(0, Math.min(1, ((1 - a[i]) - 0.35) / 0.3)); id.data[i * 4 + 3] = v * 255; if (v > 0.5) { n++; var x = i % mw, y = (i / mw) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
-    safe(function () { r.close(); });
-    if (n < mw * mh * 0.015) throw new Error('noperson');
-    mx.putImageData(id, 0, 0);
-    var full = document.createElement('canvas'); full.width = w; full.height = h; var fx = full.getContext('2d'); fx.imageSmoothingQuality = 'high'; fx.drawImage(mc, 0, 0, w, h); fx.globalCompositeOperation = 'source-in'; fx.drawImage(src, 0, 0);
-    var sx = w / mw, sy = h / mh, pad = Math.round(w * 0.015), bx = Math.max(0, Math.floor(x0 * sx) - pad), by = Math.max(0, Math.floor(y0 * sy) - pad), bw = Math.min(w, Math.ceil((x1 + 1) * sx) + pad) - bx, bh = Math.min(h, Math.ceil((y1 + 1) * sy) + pad) - by;
-    for (var max = 640; max >= 320; max -= 80) {
+    var im = await loadImg(file), k = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
+    var src = document.createElement('canvas'); src.width = w; src.height = h; src.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, w, h); URL.revokeObjectURL(im.src);
+    var s = await seg(), all = look1(s, src, 0, 0, w, h); all.a = onlyPerson(all.a, all.w, all.h); var b = around(all, w, h);
+    if (b.n < .012) throw new Error('noperson');
+    /* look again, closer: the whole person, then the head and shoulders. The model sees every picture at the same small size, so closer means cleaner edges. */
+    var box = function (x, y, ww, hh) { var q = Math.max(ww, hh) * 1.24, cx = x + ww / 2, cy = y + hh / 2, W = Math.min(w, q), H = Math.min(h, q); return [Math.max(0, Math.min(w - W, cx - W / 2)), Math.max(0, Math.min(h - H, cy - H / 2)), W, H]; }, near = [], q1 = box(b.x, b.y, b.w, b.h);
+    if (q1[2] * q1[3] < w * h * .8) near.push(q1);
+    var fc = all.face; 
+    var al = new Float32Array(w * h), M = near.filter(Boolean).map(function (z) { return look1(s, src, z[0], z[1], z[2], z[3]); }); fc = (M[0] && M[0].face) || fc; var HD = []; if (fc) [2, 2.9, 3.8].forEach(function (z) { var q = box(fc.x - fc.s * z, fc.y - fc.s * z, fc.s * z * 2, fc.s * z * 2); HD.push(look1(s, src, q[0], q[1], q[2], q[3])); });
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var v = at1(all, x, y), keep = v; for (var z = 0; z < M.length; z++) { var m = M[z], e = Math.min(m.x > 1 ? x - m.x : 1e9, m.y > 1 ? y - m.y : 1e9, m.x + m.ww < w - 1 ? m.x + m.ww - x : 1e9, m.y + m.hh < h - 1 ? m.y + m.hh - y : 1e9), t = Math.max(0, Math.min(1, e / (m.ww * .08))); if (t > 0) v = v * (1 - t) + at1(m, x, y) * t; } var hd = fc ? Math.hypot(x - fc.x, (y - fc.y) * .9) / fc.s : 9; if (hd < 2.4) { var hv = HD.map(function (m) { return at1(m, x, y); }).sort(function (a, b) { return a - b; }), ht = Math.min(1, (2.4 - hd) / .4); v = v * (1 - ht) + (hv[1] * .4 + hv[2] * .6) * ht; } if (keep > .97) v = Math.max(v, .9); if (keep < .3 && hd > 2.1) v = Math.min(v, v * (keep / .3) + keep * (1 - keep / .3)); al[y * w + x] = 1 - v; }
+    al = snap(al, src, w, h);
+    /* wisps by the head (a bit of net under a cap brim): anything thinner than the brim itself goes */
+    if (fc) { var av = blur1(al, w, h, Math.max(2, Math.round(fc.s * .2))); for (y = Math.max(0, fc.y - fc.s * 2.4 | 0); y < Math.min(h, fc.y + fc.s * 1.6); y++) for (x = Math.max(0, fc.x - fc.s * 2.6 | 0); x < Math.min(w, fc.x + fc.s * 2.6); x++) { var ai = y * w + x; if (al[ai] < .999 || av[ai] < .52) al[ai] *= Math.max(0, Math.min(1, (av[ai] - .4) / .12)); } }
+    var i, iv = new Float32Array(w * h); for (i = 0; i < iv.length; i++) iv[i] = 1 - Math.max(0, Math.min(1, (al[i] - .3) / .5)); iv = onlyPerson(iv, w, h); for (i = 0; i < iv.length; i++) if (iv[i] === 1) al[i] = 0;
+    var full = document.createElement('canvas'); full.width = w; full.height = h; var fx = full.getContext('2d'), id = src.getContext('2d').getImageData(0, 0, w, h), x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (i = 0; i < iv.length; i++) { v = Math.max(0, Math.min(1, (al[i] - .5) / .34)); id.data[i * 4 + 3] = v * 255; if (v > .5) { x = i % w; y = (i / w) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+    if (x1 <= x0) throw new Error('noperson'); fx.putImageData(id, 0, 0);
+    var pad = Math.round(w * .008), bx = Math.max(0, x0 - pad), by = Math.max(0, y0 - pad), bw = Math.min(w, x1 + 1 + pad) - bx, bh = Math.min(h, y1 + 1 + (y1 >= h - 3 ? 0 : pad)) - by;
+    for (var max = 960; max >= 320; max -= 80) {
       var q = Math.min(1, max / Math.max(bw, bh)), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(bw * q)); o.height = Math.max(1, Math.round(bh * q));
       var ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(full, bx, by, bw, bh, 0, 0, o.width, o.height);
       var out = o.toDataURL('image/webp', 0.9); if (!/^data:image\/webp/.test(out)) out = o.toDataURL('image/png');
@@ -213,10 +239,10 @@
     if (V.edit) { var ep = all.filter(function (p) { return p.id === V.edit; })[0]; if (ep && canEdit(ep)) return editPage(ep); V.edit = ''; }
     if (!V.who || !P.some(function (x) { return x.who === V.who; })) V.who = (P[0] || {}).who || '';
     reg(); load(false);
-    var TB = window.zCardShop ? { player: [['make', 'Photos'], ['packs', 'Packs'], ['binder', 'Binder'], ['market', 'Market'], ['trades', 'Trades']], coach: [['make', 'Photos'], ['packs', 'Packs'], ['market', 'Market']] }[r] : null, bd = TB && r === 'player' ? zCardShop.badge() : 0;
-    if (TB && !TB.some(function (x) { return x[0] === V.tab; })) V.tab = r === 'player' && t.pub && all.length ? 'packs' : 'make';
+    var SP = !!(window.zPass && zPass.on()), mk = (t.pub || SP) && t.mkt !== false, TB = window.zCardShop ? { player: [SP && ['pass', 'Season pass'], ['make', 'My cards'], t.pub && ['packs', 'Packs'], (t.pub || SP) && ['binder', 'Binder'], mk && ['market', 'Market'], mk && ['trades', 'Trades']].filter(Boolean), coach: [['pass', 'Season pass'], ['make', 'Photos'], ['packs', 'Packs'], ['market', 'Market']], parent: SP ? [['make', 'Cards'], ['pass', 'Season pass']] : null }[r] : null, bd = TB && r === 'player' ? zCardShop.badge() : 0; if (TB && TB.length < 2) TB = null;
+    if (TB && !TB.some(function (x) { return x[0] === V.tab; })) V.tab = r === 'player' && SP ? 'pass' : r === 'player' && t.pub && all.length ? 'packs' : 'make';
     var h = U.title('Team cards', r === 'coach' ? 'zteam' : r === 'parent' ? 'zpm' : 'me', E(S.team) + ' \u00b7 ' + E(t.yr) + ' set');
-    if (TB) { h += '<div class="sm-seg tc-tabs" role="group" aria-label="Team cards">' + TB.map(function (x) { var on = V.tab === x[0]; return '<button type="button" data-tc="tab:' + x[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + x[1] + (x[0] === 'trades' && bd ? '<em>' + bd + '</em>' : '') + '</button>'; }).join('') + '</div>'; if (V.tab !== 'make') return h + zCardShop.html(V.tab); }
+    if (TB) { h += '<div class="sm-seg tc-tabs" role="group" aria-label="Team cards">' + TB.map(function (x) { var on = V.tab === x[0]; return '<button type="button" data-tc="tab:' + x[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + x[1] + (x[0] === 'trades' && bd ? '<em>' + bd + '</em>' : '') + '</button>'; }).join('') + '</div>'; if (V.tab !== 'make') return h + (r === 'parent' ? zPass.parent() : zCardShop.html(V.tab)); }
     h += '<div class="sm-card tc-make"><div class="sm-card-h"><b>Make your own cards</b></div><small class="tc-sub">Add a photo of ' + (r === 'parent' ? 'your player (or yourself)' : r === 'coach' ? 'yourself or any player' : 'yourself') + '. The app cuts you out of it and builds ' + NC + ' cards.</small>' +
       (P.length > 1 ? '<label class="sm-lbl" for="tc-who">Who is in the photo?</label><div class="sm-dd"><select id="tc-who">' + P.map(function (x) { return '<option value="' + E(x.who) + '"' + (x.who === V.who ? ' selected' : '') + '>' + E(x.label) + '</option>'; }).join('') + '</select></div>' : '') +
       '<label class="cta tc-add' + (V.busy ? ' busy' : '') + '">\uD83D\uDCF7 ' + (V.busy ? 'Working\u2026' : 'Add a photo') + '<input type="file" id="tc-files" accept="image/*" multiple hidden' + (V.busy ? ' disabled' : '') + '></label>' +
@@ -233,8 +259,8 @@
       if (none.length && all.length) h += '<p class="sm-fine">No cards yet: ' + E(none.map(function (p) { return p.n; }).join(', ')) + '.</p>';
       return h;
     }
-    if (r === 'parent' && t.pub) { var rest = all.filter(function (p) { return !mw[p.who]; }); h += rest.length ? '<h2 class="sm-sec">The team\u2019s set <span class="tc-n">' + C.length + ' cards</span></h2>' + grid(rest, function (p) { var c = cardsOf(p)[0]; c.no = (BY[c.id] || {}).no || ''; return '<div class="tc-cell">' + tap(c, cardHTML(c)) + '</div>'; }) : ''; }
-    if (r === 'parent' && t.pub) h += '<p class="sm-fine">Players open packs, sell and trade these cards with XP they earn from homework and drills. No real money is used.</p>';
+    if (r === 'parent' && (t.pub || SP)) { var rest = all.filter(function (p) { return !mw[p.who]; }); h += rest.length ? '<h2 class="sm-sec">The team\u2019s set <span class="tc-n">' + C.length + ' cards</span></h2>' + grid(rest, function (p) { var c = cardsOf(p)[0]; c.no = (BY[c.id] || {}).no || ''; return '<div class="tc-cell">' + tap(c, cardHTML(c)) + '</div>'; }) : ''; }
+    if (r === 'parent' && (t.pub || SP)) h += '<p class="sm-fine">Players earn packs by finishing homework and drills. No real money is used.</p>';
     return h;
   }
   /* one photo's cards in a row you swipe through */
@@ -242,14 +268,16 @@
   /* tap a card to see it big */
   function bigCard(v) {
     var m = v.match(/^(tc:[^:]+):([^:]*):(.*)$/), c = m && BY[m[1]]; if (!c) return; var from = document.activeElement, d = document.createElement('div'); d.id = 'tc-view'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', c.dn + ' card');
-    d.innerHTML = '<div class="tc-vw">' + cardHTML(c, { big: 1, par: m[2], sn: m[3] }) + '</div><p><b>' + E(c.dn) + '</b> ' + c.kn + ' \u00b7 No. ' + (c.no || '') + '</p><button type="button" class="cta">Close</button>';
-    var shut = function () { d.remove(); document.removeEventListener('keydown', key, true); if (from && from.isConnected) from.focus(); }, key = function (e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } if (e.key === 'Tab') { e.preventDefault(); } };
-    d.addEventListener('click', function (e) { e.stopPropagation(); if (!e.target.closest('.tc-vw')) shut(); }); document.addEventListener('keydown', key, true); addEventListener('hashchange', shut, { once: true }); document.body.appendChild(d); $('.cta', d).focus();
+    var lv = !m[2] && window.zPass ? zPass.lvl(c) : 0, bk = window.zPass ? zPass.back(c) : '';
+    d.innerHTML = '<div class="tc-vw"><div class="tc-fl"><div class="tc-fr">' + cardHTML(c, { big: 1, par: m[2], sn: m[3], cls: lv ? 'up' + lv : '' }) + '</div>' + (bk ? '<div class="tc-bk" aria-hidden="true">' + bk + '</div>' : '') + '</div></div><p><b>' + E(c.dn) + '</b> ' + c.kn + ' \u00b7 No. ' + (c.no || '') + '</p><div class="tc-vb">' + (bk ? '<button type="button" class="ts-b tc-flip" aria-pressed="false">See the back</button>' : '') + '<button type="button" class="cta">Close</button></div>';
+    var flip = function () { var on = d.querySelector('.tc-fl').classList.toggle('on'), fb = $('.tc-flip', d); fb.textContent = on ? 'See the front' : 'See the back'; fb.setAttribute('aria-pressed', on); $('.tc-bk', d).setAttribute('aria-hidden', !on); };
+    var shut = function () { d.remove(); document.removeEventListener('keydown', key, true); if (from && from.isConnected) from.focus(); }, key = function (e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } if (e.key === 'Tab') { e.preventDefault(); var fb = $('.tc-flip', d); if (fb) (document.activeElement === fb ? $('.cta', d) : fb).focus(); } };
+    d.addEventListener('click', function (e) { e.stopPropagation(); if (bk && e.target.closest('.tc-vw,.tc-flip')) return flip(); if (!e.target.closest('.tc-vw')) shut(); }); document.addEventListener('keydown', key, true); addEventListener('hashchange', shut, { once: true }); document.body.appendChild(d); $('.cta', d).focus();
   }
   function setHTML(ph) {
     var C = cardsOf(ph); if (!C.length) return ''; C.forEach(function (c) { c.no = (BY[c.id] || {}).no || ''; });
     return '<div class="tc-set"><div class="tc-seth"><b>' + E(C[0].n) + '</b>' + (canEdit(ph) ? '<span><button type="button" class="lnk" data-tc="edit:' + E(ph.id) + '">Adjust</button><button type="button" class="lnk" data-tc="rm:' + E(ph.id) + '">' + (V.rm === ph.id ? 'Tap again. Its cards leave every binder' : 'Remove') + '</button></span>' : '') + '</div>' +
-      '<div class="tc-strip">' + C.map(function (c) { return '<div class="tc-cell">' + tap(c, cardHTML(c)) + '<small class="tc-kn">' + c.kn + '</small></div>'; }).join('') + '</div></div>';
+      '<div class="tc-strip">' + C.map(function (c) { var lv = window.zPass ? zPass.lvl(c) : 0; return '<div class="tc-cell">' + tap(c, cardHTML(c, { cls: lv ? 'up' + lv : '' })) + '<small class="tc-kn">' + (lv ? ['', 'Color', 'Gold', 'Diamond'][lv] : c.kn) + '</small></div>'; }).join('') + '</div></div>';
   }
   function editPage(ph) {
     setTimeout(live, 0);
@@ -259,6 +287,7 @@
       '<label class="sm-lbl" for="tc-z">Size</label><input type="range" id="tc-z" min="0.6" max="1.8" step="0.01" value="' + (+ph.z || 1) + '">' +
       '<label class="sm-lbl" for="tc-n">Name on the card</label><input id="tc-n" maxlength="30" value="' + E(c.n) + '">' +
       '<div class="sm-two"><div><label class="sm-lbl" for="tc-p">Position</label><input id="tc-p" maxlength="6" value="' + E(c.pos || '') + '"></div><div><label class="sm-lbl" for="tc-u">Number</label><input id="tc-u" maxlength="3" inputmode="numeric" value="' + E(c.num || '') + '"></div></div>' +
+      '<label class="sm-lbl" for="tc-q">Cover Star line</label><div class="sm-dd"><select id="tc-q"><option value="">None: \u201cReady for ' + E(tc().yr) + '\u201d</option>' + LINES.map(function (x) { return '<option' + (x === ph.q ? ' selected' : '') + '>' + E(x) + '</option>'; }).join('') + '</select></div>' +
       '<button type="button" class="cta" style="margin-top:14px;width:100%" data-tc="ok">\u2713 Looks good</button></div>';
   }
   U.view('zcards', 'coach parent player', { coach: 'team', parent: 'pay', player: 'me' }, page);
@@ -270,6 +299,7 @@
     if (t.id === 'tc-files') { var f = [].slice.call(t.files || []); t.value = ''; if (f.length) { if (S.peek) return toast('This is a preview. Nothing is saved.'); addFiles(f); } return; }
     if (t.id === 'tc-who') { V.who = t.value; return; }
     if (t.id === 'tc-ed') { V.ed = +t.value; draw(); }
+    if (t.id === 'tc-q' && cur()) { cur().q = t.value; var ci = DES.findIndex(function (d) { return d[0] === 'cover'; }); V.ed = ci; draw(); }
   });
   var liveT = 0;
   function live() { if (liveT) return; liveT = requestAnimationFrame(function () { liveT = 0; var ph = V.edit && cur(), cv = $('#tc-cv'); if (!ph || !cv) return; var c = cardsOf(ph)[V.ed || 0];
@@ -298,6 +328,6 @@
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-a="xpdone"]') && safe(function () { return view; }, '') === 'zcards') setTimeout(draw, 30); }, true);
 
   window.zTeamCards = { cards: cards, get: function (id) { return BY[id]; }, html: cardHTML, lock: lockHTML, tap: tap, pic: pic, extra: extra, look: function () { return Promise.all([CardArt.ready(), look()]).then(function (r) { return r[1]; }); }, draw: draw, net: net, live: real, okey: okey, roster: roster, tc: tc,
-    art: ART, add: addFiles, addCut: addCut, cutout: cutout, mem: MEM, reg: reg, refresh: function () { return load(true); }, photos: phs, V: V };
+    person: function (id) { return have(id).then(function (ok) { return ok ? person_(id) : null; }); }, art: ART, add: addFiles, addCut: addCut, cutout: cutout, mem: MEM, reg: reg, refresh: function () { return load(true); }, photos: phs, V: V };
   reg();
 })();

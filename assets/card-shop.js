@@ -11,6 +11,7 @@
   var K = zTeamCards, U = zUI, E = U.E, COST = 300, HIT = 10;
   function safe(f, d) { try { var v = f(); return v == null ? d : v; } catch (e) { return d; } }
   function $(s, r) { return (r || document).querySelector(s); }
+  function passOn() { return !!(window.zPass && zPass.on()); }
   function meP() { return safe(function () { return U.role() === 'player' ? me() : null; }, null); }
   function xp(n) { return Number(n || 0).toLocaleString('en-US') + ' XP'; }
   var RUN = { purple: 299, gold: 50, orange: 25, red: 5, black: 1 }, MULT = { base: 1, purple: 2, gold: 4, orange: 6, red: 12, black: 30 }, WORTH = { C: 10, R: 20, S: 45, L: 120 }, PORD = ['base', 'purple', 'gold', 'orange', 'red', 'black'];
@@ -57,15 +58,16 @@
       L.forEach(function (p, i) { var seen = {}, m = self.mine(p.id); ['R', 'S', 'R', 'C', 'L', 'S'].forEach(function (k) { m.push(self.card(k, seen)); }); m.slice(0, 2).forEach(function (c, j) { s.sale.push({ u: c.u, by: p.id, price: worth(c) * (3 + i + j), on: Date.now() - i * 36e5 }); }); }); },
     ask: function () { var s = this.s(), me_ = meP(); if (s.asked || !me_ || !s.demo) return; var m = this.mine(me_.id), o = Object.keys(s.own).filter(function (k) { return k !== me_.id && s.own[k].length > 3; })[0]; if (!o || !m.length) return; s.asked = 1; s.offers.unshift({ id: uid(), from: o, to: me_.id, give: [s.own[o][3].u], want: [m[0].u], status: 'open', at: Date.now() }); },
     state: function () { var p = meP(), s, self = this; if (p) { safe(function () { econ(p); }); this.demo(); } s = this.s(); var find = function (u) { for (var k in s.own) for (var i = 0; i < s.own[k].length; i++) if (s.own[k][i].u === u) return s.own[k][i]; }, t = K.tc();
-      var out = { me: p && p.id, pub: !!t.pub, mkt: !!t.pub && t.mkt !== false, sale: s.sale.map(function (x) { return Object.assign({}, find(x.u), { price: x.price, by: x.by, bn: self.nm(x.by), on: x.on }); }).sort(function (a, b) { return b.on - a.on; }), log: s.log.slice(0, 60),
+      var out = { me: p && p.id, pub: !!t.pub, mkt: (!!t.pub || passOn()) && t.mkt !== false, sp: passOn() && self.spTeam ? self.spTeam() : null, sale: s.sale.map(function (x) { return Object.assign({}, find(x.u), { price: x.price, by: x.by, bn: self.nm(x.by), on: x.on }); }).sort(function (a, b) { return b.on - a.on; }), log: s.log.slice(0, 60),
         offers: s.offers.filter(function (o) { return !p || o.from === p.id || o.to === p.id; }).map(function (o) { return { id: o.id, from: o.from, to: o.to, fn: self.nm(o.from), tn: self.nm(o.to), status: o.status, at: o.at, give: o.give.map(find).filter(Boolean), want: o.want.map(find).filter(Boolean) }; }),
         team: K.roster().map(function (x) { return { id: x.id, n: x.n, num: x.num, c: (s.own[x.id] || []).length }; }) };
       if (p) { var op = s.opens[p.id] || { n: 0, since: 0 }; out.bank = p.bank || 0; out.since = op.since; out.free = !op.n; out.own = this.mine(p.id).slice().reverse(); } return out; },
     pay: function (id, n, t) { var p = (S.players || []).filter(function (x) { return x.id === id; })[0], it = { aid: 'tcx-' + uid(), kind: 'tcx', n: n, t: t || '', at: today() }; if (p) { safe(function () { econ(p); }); pay(p, it); } return it; },
     free: function (us) { var s = this.s(); s.sale = s.sale.filter(function (x) { return us.indexOf(x.u) < 0; }); s.offers.forEach(function (o) { if (o.status === 'open' && o.give.concat(o.want).some(function (u) { return us.indexOf(u) >= 0; })) o.status = 'cancelled'; }); },
-    open: function () { var p = meP(), s = this.s(), t = K.tc(); if (!t.pub) err('packs_off'); if (!K.cards().length) err('no_cards'); var op = s.opens[p.id] = s.opens[p.id] || { n: 0, since: 0 }, fr = !op.n, seen = {}, got = [], base = 0, hit = 0; if (!fr && (p.bank || 0) < COST) err('not_enough');
+    open: function () { var p = meP(), s = this.s(), t = K.tc(); if (!t.pub) err('packs_off'); if (!K.cards().length) err('no_cards'); var op = s.opens[p.id], fr = !op || !op.n; if (!fr && (p.bank || 0) < COST) err('not_enough'); return { cards: this.roll(p), pay: fr ? null : this.pay(p.id, -COST) }; },
+    roll: function (p) { var s = this.s(), op = s.opens[p.id] = s.opens[p.id] || { n: 0, since: 0 }, seen = {}, got = [], base = 0, hit = 0;
       for (var i = 0; i < 4; i++) { var r = Math.random() * 100, k = r < 18 ? 'C' : r < 62 ? 'R' : r < 90 ? 'S' : 'L'; if (k === 'C' && base) k = 'R'; if (i === 3 && op.since >= HIT - 1 && !hit) k = 'L'; if (k === 'C') base = 1; if (k === 'L') hit = 1; var c = this.card(k, seen); got.push(c); this.mine(p.id).push(c); }
-      op.n++; op.since = hit ? 0 : op.since + 1; return { cards: got, pay: fr ? null : this.pay(p.id, -COST) }; },
+      op.n++; op.since = hit ? 0 : op.since + 1; return got; },
     back: function (a) { var p = meP(), m = this.mine(p.id), w = 0, self = this; a.p_u.forEach(function (u) { var i = m.findIndex(function (c) { return c.u === u; }); if (i < 0) err('not_yours'); w += worth(m[i]); }); this.free(a.p_u); S.tcs.own[p.id] = m.filter(function (c) { return a.p_u.indexOf(c.u) < 0; }); return { n: a.p_u.length, xp: w, pay: self.pay(p.id, w) }; },
     list: function (a) { var p = meP(), c = this.mine(p.id).filter(function (x) { return x.u === a.p_u; })[0], s = this.s(), w; if (!this.state().mkt) err('market_off'); if (!c) err('not_yours'); w = worth(c); if (!(a.p_price >= w && a.p_price <= w * 25)) err('bad_price'); if (s.sale.filter(function (x) { return x.by === p.id && x.u !== a.p_u; }).length >= 12) err('too_many'); this.free([a.p_u]); S.tcs.sale.push({ u: a.p_u, by: p.id, price: a.p_price, on: Date.now() }); return { ok: true }; },
     unlist: function (a) { var s = this.s(); s.sale = s.sale.filter(function (x) { return x.u !== a.p_u; }); return { ok: true }; },
@@ -100,6 +102,7 @@
   function bankBar() { return '<div class="ts-bank"><span>You have</span><b>' + xp(ST.bank) + '</b></div>'; }
   function ago(t) { var d = (Date.now() - new Date(t)) / 864e5; return d < .04 ? 'just now' : d < 1 ? Math.max(1, Math.round(d * 24)) + 'h ago' : d < 2 ? 'yesterday' : Math.round(d) + ' days ago'; }
 
+  function odds() { return '<details class="ts-odds"><summary>What\u2019s in a pack</summary><table><tr><th>Card</th><th>Chance per card</th></tr><tr><td>Base (Flagship)</td><td>about 15%, one at most</td></tr><tr><td>Insert</td><td>about 47%</td></tr><tr><td>Rare</td><td>28%</td></tr><tr><td>Case hit</td><td>10%</td></tr></table><table><tr><th>Color</th><th>Made</th><th>Chance</th></tr><tr><td>Purple</td><td>299</td><td>12%</td></tr><tr><td>Gold</td><td>50</td><td>6%</td></tr><tr><td>Orange</td><td>25</td><td>2.5%</td></tr><tr><td>Red</td><td>5</td><td>1.2%</td></tr><tr><td>Black</td><td>1</td><td>0.3%</td></tr></table><p class="sm-fine">Colored cards are numbered. When every copy of one is pulled, it\u2019s gone until someone sells or trades it.</p></details>'; }
   /* ---- Packs ---- */
   function packs() {
     var C = K.cards(), can = ST.free || ST.bank >= COST, left = HIT - ST.since;
@@ -108,7 +111,7 @@
     return bankBar() + '<button type="button" class="ts-pack" data-ts="open"' + (can ? '' : ' aria-disabled="true"') + ' aria-label="Open a pack"><img alt="" data-x="pack"></button>' +
       '<button type="button" class="cta ts-wide" data-ts="open"' + (can ? '' : ' aria-disabled="true"') + '>' + (ST.free ? 'Open your first pack free' : can ? 'Open a pack for ' + xp(COST) : 'Earn ' + xp(COST - ST.bank) + ' more to open one') + '</button>' +
       '<p class="sm-fine ts-c">4 cards from the whole team. ' + (left <= 1 ? 'Your next pack has a case hit in it for sure.' : 'A case hit for sure in your next ' + left + ' packs or sooner.') + '</p>' +
-      '<details class="ts-odds"><summary>What\u2019s in a pack</summary><table><tr><th>Card</th><th>Chance per card</th></tr><tr><td>Base (Flagship)</td><td>about 15%, one at most</td></tr><tr><td>Insert</td><td>about 47%</td></tr><tr><td>Rare</td><td>28%</td></tr><tr><td>Case hit</td><td>10%</td></tr></table><table><tr><th>Color</th><th>Made</th><th>Chance</th></tr><tr><td>Purple</td><td>299</td><td>12%</td></tr><tr><td>Gold</td><td>50</td><td>6%</td></tr><tr><td>Orange</td><td>25</td><td>2.5%</td></tr><tr><td>Red</td><td>5</td><td>1.2%</td></tr><tr><td>Black</td><td>1</td><td>0.3%</td></tr></table><p class="sm-fine">Colored cards are numbered. When every copy of one is pulled, it\u2019s gone until someone sells or trades it.</p></details>';
+      odds();
   }
   /* a card from a photo this phone hasn't heard about yet: get the team's list first */
   function known(L) { return L.every(function (c) { return K.get(c.id); }) ? Promise.resolve() : Promise.resolve(K.refresh()).catch(function () {}); }
@@ -135,7 +138,7 @@
 
   /* ---- Market ---- */
   function market() {
-    if (!ST.pub || !ST.mkt) return '<div class="tc-empty"><b>The market is closed</b><small>Your coach turns it on.</small></div>';
+    if (!ST.mkt) return '<div class="tc-empty"><b>The market is closed</b><small>Your coach turns it on.</small></div>';
     var g = groups(), all = ST.sale.filter(function (x) { return K.get(x.id); }), mine = all.filter(function (x) { return x.by === ST.me; }), L = all.filter(function (x) { return x.by !== ST.me; }), n = L.length, b = function (x) { return K.get(x.id); };
     L = L.filter(function (x) { return V.mf === 'need' ? !g[x.id] : V.mf === 'num' ? x.par !== 'base' : V.mf === 'can' ? x.price <= ST.bank : /^[CRSL]$/.test(V.mf) ? b(x).r === V.mf : true; });
     L.sort(function (a, c) { return V.sort === 'low' ? a.price - c.price : V.sort === 'high' ? c.price - a.price : V.sort === 'rare' ? worth(c) - worth(a) : new Date(c.on) - new Date(a.on); });
@@ -150,7 +153,7 @@
   /* ---- Trades ---- */
   function side(L, t) { return '<div class="ts-side"><small>' + t + '</small><div>' + (L.length ? L.map(function (c) { return '<span>' + face(c) + '</span>'; }).join('') : '<em>Card already moved</em>') + '</div></div>'; }
   function trades() {
-    if (!ST.pub || !ST.mkt) return '<div class="tc-empty"><b>Trades are closed</b><small>Your coach turns them on.</small></div>';
+    if (!ST.mkt) return '<div class="tc-empty"><b>Trades are closed</b><small>Your coach turns them on.</small></div>';
     if (V.to) return builder(); var inn = ST.offers.filter(function (o) { return o.status === 'open' && o.to === ST.me; }), out = ST.offers.filter(function (o) { return o.status === 'open' && o.from === ST.me; }), old = ST.offers.filter(function (o) { return o.status !== 'open'; }).slice(0, 6), h = '';
     if (inn.length) h += '<h2 class="sm-sec">Offers for you <span class="tc-n">' + inn.length + '</span></h2>' + inn.map(function (o) { return '<div class="sm-card ts-offer"><div class="sm-card-h"><b>' + E(o.fn) + ' wants to trade</b></div><div class="ts-swap">' + side(o.give, 'You get') + side(o.want, 'You give') + '</div><div class="sm-two"><button type="button" class="ts-b" data-ts="no:' + o.id + '">No thanks</button><button type="button" class="cta" data-ts="yes:' + o.id + '">' + (V.sure === o.id ? 'Tap again to trade' : 'Accept') + '</button></div></div>'; }).join('');
     if (out.length) h += '<h2 class="sm-sec">Offers you sent</h2>' + out.map(function (o) { return '<div class="sm-card ts-offer"><div class="sm-card-h"><b>Waiting on ' + E(o.tn) + '</b></div><div class="ts-swap">' + side(o.want, 'You get') + side(o.give, 'You give') + '</div><button type="button" class="ts-b ts-wide" data-ts="cancel:' + o.id + '">Cancel offer</button></div>'; }).join('');
@@ -167,9 +170,9 @@
   /* ---- Coach ---- */
   function coach(tab) {
     var t = K.tc(), sw = function (k, on, a, b) { return '<div class="sm-seg ts-sw" role="group"><button type="button" data-ts="' + k + ':1" class="' + (on ? 'on' : '') + '" aria-pressed="' + !!on + '">' + a + '</button><button type="button" data-ts="' + k + ':0" class="' + (on ? '' : 'on') + '" aria-pressed="' + !on + '">' + b + '</button></div>'; }, C = K.cards(), S_ = ST.sale.filter(function (x) { return K.get(x.id); });
-    if (tab === 'packs') return '<div class="sm-card"><div class="sm-card-h"><b>Team packs</b><em>' + (t.pub ? 'On' : 'Off') + '</em></div><small class="tc-sub">Players open 4 cards for ' + xp(COST) + ' they earned from homework and drills. Their first pack is free. No real money is involved.</small>' + sw('pub', t.pub, 'On', 'Off') + '</div>' +
+    if (tab === 'packs') return '<div class="sm-card"><div class="sm-card-h"><b>Buying packs with XP</b><em>' + (t.pub ? 'On' : 'Off') + '</em></div><small class="tc-sub">Players open 4 cards for ' + xp(COST) + ' they earned from homework and drills. Their first pack is free. No real money is involved.' + (passOn() ? ' The season pass already gives out packs for finished homework, so you can leave this off.' : '') + '</small>' + sw('pub', t.pub, 'On', 'Off') + '</div>' +
       (C.length ? '<button type="button" class="ts-pack" data-ts="try" aria-label="Try a pack"><img alt="" data-x="pack"></button><button type="button" class="cta ts-wide" data-ts="try">Try a pack</button><p class="sm-fine ts-c">A practice pack so you can see the opening. The cards aren\u2019t kept, so numbered ones stay in the players\u2019 packs.</p>' : '<div class="tc-empty"><b>No cards yet</b><small>Packs fill up as people add photos.</small></div>');
-    return '<div class="sm-card"><div class="sm-card-h"><b>Market and trades</b><em>' + (t.pub && t.mkt !== false ? 'On' : 'Off') + '</em></div><small class="tc-sub">' + (t.pub ? 'Players sell and trade cards with each other for XP. Every price has a low and a high limit.' : 'Turn on team packs first.') + '</small>' + (t.pub ? sw('mkt', t.mkt !== false, 'On', 'Off') : '') + '</div>' +
+    return '<div class="sm-card"><div class="sm-card-h"><b>Market and trades</b><em>' + ((t.pub || passOn()) && t.mkt !== false ? 'On' : 'Off') + '</em></div><small class="tc-sub">' + (t.pub || passOn() ? 'Players sell and trade cards with each other for XP. Every price has a low and a high limit.' : 'Turn on the season pass or packs first.') + '</small>' + (t.pub || passOn() ? sw('mkt', t.mkt !== false, 'On', 'Off') : '') + '</div>' +
       '<h2 class="sm-sec">For sale <span class="tc-n">' + S_.length + '</span></h2>' + (S_.length ? '<div class="tc-grid ts-shop">' + S_.map(function (x) { return '<div class="tc-cell">' + K.tap(K.get(x.id), face(x), x) + '<span class="ts-by">' + E(x.bn) + '</span><b class="ts-price">' + xp(x.price) + '</b><button type="button" class="ts-b" data-ts="down:' + E(x.u) + '">' + (V.sure === x.u ? 'Tap again' : 'Take down') + '</button></div>'; }).join('') + '</div>' : '<p class="sm-fine">Nothing for sale right now.</p>') +
       (ST.offers.some(function (o) { return o.status === 'open'; }) ? '<h2 class="sm-sec">Trades waiting</h2>' + ST.offers.filter(function (o) { return o.status === 'open'; }).map(function (o) { return '<div class="sm-card ts-offer"><div class="sm-card-h"><b>' + E(o.fn) + ' and ' + E(o.tn) + '</b></div><div class="ts-swap">' + side(o.give, E(o.fn) + ' gives') + side(o.want, E(o.tn) + ' gives') + '</div><button type="button" class="ts-b ts-wide" data-ts="cancel:' + o.id + '">Call it off</button></div>'; }).join('') : '') + logHTML();
   }
@@ -211,18 +214,18 @@
     if (k === 'send') { if (!V.give.length || !V.want.length) return toast('Pick at least one card on each side'); return act('offer', { p_to: V.to, p_give: V.give, p_want: V.want }, function () { V.to = ''; toast('Offer sent'); scrollTo(0, 0); }); }
     if (k === 'yes') { if (!twice(v)) return; return act('answer', { p_id: v, p_act: 'accept' }, function () { toast('Trade done. Your new cards are in your binder.'); }); }
     if (k === 'no' || k === 'cancel') return act('answer', { p_id: v, p_act: k === 'no' ? 'decline' : 'cancel' }, function () { toast(k === 'no' ? 'Said no thanks' : 'Offer called off'); });
-    if (k === 'pub' || k === 'mkt') { if (S.peek) return toast('This is a preview. Nothing is saved.'); K.tc()[k] = v === '1'; safe(function () { save(); }); if (ST) { ST.pub = !!K.tc().pub; ST.mkt = ST.pub && K.tc().mkt !== false; } toast((k === 'pub' ? 'Team packs are ' : 'The market is ') + (v === '1' ? 'on' : 'off')); return draw(); }
+    if (k === 'pub' || k === 'mkt') { if (S.peek) return toast('This is a preview. Nothing is saved.'); K.tc()[k] = v === '1'; safe(function () { save(); }); if (ST) { ST.pub = !!K.tc().pub; ST.mkt = (ST.pub || passOn()) && K.tc().mkt !== false; } toast((k === 'pub' ? 'Buying packs is ' : 'The market is ') + (v === '1' ? 'on' : 'off')); return draw(); }
   }, true);
   function solo(c, isNew) { K.look().then(function (T) { CardPack.open({ solo: 1, cards: [{ id: c.id, par: c.par, sn: c.sn, isNew: isNew }], pic: function (x, big) { return K.pic(x.id, big); }, info: function (x) { var b = K.get(x.id) || {}; return { n: b.n, dn: b.dn, kn: b.kn, r: b.r || 'C' }; }, par: parOf, back: K.extra('back'), stage: '../assets/img/pack/stage.jpg', colors: [T.a, '#ffffff', T.s], title: 'You bought it', done: draw }); }); }
   document.addEventListener('change', function (e) { var t = e.target, m = { 'ts-f': 'f', 'ts-who': 'who', 'ts-mf': 'mf', 'ts-sort': 'sort' }[t && t.id]; if (m) { V[m] = t.value; draw(); } });
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'ts-price') V.price[e.target.dataset.u] = e.target.value; });
 
   /* ---- for team-cards.js and the menus ---- */
-  function badge() { return ST && ST.offers ? ST.offers.filter(function (o) { return o.status === 'open' && o.to === ST.me && ST.me; }).length : 0; }
+  function badge() { return !(ST && ST.mkt) ? 0 : ST && ST.offers ? ST.offers.filter(function (o) { return o.status === 'open' && o.to === ST.me && ST.me; }).length : 0; }
   window.zCardShop = {
-    html: function (tab) { load(false); if (!ST || off) return wait(); return U.role() === 'coach' ? coach(tab) : ({ packs: packs, binder: binder, market: market, trades: trades }[tab] || packs)(); },
-    badge: badge, load: load, state: function () { return ST; }, worth: worth, sim: SIM, api: api, V: V, busy: function () { return acting; }, fresh: function () { ST = null; at = 0; }
+    html: function (tab) { load(false); if (!ST || off) return wait(); return tab === 'pass' && window.zPass ? zPass.html() : U.role() === 'coach' ? coach(tab) : ({ packs: packs, binder: binder, market: market, trades: trades }[tab] || packs)(); },
+    badge: badge, load: load, state: function () { return ST; }, worth: worth, sim: SIM, api: api, V: V, busy: function () { return acting; }, fresh: function () { at = 0; }, run: runPack, odds: odds
   };
   /* hear about trade offers without opening the page */
-  setTimeout(function () { if (meP() && K.tc().pub) load(false); }, 6000);
+  setTimeout(function () { if (meP() && (K.tc().pub || passOn())) load(false); }, 6000);
 })();
