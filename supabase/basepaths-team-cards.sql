@@ -377,6 +377,18 @@ begin
   return jsonb_build_object('cards', got);
 end $$;
 
+-- a prize pack won in Basepaths Live: the database checks the prize note is really there, and pays it once
+create or replace function dz_tc_gift(p_tok text, p_aid text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare pl dg_players;
+begin
+  pl := dg_duel_me(p_tok); perform dg_tc_lock();
+  if dg_sp() is null and not dg_tc_on('pub') then raise exception 'pass_off'; end if;
+  if not exists (select 1 from dg_inbox where aid = p_aid and player_id = pl.id and item->>'kind' = 'pack') then raise exception 'bad_gift'; end if;
+  insert into dg_sp_claim(org_id, player_id, season, what) values (dg_org(), pl.id, 'gift', p_aid) on conflict do nothing;
+  if not found then raise exception 'had_it'; end if;
+  return jsonb_build_object('cards', dg_tc_roll(pl, 0));
+end $$;
+
 -- a coach gives one of his players an award card
 create or replace function dz_tc_award(p_tok text, p_player uuid, p_why text) returns jsonb language plpgsql security definer set search_path = public as $$
 declare a dg_accounts; k text := 'spa-' || gen_random_uuid();
@@ -509,4 +521,4 @@ begin
 end $$;
 
 revoke execute on function dg_tc_kind(text), dg_tc_designs(text), dg_tc_run(text), dg_tc_worth(text, text), dg_tc_lock(), dg_tc_on(text), dg_tc_bank(uuid), dg_tc_pay(uuid, int, text), dg_tc_free(uuid[]), dg_tc_name(uuid), dg_tc_j(dg_tc_own), dg_tc_photo_gone(text), dg_tc_roll(dg_players, int), dg_sp(), dg_sp_n(jsonb, jsonb), dg_sp_goal(jsonb), dg_sp_team(jsonb) from public, anon, authenticated;
-grant execute on function dz_tc_state(text), dz_tc_open(text), dz_tc_back(text, uuid[]), dz_tc_list(text, uuid, int), dz_tc_unlist(text, uuid), dz_tc_buy(text, uuid, int), dz_tc_cards(text, uuid), dz_tc_offer(text, uuid, uuid[], uuid[]), dz_tc_answer(text, uuid, text), dz_tc_pass(text, text), dz_tc_award(text, uuid, text) to anon, authenticated;
+grant execute on function dz_tc_state(text), dz_tc_open(text), dz_tc_back(text, uuid[]), dz_tc_list(text, uuid, int), dz_tc_unlist(text, uuid), dz_tc_buy(text, uuid, int), dz_tc_cards(text, uuid), dz_tc_offer(text, uuid, uuid[], uuid[]), dz_tc_answer(text, uuid, text), dz_tc_pass(text, text), dz_tc_gift(text, text), dz_tc_award(text, uuid, text) to anon, authenticated;

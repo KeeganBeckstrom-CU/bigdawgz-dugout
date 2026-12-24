@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="paint" lang="en"><head><script>window.ZHASH=location.hash</script><script src="../assets/net.js"></script><meta name="bp-build" content="20261224172538"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html class="paint" lang="en"><head><script>window.ZHASH=location.hash</script><script src="../assets/net.js"></script><meta name="bp-build" content="20261224183313"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Basepaths</title><meta name="theme-color" content="#0C0F16">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100,500..700;1,100..125,700..800&family=Inter:wght@400;500;600;700&family=Bungee&family=Press+Start+2P&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -1941,7 +1941,7 @@ function econ(p){if(!p||p.tmp)return p;if(p.bank==null){p.bank=Math.max(0,p.coin
 function award(p,xp,msg){econ(p);const before=level(p.xp).i;p.act=p.act||{};p.act[today()]=(p.act[today()]||0)+1;p.xp+=xp;touch(p);
   let c=0;if(!p.tmp){const e=coinDay(p);if(msg==="Homework done!"||msg==="Film study!")c=xp;else if(msg==="Nice work!"){if(e.free<ECON.freeDrills){c=xp;e.free++}}else{if(e.games<ECON.freeGames){c=xp;e.games++}}p.bank=(p.bank||0)+c;e.coins+=c}
   let pack=false;if(!p.tmp&&msg==="Homework done!"){const t=today(),left=p.hw.filter(h=>!h.done&&(!h.on||h.on<=t));if(!left.length&&p.hw.some(h=>h.done===t)&&p.dayPack!==t){p.dayPack=t;p.freePacks=(p.freePacks||0)+1;pack=true}}
-  checkBadges(p);save();burst();toast((msg?msg+" ":"")+"+"+xp+" XP"+(c&&c<xp?" ("+c+" to spend)":""));if(pack)setTimeout(()=>toast("🎁 All of today's work is done! Free Rookie Pack in Cards"),1700);if(level(p.xp).i>before)setTimeout(()=>toast("⬆️ Level up: "+level(p.xp).n+"!"),pack?3400:1600)}
+  checkBadges(p);save();burst();toast((msg?msg+" ":"")+"+"+xp+" XP"+(c&&c<xp?" ("+c+" to spend)":""));if(pack)setTimeout(()=>toast("✅ All of today's work is done!"),1700);if(level(p.xp).i>before)setTimeout(()=>toast("⬆️ Level up: "+level(p.xp).n+"!"),pack?3400:1600)}
 function mergeInbox(p,items){let ch=false;p.got=p.got||{};const live={};econ(p);(items||[]).forEach(it=>{live[it.aid]=1;if(it.kind==="unhw"&&(it.keys||[]).length&&!it.all&&!it.done)unhwApply(p,it);if(p.got[it.aid])return;p.got[it.aid]=1;ch=true;
   if(it.kind==="shout")p.shouts.push({t:it.t,at:it.at,aid:it.aid});else if(it.kind==="unhw")unhwApply(p,it);else if(it.kind==="cheer"&&it.sp)spApply(p,it.sp,it.from);else if(it.kind==="cheer")p.shouts.push({t:it.t,at:it.at,aid:it.aid,from:it.from});
   else if(it.kind==="coins"){const n=Math.max(0,Math.min(5000,+it.n||0));p.xp+=n;if(!p.tmp)p.bank=(p.bank||0)+n;p.shouts.push({t:"⚡ +"+n+" XP · "+(it.t||"Coach bonus"),at:it.at||today(),aid:it.aid})}
