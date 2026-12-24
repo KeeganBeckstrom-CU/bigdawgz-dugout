@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Basepaths: team cards: photos, packs, binder, marketplace, trades
--- (Dec 20 and Dec 22, 2026)
+-- (Dec 20, 22 and 24, 2026)
 --
 -- Anyone on a team (coach, parent, player) uploads a photo of themselves
 -- (a parent can also do it for their own player). The phone cuts the person
@@ -24,6 +24,12 @@
 --    whoever held one gets its sell-back XP.
 --  * The coach's switches: team doc tc.pub (packs) and tc.mkt (market, on
 --    unless it is false). A coach can take down any listing.
+--
+-- Part 3 (Dec 24) is the season pass (assets/season-pass.js). A player moves one stop for finishing a day's
+-- homework; the stops are in his own save (doc.sp). Packs along the way are handed out here, once each:
+--  * The coach turns it on: team doc tc.sp = {on, start, goal}. A new start date is a new season.
+--  * A stop can't be claimed before the player could have reached it (6 a week at most).
+--  * Coach's Awards go out as inbox notes (kind 'spa') with a reason from a fixed list.
 --
 -- HOW TO RUN: Supabase > SQL Editor > paste all of this > Run.
 -- Run it AFTER basepaths-orgs.sql. Safe to run again.
@@ -132,6 +138,16 @@ create table if not exists dg_tc_log (                -- packs, sales, trades: p
 create index if not exists dg_tc_log_org on dg_tc_log(org_id, kind, id desc);
 create index if not exists dg_tc_log_pl on dg_tc_log(player_id, kind, id desc);
 
+create table if not exists dg_sp_claim (               -- season pass packs already handed out
+  org_id uuid not null references dg_orgs(id) on delete cascade,
+  player_id uuid not null references dg_players_all(id) on delete cascade,
+  season text not null, what text not null,         -- s6 = stop 6, m9 = a mystery pack at stop 9, t1 = the team reached first
+  at timestamptz not null default now(),
+  primary key (player_id, season, what)
+);
+alter table dg_sp_claim enable row level security;
+revoke all on dg_sp_claim from public, anon, authenticated;
+
 alter table dg_tc_own enable row level security;
 alter table dg_tc_mkt enable row level security;
 alter table dg_tc_offer enable row level security;
@@ -166,8 +182,11 @@ create or replace function dg_tc_worth(p_d text, p_par text) returns int languag
 -- one team's card moves happen one at a time, so two people can't buy the same card
 create or replace function dg_tc_lock() returns void language plpgsql as $$
 begin perform pg_advisory_xact_lock(hashtext('tc' || dg_org()::text)); end $$;
+create or replace function dg_sp() returns jsonb language sql stable security definer set search_path = public as $$
+  select case when doc->'tc'->'sp'->>'on' = 'true' and doc->'tc'->'sp'->>'start' ~ '^\d{4}-\d\d-\d\d$' then doc->'tc'->'sp' end from dg_team limit 1 $$;
+-- pub = packs can be bought with XP. The market can be open with that or with the season pass.
 create or replace function dg_tc_on(p_what text) returns boolean language sql stable security definer set search_path = public as $$
-  select coalesce((select case when p_what = 'pub' then (doc->'tc'->>'pub') = 'true' else (doc->'tc'->>'pub') = 'true' and coalesce(doc->'tc'->>'mkt', 'true') <> 'false' end from dg_team limit 1), false) $$;
+  select coalesce((select case when p_what = 'pub' then (doc->'tc'->>'pub') = 'true' else ((doc->'tc'->>'pub') = 'true' or dg_sp() is not null) and coalesce(doc->'tc'->>'mkt', 'true') <> 'false' end from dg_team limit 1), false) $$;
 
 -- XP a player really has: what his phone saved, plus card XP it hasn't picked up yet
 create or replace function dg_tc_bank(p_player uuid) returns int language sql stable security definer set search_path = public as $$
@@ -266,6 +285,10 @@ begin
       from (select * from dg_tc_offer x where x.org_id = dg_org() and (a.role = 'coach' or me in (x.from_player, x.to_player)) and (x.status = 'open' or x.at > now() - interval '7 days') order by x.at desc limit 40) t), '[]'::jsonb),
     'team', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'n', p.name, 'num', p.num, 'c', (select count(*) from dg_tc_own o where o.player_id = p.id)) order by p.name)
       from dg_players p where p.claimed_by is not null and not p.sample), '[]'::jsonb));
+  if dg_sp() is not null then
+    out := out || jsonb_build_object('sp', jsonb_build_object('team', dg_sp_team(dg_sp()), 'goal', dg_sp_goal(dg_sp()),
+      'had', coalesce((select jsonb_agg(what) from dg_sp_claim where player_id = me and season = dg_sp()->>'start'), '[]'::jsonb)));
+  end if;
   if me is not null then
     select count(*) into since from dg_tc_log where player_id = me and kind = 'pack' and id > coalesce((select max(id) from dg_tc_log where player_id = me and kind = 'pack' and hit), 0);
     out := out || jsonb_build_object('bank', dg_tc_bank(me), 'since', since,
@@ -275,17 +298,11 @@ begin
   return out;
 end $$;
 
--- open a team pack: 4 cards for 300 XP. The first one is free, and a case hit comes at least once in 10 packs.
-create or replace function dz_tc_open(p_tok text) returns jsonb language plpgsql security definer set search_path = public as $$
-declare pl dg_players; n_ph int; since int; free_ boolean; pay jsonb; got jsonb := '[]'::jsonb; i int; r numeric; k text; ds text[]; ph text; d_ text; par_ text; sn_ int; run_ int; o dg_tc_own; base_ boolean := false; hit_ boolean := false; seen text[] := '{}'; tries int;
+-- what comes out of a pack: 4 cards, and a case hit at least once in 10 packs
+create or replace function dg_tc_roll(pl dg_players, p_xp int) returns jsonb language plpgsql security definer set search_path = public as $$
+declare since int; got jsonb := '[]'::jsonb; i int; r numeric; k text; ds text[]; ph text; d_ text; par_ text; sn_ int; run_ int; o dg_tc_own; base_ boolean := false; hit_ boolean := false; seen text[] := '{}'; tries int;
 begin
-  pl := dg_duel_me(p_tok); perform dg_tc_lock();
-  if not dg_tc_on('pub') then raise exception 'packs_off'; end if;
-  select count(*) into n_ph from dg_tcard where org_id = dg_org();
-  if n_ph < 1 then raise exception 'no_cards'; end if;
-  if (select count(*) from dg_tc_log where player_id = pl.id and kind = 'pack' and at > now() - interval '1 day') >= 40 then raise exception 'slow_down'; end if;
-  free_ := not exists (select 1 from dg_tc_log where player_id = pl.id and kind = 'pack');
-  if not free_ and dg_tc_bank(pl.id) < 300 then raise exception 'not_enough'; end if;
+  if not exists (select 1 from dg_tcard where org_id = dg_org()) then raise exception 'no_cards'; end if;
   select count(*) into since from dg_tc_log where player_id = pl.id and kind = 'pack' and id > coalesce((select max(id) from dg_tc_log where player_id = pl.id and kind = 'pack' and hit), 0);
   for i in 1..4 loop
     r := random() * 100;
@@ -309,9 +326,67 @@ begin
     insert into dg_tc_own(org_id, player_id, d, photo, par, sn) values (dg_org(), pl.id, d_, ph, par_, sn_) returning * into o;
     got := got || dg_tc_j(o);
   end loop;
-  insert into dg_tc_log(org_id, kind, player_id, xp, hit) values (dg_org(), 'pack', pl.id, case when free_ then 0 else 300 end, hit_);
+  insert into dg_tc_log(org_id, kind, player_id, xp, hit) values (dg_org(), 'pack', pl.id, p_xp, hit_);
+  return got;
+end $$;
+
+-- buy a team pack for 300 XP. The first one is free.
+create or replace function dz_tc_open(p_tok text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare pl dg_players; free_ boolean; pay jsonb; got jsonb;
+begin
+  pl := dg_duel_me(p_tok); perform dg_tc_lock();
+  if not dg_tc_on('pub') then raise exception 'packs_off'; end if;
+  if (select count(*) from dg_tc_log where player_id = pl.id and kind = 'pack' and at > now() - interval '1 day') >= 40 then raise exception 'slow_down'; end if;
+  free_ := not exists (select 1 from dg_tc_log where player_id = pl.id and kind = 'pack');
+  if not free_ and dg_tc_bank(pl.id) < 300 then raise exception 'not_enough'; end if;
+  got := dg_tc_roll(pl, case when free_ then 0 else 300 end);
   if not free_ then pay := dg_tc_pay(pl.id, -300, ''); end if;
   return jsonb_build_object('cards', got, 'pay', pay);
+end $$;
+
+-- ---------------------------------------------------------------------
+-- Part 3: the season pass
+-- ---------------------------------------------------------------------
+-- how many stops a save shows for this season, but never more than a player could have earned by now
+create or replace function dg_sp_n(p_doc jsonb, p_sp jsonb) returns int language sql stable as $$
+  select case when p_sp is null or p_doc->'sp'->>'y' is distinct from p_sp->>'start' or jsonb_typeof(p_doc->'sp'->'n') <> 'number' then 0
+    else greatest(0, least(72, floor((p_doc->'sp'->>'n')::numeric)::int, 6 * (1 + greatest(0, (current_date + 1 - (p_sp->>'start')::date) / 7)))) end $$;
+create or replace function dg_sp_goal(p_sp jsonb) returns int language sql stable as $$
+  select greatest(1, case when jsonb_typeof(p_sp->'goal') = 'number' then least(5000, (p_sp->>'goal')::numeric)::int else 120 end) $$;
+create or replace function dg_sp_team(p_sp jsonb) returns int language sql stable security definer set search_path = public as $$
+  select coalesce(sum(dg_sp_n(doc, p_sp)), 0)::int from dg_players where not sample $$;
+
+-- a pack from the pass: s<stop>, m<stop> (mystery) or t<base> (the whole team got there)
+create or replace function dz_tc_pass(p_tok text, p_what text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare pl dg_players; sp jsonb; k int; got jsonb;
+begin
+  pl := dg_duel_me(p_tok); perform dg_tc_lock(); sp := dg_sp();
+  if sp is null then raise exception 'pass_off'; end if;
+  if p_what is null or p_what !~ '^[smt][0-9]{1,2}$' then raise exception 'bad_stop'; end if; k := substr(p_what, 2)::int;
+  if left(p_what, 1) = 't' then
+    if k not between 1 and 4 or dg_sp_team(sp) < dg_sp_goal(sp) * k then raise exception 'not_yet'; end if;
+  else
+    if k not between 1 and 72 or dg_sp_n(pl.doc, sp) < k then raise exception 'not_yet'; end if;
+    if left(p_what, 1) = 's' and (k - 1) % 18 not in (0, 5, 11, 17) then raise exception 'bad_stop'; end if;
+    if left(p_what, 1) = 'm' and ((k - 1) % 18 in (0, 2, 4, 5, 8, 11, 12, 14, 17)
+      or (select count(*) from dg_sp_claim where player_id = pl.id and season = sp->>'start' and what like 'm%' and (substr(what, 2)::int - 1) / 18 = (k - 1) / 18) >= 2) then raise exception 'bad_stop'; end if;
+  end if;
+  insert into dg_sp_claim(org_id, player_id, season, what) values (dg_org(), pl.id, sp->>'start', p_what) on conflict do nothing;
+  if not found then raise exception 'had_it'; end if;
+  got := dg_tc_roll(pl, 0);   -- if this fails (no cards yet), the claim is undone with it
+  return jsonb_build_object('cards', got);
+end $$;
+
+-- a coach gives one of his players an award card
+create or replace function dz_tc_award(p_tok text, p_player uuid, p_why text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare a dg_accounts; k text := 'spa-' || gen_random_uuid();
+begin
+  a := dg_me(p_tok); if a.role <> 'coach' or a.status <> 'active' then raise exception 'coach_only'; end if;
+  if not exists (select 1 from dg_players where id = p_player) then raise exception 'bad_player'; end if;
+  if p_why is null or p_why <> all (array['Hustle','Great teammate','Never quit','Big improvement','First to help','Brave try','Great question','Leader']) then raise exception 'bad_why'; end if;
+  if (select count(*) from dg_inbox i join dg_players p on p.id = i.player_id where i.item->>'kind' = 'spa' and i.at > now() - interval '1 day') >= 30 then raise exception 'slow_down'; end if;
+  insert into dg_inbox(aid, player_id, item) values (k, p_player, jsonb_build_object('kind', 'spa', 'why', p_why, 'at', current_date));
+  return jsonb_build_object('ok', true, 'aid', k);
 end $$;
 
 -- sell cards back for XP
@@ -433,5 +508,5 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
-revoke execute on function dg_tc_kind(text), dg_tc_designs(text), dg_tc_run(text), dg_tc_worth(text, text), dg_tc_lock(), dg_tc_on(text), dg_tc_bank(uuid), dg_tc_pay(uuid, int, text), dg_tc_free(uuid[]), dg_tc_name(uuid), dg_tc_j(dg_tc_own), dg_tc_photo_gone(text) from public, anon, authenticated;
-grant execute on function dz_tc_state(text), dz_tc_open(text), dz_tc_back(text, uuid[]), dz_tc_list(text, uuid, int), dz_tc_unlist(text, uuid), dz_tc_buy(text, uuid, int), dz_tc_cards(text, uuid), dz_tc_offer(text, uuid, uuid[], uuid[]), dz_tc_answer(text, uuid, text) to anon, authenticated;
+revoke execute on function dg_tc_kind(text), dg_tc_designs(text), dg_tc_run(text), dg_tc_worth(text, text), dg_tc_lock(), dg_tc_on(text), dg_tc_bank(uuid), dg_tc_pay(uuid, int, text), dg_tc_free(uuid[]), dg_tc_name(uuid), dg_tc_j(dg_tc_own), dg_tc_photo_gone(text), dg_tc_roll(dg_players, int), dg_sp(), dg_sp_n(jsonb, jsonb), dg_sp_goal(jsonb), dg_sp_team(jsonb) from public, anon, authenticated;
+grant execute on function dz_tc_state(text), dz_tc_open(text), dz_tc_back(text, uuid[]), dz_tc_list(text, uuid, int), dz_tc_unlist(text, uuid), dz_tc_buy(text, uuid, int), dz_tc_cards(text, uuid), dz_tc_offer(text, uuid, uuid[], uuid[]), dz_tc_answer(text, uuid, text), dz_tc_pass(text, text), dz_tc_award(text, uuid, text) to anon, authenticated;

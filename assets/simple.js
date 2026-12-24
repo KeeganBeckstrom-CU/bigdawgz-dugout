@@ -377,7 +377,7 @@
       var sd = S.scrDef && (S.scrDef.lim || S.scrDef.bed) ? (S.scrDef.lim ? S.scrDef.lim + ' min a day' : 'Bedtime set') : 'Set a starting limit';
       return title('Team management', '', E(S.team) + ' · ' + PL.length + ' player' + (PL.length === 1 ? '' : 's')) + moneyCards(true) +
         tiles('Players', [tile({ ic: 'team', t: 'Players and homework', s: 'Progress and who\u2019s active', go: 'ct:players' }), tile({ ic: 'team', t: 'Team requests', s: rq ? 'Waiting on you' : 'All caught up', go: 'zreq', tag: rq ? String(rq) : '', hot: !!rq }), tile({ img: 'binder', t: 'Roster and logins', s: 'Players and parents', go: 'ct:master' }), tile({ ic: 'team', t: 'Invite families', s: 'Link and QR code', a: '" data-zx="invite' })]) +
-        tiles('Schedule and families', [tile({ ic: 'cal', t: 'Attendance', s: 'Who can\u2019t make it', go: 'zatt' }), tile({ ic: 'book', t: 'Forms', s: nf ? nf + ' form' + (nf === 1 ? '' : 's') + ' sent' : 'Permission and more', go: 'zforms' }), tile({ ic: 'star', t: 'Team cards', s: 'Photos, packs and the market', go: 'zcards', wide: true })]) +
+        tiles('Schedule and families', [tile({ ic: 'cal', t: 'Attendance', s: 'Who can\u2019t make it', go: 'zatt' }), tile({ ic: 'book', t: 'Forms', s: nf ? nf + ' form' + (nf === 1 ? '' : 's') + ' sent' : 'Permission and more', go: 'zforms' }), tile({ ic: 'star', t: 'Team cards', s: 'Photos, season pass and awards', go: 'zcards', wide: true })]) +
         tiles('Team setup', [tile({ img: 'cat/star', t: 'Logo and colors', s: 'Your team\u2019s look', a: 'zlook' }), tile({ img: 'coin', t: 'Team Venmo', s: 'Where dues go', a: 'zlook:venmo' }), tile({ img: 'cat/arm', t: 'Throwing drills', s: S.throwOpen ? '\uD83D\uDD13 Players can see them' : '\uD83D\uDD12 Locked for players', a: 'tlock' }), tile({ img: 'cat/iq', t: 'Parent meetings', s: 'Private notes', go: 'ct:meet' })]) +
         tiles('Coaches and rules', [tile({ ic: 'team', t: 'Coaches and roles', s: 'Titles and access', go: 'zstaff' }), tile({ ic: 'gear', t: 'Team screen time', s: sd, go: 'zscrt' })]);
     }
@@ -839,6 +839,7 @@
       /* Dec 18 design: the team's own header (logo, name, colors) in place of the ballpark painting */
       m.prepend(el('<div class="sm-teamtop"><img src="' + E(safe(function () { return LOGO; }, IMG + 'team-logo.png')) + '" alt=""><span><b>' + E(safe(function () { return S.team; }, 'Your team')) + '</b></span></div>')); liveNow(m);
       var at = hero; [next, week, log, safeNote].forEach(function (x) { if (x && at) { at.after(x); at = x; } });
+      if (window.zPass && zPass.on() && hero) hero.after(el('<div class="sm-list sp-row">' + row({ ic: 'star', t: 'Season pass', s: zPass.line(), go: 'zcards' }) + '</div>'));
       var me0 = me(), none = me0 && !(me0.hw || []).some(function (h) { return !h.done; });
       if (none && hero) hero.after(el('<div class="sm-two" style="margin:12px 0"><a class="sm-big" href="' + ROOT + 'bullpen/"><img src="' + IMG + 'bats.png" alt="">Pick a drill</a><a class="sm-big alt" href="' + ROOT + 'play/"><img src="' + IMG + 'ball.png" alt="">Play a game</a></div>'));
     }
@@ -850,7 +851,7 @@
         row({ img: 'coin', t: 'My XP', s: 'Level and how to earn more', go: 'xp' }),
         row({ img: 'trophy', t: 'My high scores', go: 'x:hsp' }),
         row({ img: 'scoreboard', t: 'Team schedule', go: 'sched' }),
-        row({ ic: 'bell', t: 'Notifications', s: 'Homework, announcements and schedule', go: 'znotif' }), row({ ic: 'star', t: 'Team cards', s: (function () { var n = safe(function () { return zCardShop.badge(); }, 0); return n ? n + ' trade offer' + (n === 1 ? '' : 's') + ' waiting' : 'Packs, binder, market and trades'; })(), go: 'zcards' })].join('') + '</div>');
+        row({ ic: 'bell', t: 'Notifications', s: 'Homework, announcements and schedule', go: 'znotif' }), row({ ic: 'star', t: 'Team cards', s: (function () { var n = safe(function () { return zCardShop.badge(); }, 0); return n ? n + ' trade offer' + (n === 1 ? '' : 's') + ' waiting' : (window.zPass && zPass.on() ? 'Season pass and your cards' : 'Your cards, made from your photos'); })(), go: 'zcards' })].join('') + '</div>');
       var hs = $1('[data-sm="x:hsp"]', L); if (hs) { hs.removeAttribute('data-sm'); hs.dataset.a = 'hsp:me'; }
       if (q) q.replaceWith(L); else m.append(L);
       var b = $$(':scope > .zboard', m); if (b[1]) { var f = fold('skills', 'My skills', [b[1]]); if (b[0]) b[0].after(f); }
