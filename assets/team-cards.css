@@ -2,18 +2,18 @@
    card, the tap-to-see-big view and the page. Sizes on a card are in cqw so it works at any width. */
 .tcd{position:relative;width:100%;container-type:inline-size;user-select:none;-webkit-user-select:none}
 .tcd .t-cf{position:relative;width:100%;aspect-ratio:5/7}
-.tcd .t-art,.tcd canvas{display:block;width:100%;height:100%;object-fit:contain;border-radius:4cqw;filter:drop-shadow(0 2cqw 3cqw rgba(0,0,0,.5));-webkit-touch-callout:none}
+.tcd .t-art,.tcd canvas{display:block;width:100%;height:100%;object-fit:contain;border-radius:1cqw;filter:drop-shadow(0 2cqw 3cqw rgba(0,0,0,.5));-webkit-touch-callout:none}
 .tcd.die .t-art{border-radius:0}
 .tcd .t-art:not([src]){visibility:hidden}
-.tcd .t-cf:has(.t-art:not([src])){border-radius:4cqw;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04))}
-.tcd .t-foil{position:absolute;inset:0;border-radius:4cqw;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.1) 47%,transparent 58%)}
+.tcd .t-cf:has(.t-art:not([src])){border-radius:1cqw;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04))}
+.tcd .t-foil{position:absolute;inset:0;border-radius:1cqw;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.1) 47%,transparent 58%)}
 .tcd.k-S .t-foil{background:linear-gradient(115deg,transparent 22%,rgba(255,120,200,.12) 36%,rgba(120,220,255,.16) 46%,rgba(255,255,255,.18) 51%,rgba(170,255,190,.1) 58%,transparent 78%)}
 .tcd.k-L .t-foil{background:linear-gradient(115deg,transparent 10%,rgba(255,210,90,.16) 32%,rgba(255,255,255,.24) 48%,rgba(255,150,220,.16) 60%,transparent 86%)}
 /* parallels: the color glows around whatever shape the card is */
 .tcd.par .t-art{filter:drop-shadow(0 0 1cqw var(--pc)) drop-shadow(0 0 3cqw var(--pc))}
 .tcd.par .t-foil{background:linear-gradient(115deg,transparent 18%,color-mix(in srgb,var(--pc) 24%,transparent) 40%,rgba(255,255,255,.2) 50%,color-mix(in srgb,var(--pc) 18%,transparent) 60%,transparent 80%)}
 .tcd .t-chip{position:absolute;left:50%;bottom:0;transform:translate(-50%,45%);white-space:nowrap;background:#0d0b14;color:#fff;border:1.5px solid var(--pc);border-radius:6px;padding:3px 8px;font:700 max(11px,4.4cqw)/1.2 Inter,system-ui,sans-serif}
-.tcd.lock .t-cf{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;border-radius:4cqw;border:1.5px dashed rgba(255,255,255,.28);background:rgba(0,0,0,.28);color:#fff;text-align:center;padding:4cqw;box-sizing:border-box}
+.tcd.lock .t-cf{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;border-radius:1cqw;border:1.5px dashed rgba(255,255,255,.28);background:rgba(0,0,0,.28);color:#fff;text-align:center;padding:4cqw;box-sizing:border-box}
 .tcd.lock b{font:800 30cqw/1 Impact,'Arial Narrow',sans-serif;opacity:.35}.tcd.lock span{font-weight:700;font-size:max(12px,9cqw);line-height:1.15}.tcd.lock small{font-size:max(11px,7cqw);opacity:.8}
 .tcd.drag{cursor:grab;touch-action:none}
 .tc-tap{display:block;width:100%;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:12px}

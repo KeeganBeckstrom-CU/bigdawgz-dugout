@@ -42,7 +42,7 @@
     return rpc('dz_tcard_list', { p_tok: TOK }).then(function (r) { LST = (r && r.ph) || []; keepList(); draw(); },
       function (e) { if (/dz_tcard_list|PGRST202|schema cache|Could not find/i.test(String(e && e.message))) off = true; draw(); });
   }
-  function meta(ph) { var m = {}; ['n', 'k', 'num', 'pos', 'x', 'y', 'z', 'q'].forEach(function (k) { if (ph[k] != null && ph[k] !== '') m[k] = ph[k]; }); return m; }
+  function meta(ph) { var m = {}; ['n', 'k', 'num', 'pos', 'x', 'y', 'z', 'q', 'b'].forEach(function (k) { if (ph[k] != null && ph[k] !== '') m[k] = ph[k]; }); return m; }
   function push(ph, img) { return net() ? rpc('dz_tcard_put', { p_tok: TOK, p_id: ph.id, p_who: ph.who, p_meta: meta(ph), p_img: img || null }) : Promise.resolve(); }
   function person(ph) {
     if (/^p:/.test(ph.who || '')) { var p = (S.players || []).filter(function (x) { return String(x.id) === ph.who.slice(2); })[0]; return p ? { n: p.n, num: p.num ? String(p.num) : '', pos: p.pos || '' } : ph.w && ph.w.n ? { n: ph.w.n, num: ph.w.num ? String(ph.w.num) : '', pos: ph.w.pos || '' } : ph.n ? { n: ph.n, num: '', pos: '' } : null; }
@@ -113,7 +113,7 @@
     var c = BY[id]; if (!c) return Promise.resolve(''); if (ART[artKey(c, big)]) return Promise.resolve(ART[artKey(c, big)]);
     return chain = chain.then(function () { return have(c.ph.id); }).then(function (ok) { return ok ? Promise.all([CardArt.ready(), look(), person_(c.ph.id)]) : null; }).then(function (r) {
       if (!r || !r[2]) return ''; var k = artKey(c, big); if (ART[k]) return ART[k];
-      var cv = CardArt.render(c.d, CardArt.photo(c.ph.id, r[2]), info(c), r[1], big ? 1.6 : 1);
+      var cv = CardArt.render(c.d, CardArt.photo(c.ph.id, r[2], c.ph.b), info(c), r[1], big ? 1.6 : 1);
       return new Promise(function (res) { cv.toBlob(function (bl) { if (bl) keepArt(k, URL.createObjectURL(bl)); cv.width = cv.height = 1; setTimeout(function () { res(ART[k] || ''); }, 0); }, 'image/webp', 0.92); });
     }).catch(function () { return ''; });
   }
@@ -167,6 +167,15 @@
     I.forEach(function (g) { var gg = new Float32Array(N), ga = new Float32Array(N), i; for (i = 0; i < N; i++) { gg[i] = g[i] * g[i]; ga[i] = g[i] * al[i]; } var mg = blur1(g, w, h, r), mgg = blur1(gg, w, h, r), mga = blur1(ga, w, h, r), A = new Float32Array(N), B = new Float32Array(N), W_ = new Float32Array(N); for (i = 0; i < N; i++) { var v = mgg[i] - mg[i] * mg[i], c = mga[i] - mg[i] * ma[i]; A[i] = c / (v + .0015); B[i] = ma[i] - A[i] * mg[i]; W_[i] = Math.abs(c) + 1e-5; } A = blur1(A, w, h, r); B = blur1(B, w, h, r); W_ = blur1(W_, w, h, r); for (i = 0; i < N; i++) { best[i] += (A[i] * g[i] + B[i]) * W_[i]; cnt[i] += W_[i]; } });
     for (var i = 0; i < N; i++) { var q = best[i] / cnt[i], c = al[i]; out[i] = c > .93 ? 1 : c < .07 ? 0 : Math.max(0, Math.min(1, q * .6 + c * .4)); } return out;
   }
+  /* the ballpark behind him, for the cards' out-of-focus backgrounds: 20 x 28 average colors with the person left out.
+     That is far too little to show a face or a place, so nobody else in the photo is saved. */
+  var B6 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  function around1(src, al, w, h, cx) {
+    var d = src.getContext('2d').getImageData(0, 0, w, h).data, cw = Math.min(w, h * 5 / 7), ch = Math.min(h, cw * 7 / 5), X0 = Math.max(0, Math.min(w - cw, cx - cw / 2)), Y0 = (h - ch) / 2, near = blur1(al, w, h, Math.max(4, Math.round(w / 60))), G = [], i, j;
+    for (j = 0; j < 28; j++) for (i = 0; i < 20; i++) { var q = [0, 0, 0, 0]; for (var y = Y0 + j * ch / 28 | 0; y < Y0 + (j + 1) * ch / 28 && y < h; y += 2) for (var x = X0 + i * cw / 20 | 0; x < X0 + (i + 1) * cw / 20 && x < w; x += 2) { var k = y * w + x, wt = Math.max(0, 1 - near[k] * 4); if (!wt) continue; for (var c = 0; c < 3; c++) q[c] += d[k * 4 + c] * wt; q[3] += wt; } G.push(q[3] > 2 ? [q[0] / q[3], q[1] / q[3], q[2] / q[3]] : null); }
+    if (!G.some(Boolean)) return ''; for (var n = 0; n < 48 && G.some(function (g) { return !g; }); n++) G = G.map(function (g, m) { if (g) return g; var s = [0, 0, 0, 0]; [[-1, 0, 2], [1, 0, 2], [0, -1, 1], [0, 1, 1]].forEach(function (o) { var a = m % 20 + o[0], b = (m / 20 | 0) + o[1], z = a >= 0 && a < 20 && b >= 0 && b < 28 && G[b * 20 + a]; if (z) { for (var c = 0; c < 3; c++) s[c] += z[c] * o[2]; s[3] += o[2]; } }); return s[3] ? [s[0] / s[3], s[1] / s[3], s[2] / s[3]] : null; });
+    return G.map(function (g) { return g.map(function (v) { return B6[Math.max(0, Math.min(63, Math.round(v / 255 * 63)))]; }).join(''); }).join('');
+  }
   async function cutout(file) {
     var im = await loadImg(file), k = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
     var src = document.createElement('canvas'); src.width = w; src.height = h; src.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, w, h); URL.revokeObjectURL(im.src);
@@ -184,7 +193,7 @@
     var i, iv = new Float32Array(w * h); for (i = 0; i < iv.length; i++) iv[i] = 1 - Math.max(0, Math.min(1, (al[i] - .3) / .5)); iv = onlyPerson(iv, w, h); for (i = 0; i < iv.length; i++) if (iv[i] === 1) al[i] = 0;
     var full = document.createElement('canvas'); full.width = w; full.height = h; var fx = full.getContext('2d'), id = src.getContext('2d').getImageData(0, 0, w, h), x0 = w, y0 = h, x1 = 0, y1 = 0;
     for (i = 0; i < iv.length; i++) { v = Math.max(0, Math.min(1, (al[i] - .5) / .34)); id.data[i * 4 + 3] = v * 255; if (v > .5) { x = i % w; y = (i / w) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
-    if (x1 <= x0) throw new Error('noperson'); fx.putImageData(id, 0, 0);
+    if (x1 <= x0) throw new Error('noperson'); fx.putImageData(id, 0, 0); cutout.bg = around1(src, al, w, h, (x0 + x1) / 2);
     var pad = Math.round(w * .008), bx = Math.max(0, x0 - pad), by = Math.max(0, y0 - pad), bw = Math.min(w, x1 + 1 + pad) - bx, bh = Math.min(h, y1 + 1 + (y1 >= h - 3 ? 0 : pad)) - by;
     for (var max = 960; max >= 320; max -= 80) {
       var q = Math.min(1, max / Math.max(bw, bh)), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(bw * q)); o.height = Math.max(1, Math.round(bh * q));
@@ -195,10 +204,10 @@
     throw new Error('big');
   }
   var V = { edit: '', busy: '', rm: '', note: '', who: '', ed: 0 };
-  function addCut(who, img, by) {
+  function addCut(who, img, by, bg) {
     var P = people().filter(function (x) { return x.who === who; })[0] || { who: who, n: '' }, id = rid(), ph = { id: id, who: who, by: by || myId(), x: 0, y: 0, z: 1 };
     if (/^u:/.test(who)) { ph.n = P.n || myName(); ph.k = P.k || role(); }
-    MEM[id] = img; idbPut(id, img); phs().push(ph); keepList();
+    if (bg) ph.b = bg; MEM[id] = img; idbPut(id, img); phs().push(ph); keepList();
     return push(ph, img).catch(function (e) {
       var m = String(e && e.message);
       if (/dz_tcard_put|PGRST202|schema cache|Could not find/i.test(m)) V.note = 'Team cards aren\u2019t switched on in the team database yet, so this photo is only on this phone for now.';
@@ -211,7 +220,7 @@
     for (var i = 0; i < files.length; i++) {
       if (phs().filter(function (p) { return p.who === who; }).length >= 4) { V.note = 'That\u2019s the most photos one person can have (4). Remove one first.'; break; }
       V.busy = (files.length > 1 ? 'Photo ' + (i + 1) + ' of ' + files.length + ': c' : 'C') + 'utting you out of the photo\u2026' + (segP ? '' : ' The first one takes a little longer.'); draw();
-      try { var img = await cutout(files[i]); await addCut(who, img); ok++; }
+      try { var img = await cutout(files[i]); await addCut(who, img, '', cutout.bg); ok++; }
       catch (e) { V.note = e && e.message === 'noperson' ? 'Couldn\u2019t find a person in that photo. Try one where you\u2019re closer and easy to see.' : e && e.message === 'bad' ? 'Couldn\u2019t open that photo.' : 'The cut-out tool didn\u2019t load. Check your connection and try again.'; }
     }
     V.busy = ''; if (ok) toast((ok === 1 ? 'Your ' : '') + ok * NC + ' cards are ready'); draw();
@@ -304,7 +313,7 @@
   var liveT = 0;
   function live() { if (liveT) return; liveT = requestAnimationFrame(function () { liveT = 0; var ph = V.edit && cur(), cv = $('#tc-cv'); if (!ph || !cv) return; var c = cardsOf(ph)[V.ed || 0];
     if (!MEM[ph.id]) { ask(ph.id); setTimeout(live, 400); return; }
-    Promise.all([CardArt.ready(), look(), person_(ph.id)]).then(function (r) { if (!r[2] || !cv.isConnected) return; var k = CardArt.render(c.d, CardArt.photo(ph.id, r[2]), info(c), r[1], 1); cv.width = k.width; cv.height = k.height; cv.getContext('2d').drawImage(k, 0, 0); cv.dataset.ok = '1'; }); }); }
+    Promise.all([CardArt.ready(), look(), person_(ph.id)]).then(function (r) { if (!r[2] || !cv.isConnected) return; var k = CardArt.render(c.d, CardArt.photo(ph.id, r[2], ph.b), info(c), r[1], 1); cv.width = k.width; cv.height = k.height; cv.getContext('2d').drawImage(k, 0, 0); cv.dataset.ok = '1'; }); }); }
   document.addEventListener('input', function (e) {
     var t = e.target, ph = V.edit && cur(); if (!ph || !t) return;
     if (t.id === 'tc-z') ph.z = +t.value; else if (t.id === 'tc-n') ph.n = t.value; else if (t.id === 'tc-p') ph.pos = t.value; else if (t.id === 'tc-u') ph.num = t.value.replace(/\D/g, ''); else return;
