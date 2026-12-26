@@ -13,7 +13,10 @@
   run();
   function run() {
   var T = js('dugout12u-v3') || {};
-  if (T.who === 'parent' && /\/app\//.test(location.pathname)) return;   /* Dec 18: parents keep their own look in the team app, but get team colors on Play, Film Room and the other pages */
+  if (T.who === 'parent' && /\/app\//.test(location.pathname)) {   /* their own look, but in the team's two colors, never a default blue */
+    var pl = js('bp-last') || {}, pc = pl.org ? js('bp-brand-' + pl.org) : null, pb = (pc && pc.b) || {}, pd = pb.preset === 'bigdawgz' || (!pc && /big\s*dawgz/i.test(T.team || ''));
+    H.style.setProperty('--tp', pd ? '#6A3BD6' : hex(pb.primary) || '#2F6FD6'); H.style.setProperty('--ta', pd ? '#FFC93D' : hex(pb.accent) || '#FF8A3D'); return;
+  }   /* Dec 18: parents keep their own look in the team app, but get team colors on Play, Film Room and the other pages */
   var q = new URLSearchParams(location.search);
   var last = js('bp-last') || {}, c = last.org ? js('bp-brand-' + last.org) : null, b = (c && c.b) || {};
   var name = q.get('tn') || T.team || '';
