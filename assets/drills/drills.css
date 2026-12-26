@@ -18,7 +18,7 @@ i.em{display:grid;place-items:center;font-style:normal;font-size:26px;filter:non
 
 /* search, categories, chips */
 .search{display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;margin:0 0 12px;border-radius:999px;background:rgba(40,20,8,.45);box-shadow:inset 0 2px 4px rgba(0,0,0,.35);color:#ffe3a8}
-.search input{flex:1;min-width:0;height:100%;border:0;background:none;color:#fff4dc;font:500 16px Fredoka,system-ui,sans-serif;outline:none}
+.search input{flex:1;min-width:0;height:100%;border:0;background:none;color:#fff4dc;font:500 16px Archivo,system-ui,sans-serif;outline:none}
 .search input::placeholder{color:#d9b98a}
 .cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .cat{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 9px;border-radius:16px;background:linear-gradient(180deg,#8a5530,#6b3f1e);box-shadow:inset 0 0 0 2px #a8703f,inset 0 0 0 4px #5a3418,0 4px 10px rgba(40,20,8,.3);text-align:center}
@@ -198,4 +198,4 @@ i.em{display:grid;place-items:center;font-style:normal;font-size:26px;filter:non
 .fmtx small{font-weight:600;font-size:11.5px;color:#ffe27a;text-transform:uppercase;letter-spacing:.04em}
 .fmtx b{font-weight:700;font-size:15px}
 .fmtx em{font-style:normal;font-weight:500;font-size:12.5px;color:#f3d9ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fmas{flex:none;display:grid;place-items:center;padding:0 14px;border-radius:16px;text-decoration:none;background:linear-gradient(180deg,#ffd35a,#e8a21c);color:#4a2a14;font:700 14px Fredoka,sans-serif;box-shadow:0 3px 0 #a86a10}
+.fmas{flex:none;display:grid;place-items:center;padding:0 14px;border-radius:16px;text-decoration:none;background:linear-gradient(180deg,#ffd35a,#e8a21c);color:#4a2a14;font:700 14px Archivo,sans-serif;box-shadow:0 3px 0 #a86a10}

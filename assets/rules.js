@@ -47,7 +47,7 @@
       (all ? '' : '<a href="' + root + 'app/#go=home">Homework</a><a href="' + root + 'bullpen/">Drills</a>') +
       '<small>' + (b ? 'Your parent set app bedtime.' : 'Your parent set a daily limit. Ask them if you need more time.') + '</small></div>';
     var st = document.createElement('style');
-    st.textContent = '#zlimit{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px 24px 110px;background:rgba(20,10,30,.93);color:#fff;text-align:center;font:500 16px/1.45 Fredoka,system-ui,sans-serif}#zlimit div{max-width:320px;display:grid;gap:12px}#zlimit span{font-size:54px}#zlimit h2{margin:0;font-size:26px}#zlimit p{margin:0}#zlimit a{display:block;padding:14px;border-radius:16px;background:#ffd35a;color:#3a1d06;font-weight:700;text-decoration:none}#zlimit small{opacity:.8;font-size:13.5px}';
+    st.textContent = '#zlimit{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px 24px 110px;background:rgba(20,10,30,.93);color:#fff;text-align:center;font:500 16px/1.45 Archivo,system-ui,sans-serif}#zlimit div{max-width:320px;display:grid;gap:12px}#zlimit span{font-size:54px}#zlimit h2{margin:0;font-size:26px}#zlimit p{margin:0}#zlimit a{display:block;padding:14px;border-radius:16px;background:#ffd35a;color:#3a1d06;font-weight:700;text-decoration:none}#zlimit small{opacity:.8;font-size:13.5px}';
     document.head.appendChild(st); document.body.appendChild(d);
   }
   function choosing() { return !game || !!document.querySelector('[data-a^="lv:"]'); }   /* never cut a game off in the middle */

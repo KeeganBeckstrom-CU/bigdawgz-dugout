@@ -2,7 +2,7 @@
 html.simple nav.nav,html.simple #pnav,html.simple .znav,html.simple .navpark{display:none!important}
 html.simple body{padding-bottom:0}
 html.simple #app>main,html.simple #app.app,html.simple body>.app,html.simple .shell{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)!important}
-#zbar{--b1:color-mix(in srgb,var(--tp,#24406E) 62%,#0d0a16);--bi:rgba(255,255,255,.74);--ba:var(--ta,#FFC93D);position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;pointer-events:none;font-family:Fredoka,Inter,system-ui,sans-serif}
+#zbar{--b1:color-mix(in srgb,var(--tp,#24406E) 62%,#0d0a16);--bi:rgba(255,255,255,.74);--ba:var(--ta,#FFC93D);position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;pointer-events:none;font-family:Archivo,Inter,system-ui,sans-serif}
 #zbar>div{pointer-events:auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%;max-width:464px;padding:6px;border-radius:24px;background:var(--b1);border:1.5px solid color-mix(in srgb,var(--ba) 45%,transparent);box-shadow:0 10px 26px rgba(5,2,14,.5)}
 #zbar a{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:54px;border-radius:18px;color:var(--bi);text-decoration:none;-webkit-tap-highlight-color:transparent}
 #zbar a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -39,7 +39,7 @@ html.simple.sm-coins .bwxprow{display:flex!important}
 .sm-row small{display:block;margin-top:2px;font-size:13.5px;line-height:1.35;opacity:.85}
 .sm-row em{flex:none;font-style:normal;font-weight:700;font-size:14px;color:var(--ta,#FFC93D)}
 .sm-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sm-big{display:grid;justify-items:center;align-content:center;gap:8px;min-height:104px;padding:14px 10px;border-radius:22px;border:0;background:var(--ta,#FFC93D);color:#22143f;font:700 16px/1.2 Fredoka,system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.sm-big{display:grid;justify-items:center;align-content:center;gap:8px;min-height:104px;padding:14px 10px;border-radius:22px;border:0;background:var(--ta,#FFC93D);color:#22143f;font:700 16px/1.2 Archivo,system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
 .sm-big.alt{background:color-mix(in srgb,var(--tp,#24406E) 72%,#120c20);color:#fff;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ta,#FFC93D) 45%,transparent)}
 .sm-big img{width:42px;height:42px;object-fit:contain}
 .sm-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -47,7 +47,7 @@ html.simple.sm-coins .bwxprow{display:flex!important}
 .sm-tiles b{display:block;font-size:24px;line-height:1.1;color:var(--ta,#FFC93D)}
 .sm-tiles small{display:block;margin-top:4px;font-size:13px;line-height:1.25}
 .sm-chips{display:flex;gap:8px;margin:0 0 14px}
-.sm-chips button,.sm-chips a{flex:1;min-height:44px;display:grid;place-items:center;padding:0 10px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--ta,#FFC93D) 35%,transparent);background:color-mix(in srgb,var(--tp,#24406E) 45%,#120c20);color:#fff;font:600 15px/1.1 Fredoka,Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.sm-chips button,.sm-chips a{flex:1;min-height:44px;display:grid;place-items:center;padding:0 10px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--ta,#FFC93D) 35%,transparent);background:color-mix(in srgb,var(--tp,#24406E) 45%,#120c20);color:#fff;font:600 15px/1.1 Archivo,Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .sm-chips .on{background:var(--ta,#FFC93D);border-color:var(--ta,#FFC93D);color:#22143f}
 .sm-fold{border-radius:18px;border:1.5px solid color-mix(in srgb,var(--ta,#FFC93D) 28%,transparent);background:color-mix(in srgb,var(--tp,#24406E) 40%,#120c20);margin:10px 0;color:#fff}
 .sm-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;padding:8px 16px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
@@ -76,11 +76,11 @@ html.simple .top .cv{display:none!important}
 
 /* Video review: one at a time */
 .sm-one{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
-.sm-one button{display:grid;place-items:center;text-align:center;min-width:104px;min-height:46px;border-radius:14px;border:0;background:var(--ta,#FFC93D);color:#22143f;font:700 15px Fredoka,system-ui,sans-serif;cursor:pointer}
+.sm-one button{display:grid;place-items:center;text-align:center;min-width:104px;min-height:46px;border-radius:14px;border:0;background:var(--ta,#FFC93D);color:#22143f;font:700 15px Archivo,system-ui,sans-serif;cursor:pointer}
 .sm-one button:disabled{opacity:.4}
 /* Locker: readable labels */
 html.simple .sm-lock :is(small,span,em,i,b){font-size:max(12px,1em)}
-.sm-more{display:block;width:100%;min-height:50px;margin:12px 0;border-radius:16px;border:0;background:var(--ta,#FFC93D);color:#22143f;font:700 16px Fredoka,system-ui,sans-serif;cursor:pointer}
+.sm-more{display:block;width:100%;min-height:50px;margin:12px 0;border-radius:16px;border:0;background:var(--ta,#FFC93D);color:#22143f;font:700 16px Archivo,system-ui,sans-serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.sm-row:active{transform:none}.sm-fold>summary::after{transition:none}}
 
 /* Play in the team's colors */
@@ -219,7 +219,7 @@ html.simple .sm-bell:focus-visible{outline:3px solid var(--ta,#ffd35a);outline-o
 .sm-mcards{display:grid;gap:10px;margin:0 0 8px}
 .sm-mcard{display:flex;align-items:center;gap:14px;min-height:78px;padding:14px 16px;border-radius:20px;border:1.5px solid var(--ta,#FFC93D);background:color-mix(in srgb,var(--tp,#24406E) 62%,#120c20);color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .sm-mcard img{flex:none;width:46px;height:46px;object-fit:contain}
-.sm-mcard span{min-width:0}.sm-mcard b{display:block;font:700 18px/1.2 Fredoka,system-ui,sans-serif}.sm-mcard small{display:block;margin-top:3px;font-size:13.5px;line-height:1.35;color:rgba(255,255,255,.75)}
+.sm-mcard span{min-width:0}.sm-mcard b{display:block;font:700 18px/1.2 Archivo,system-ui,sans-serif}.sm-mcard small{display:block;margin-top:3px;font-size:13.5px;line-height:1.35;color:rgba(255,255,255,.75)}
 body.pv .sm-mcard{background:var(--pvs,#171522);font-family:Inter,system-ui,sans-serif}
 /* long tab names in the bottom bar wrap to two short lines */
 #zbar a b{text-align:center}
@@ -270,7 +270,7 @@ body.pv .sm-card{background:var(--pvs,#171522);font-family:Inter,system-ui,sans-
 .sm-ti{display:grid;place-items:center;width:44px;height:44px;margin-bottom:auto;border-radius:14px;background:color-mix(in srgb,var(--ta,#FFC93D) 16%,transparent);color:var(--ta,#FFC93D)}
 .sm-ti svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sm-ti img{width:34px;height:34px;object-fit:contain}
-.sm-tile b{display:block;margin-top:10px;font:700 16px/1.2 Fredoka,system-ui,sans-serif}
+.sm-tile b{display:block;margin-top:10px;font:700 16px/1.2 Archivo,system-ui,sans-serif}
 .sm-tile small{display:block;font-size:12.5px;line-height:1.3;color:rgba(255,255,255,.7)}
 .sm-tile em{position:absolute;top:12px;right:12px;min-width:26px;height:26px;padding:0 8px;display:grid;place-items:center;border-radius:99px;background:var(--ta,#FFC93D);color:#22143f;font:700 13px/1 Inter,system-ui,sans-serif;font-style:normal}
 .sm-tile.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:12px}
@@ -298,7 +298,7 @@ body.pv .sm-tile{background:var(--pvs,#171522);font-family:Inter,system-ui,sans-
 /* Dec 20: Tournaments */
 .sm-tourn{margin-top:18px}
 .sm-tempty{display:grid;justify-items:center;gap:4px;padding:16px 14px 18px;border-radius:20px;border:1.5px dashed rgba(255,211,90,.45);background:rgba(0,0,0,.22);text-align:center}
-.sm-tempty b{font:700 20px Fredoka,system-ui,sans-serif;color:#FFD35A}
+.sm-tempty b{font:700 20px Archivo,system-ui,sans-serif;color:#FFD35A}
 .sm-tempty small{font-size:13.5px;color:rgba(255,255,255,.75);max-width:280px}
 .sm-wall{width:220px;max-width:100%;height:auto}
 .sm-wall-b{animation:smbrick 2.4s ease-in-out infinite}

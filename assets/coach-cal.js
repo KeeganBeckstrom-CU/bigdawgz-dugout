@@ -181,7 +181,7 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
     return '<h2 class="zh2">Season setup</h2>' +
       /* Dec 17: no Development plan */
       row('places', 'scoreboard.png', 'Saved places', c.places.length ? c.places.slice(0, 3).map(function (p) { return E(p.n); }).join(' · ') + (c.places.length > 3 ? ' +' + (c.places.length - 3) : '') : 'Fields and facilities you use for practices and games') +
-      (P ? row('hist', 'museum-icon.png', 'History lessons', P.trip ? 'Lessons ' + P.days.map(function (d) { return DN[d - 1]; }).join(', ') + ' · Cooperstown ' + short(P.trip) : 'Set the Cooperstown date') : '');
+      (P ? row('hist', 'museum-icon.png', 'History lessons', P.trip ? 'Lessons ' + P.days.map(function (d) { return DN[d - 1]; }).join(', ') + ' · Cooperstown ' + short(P.trip) : 'All open any time. Plan two a week if you like') : '');
   }
 
   /* open today's Homework tab with these already picked (used by the Film Room's Assign button) */
@@ -500,12 +500,12 @@ try { window._zFresh = typeof S !== 'undefined' && S && !S.zSeed2; } catch (e) {
   /* ---------- history lessons ---------- */
   function histSheet() {
     var P = BPH.plan(), d = CC.hd || (CC.hd = { start: P.start, trip: P.trip, days: P.days.slice(), quiz: P.quiz });
-    if (!canEdit()) return '<header class="zc-hd"><small>Road to Cooperstown</small><h2>History lessons</h2></header><p class="zc-sub">Lessons ' + P.days.map(function (x) { return DN[x - 1]; }).join(', ') + ' · quiz ' + DN[P.quiz - 1] + (P.trip ? ' · through ' + long(P.trip) : '') + '</p>';
-    return '<header class="zc-hd"><small>Road to Cooperstown</small><h2>History lessons</h2></header><div class="zc-card">' +
-      '<div class="zc-two">' + fld('Lessons start', '<input type="date" data-zl="start" value="' + E(d.start) + '">') + fld('Cooperstown', '<input type="date" data-zl="trip" value="' + E(d.trip) + '">') + '</div>' +
+    if (!canEdit()) return '<header class="zc-hd"><small>Baseball history</small><h2>History lessons</h2></header><p class="zc-sub">Lessons ' + P.days.map(function (x) { return DN[x - 1]; }).join(', ') + ' · quiz ' + DN[P.quiz - 1] + (P.trip ? ' · through ' + long(P.trip) : '') + '</p>';
+    return '<header class="zc-hd"><small>Baseball history</small><h2>History lessons</h2></header><div class="zc-card">' +
+      '<div class="zc-two">' + fld('Lessons start', '<input type="date" data-zl="start" value="' + E(d.start) + '">') + fld('Last day', '<input type="date" data-zl="trip" value="' + E(d.trip) + '">') + '</div>' +
       '<small class="zc-lbl">Lesson days (pick 2)</small><div class="zc-seg w7">' + DN.map(function (n, i) { return '<button class="' + (d.days.indexOf(i + 1) >= 0 ? 'on' : '') + '" data-zc="ld:' + (i + 1) + '">' + n + '</button>'; }).join('') + '</div>' +
       '<small class="zc-lbl">Quiz day</small><div class="zc-seg w7">' + DN.map(function (n, i) { return '<button class="' + (d.quiz === i + 1 ? 'on' : '') + '" data-zc="lq:' + (i + 1) + '">' + n + '</button>'; }).join('') + '</div>' +
-      '<p class="zc-sub">2 lessons a week on different days and a quiz at the end of the week. They show on the calendar and on players\' Home screens.</p>' +
+      '<p class="zc-sub">Every lesson is already open to players. This is optional: it suggests 2 a week and a quiz. They show on the calendar and on players\' Home screens.</p>' +
       '<button class="zc-btn go" data-zc="lsave" ' + (d.days.length === 2 && d.trip ? '' : 'disabled') + '>Save lesson calendar</button></div>';
   }
 

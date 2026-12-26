@@ -6,19 +6,19 @@
   var st = { m: 'All', q: '', open: false };
   var css = document.createElement('style');
   css.textContent = '.zpl{margin:14px 0 10px;padding:12px 14px;border-radius:18px;background:rgba(40,20,8,.28);box-shadow:inset 0 0 0 2px rgba(255,232,190,.14)}' +
-    '.zpl>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;font:700 18px Fredoka,sans-serif;min-height:40px}.zpl>summary::-webkit-details-marker{display:none}' +
-    '.zpl>summary small{display:block;font:500 13px Fredoka,sans-serif;opacity:.85}.zpl>summary em{margin-left:auto;font-style:normal;font-size:22px}' +
+    '.zpl>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;font:700 18px Archivo,sans-serif;min-height:40px}.zpl>summary::-webkit-details-marker{display:none}' +
+    '.zpl>summary small{display:block;font:500 13px Archivo,sans-serif;opacity:.85}.zpl>summary em{margin-left:auto;font-style:normal;font-size:22px}' +
     '.zpl[open]>summary em{transform:rotate(90deg)}' +
     '.zplf{display:flex;gap:6px;overflow-x:auto;margin:10px 0 8px;scrollbar-width:none}.zplf::-webkit-scrollbar{display:none}' +
-    '.zplf button{flex:none;min-height:38px;padding:6px 12px;border:0;border-radius:999px;font:600 14px Fredoka,sans-serif;color:#fff4dc;background:rgba(40,20,8,.35);cursor:pointer}' +
+    '.zplf button{flex:none;min-height:38px;padding:6px 12px;border:0;border-radius:999px;font:600 14px Archivo,sans-serif;color:#fff4dc;background:rgba(40,20,8,.35);cursor:pointer}' +
     '.zplf button.on{background:#ffe27a;color:#4a2a14}' +
-    '.zplq{width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:12px;font:600 16px Fredoka,sans-serif;color:#4a2a14;background:#fff4dc;margin:0 0 8px}' +
-    '.zplm{display:flex;justify-content:space-between;font:700 15px Fredoka,sans-serif;color:#ffe27a;margin:12px 2px 6px}' +
-    '.zplr{display:grid;grid-template-columns:52px 1fr auto;gap:2px 10px;align-items:center;padding:8px 10px;margin:0 0 6px;border-radius:12px;background:rgba(40,20,8,.25);font:500 14px Fredoka,sans-serif}' +
-    '.zplr .d{font-weight:600;opacity:.9}.zplr b{font-weight:700}.zplr small{display:block;opacity:.8;font-size:12.5px}.zplr .a{font:700 16px Fredoka,sans-serif;text-align:right}' +
+    '.zplq{width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:12px;font:600 16px Archivo,sans-serif;color:#4a2a14;background:#fff4dc;margin:0 0 8px}' +
+    '.zplm{display:flex;justify-content:space-between;font:700 15px Archivo,sans-serif;color:#ffe27a;margin:12px 2px 6px}' +
+    '.zplr{display:grid;grid-template-columns:52px 1fr auto;gap:2px 10px;align-items:center;padding:8px 10px;margin:0 0 6px;border-radius:12px;background:rgba(40,20,8,.25);font:500 14px Archivo,sans-serif}' +
+    '.zplr .d{font-weight:600;opacity:.9}.zplr b{font-weight:700}.zplr small{display:block;opacity:.8;font-size:12.5px}.zplr .a{font:700 16px Archivo,sans-serif;text-align:right}' +
     '.zplr .tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11.5px;background:#ffe27a;color:#4a2a14}' +
-    '.zplt{font:600 14px Fredoka,sans-serif;margin:4px 2px 8px}.zpln{font:500 13px Fredoka,sans-serif;opacity:.85;margin:10px 2px 4px}' +
-    '.zplc{display:block;width:100%;min-height:46px;margin:10px 0 0;border:0;border-radius:12px;font:700 15px Fredoka,sans-serif;background:rgba(40,20,8,.35);color:#fff4dc;box-shadow:inset 0 0 0 2px rgba(255,232,190,.3);cursor:pointer}';
+    '.zplt{font:600 14px Archivo,sans-serif;margin:4px 2px 8px}.zpln{font:500 13px Archivo,sans-serif;opacity:.85;margin:10px 2px 4px}' +
+    '.zplc{display:block;width:100%;min-height:46px;margin:10px 0 0;border:0;border-radius:12px;font:700 15px Archivo,sans-serif;background:rgba(40,20,8,.35);color:#fff4dc;box-shadow:inset 0 0 0 2px rgba(255,232,190,.3);cursor:pointer}';
   document.head.appendChild(css);
   function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pays() { try { return (money().pay || []).slice(); } catch (e) { return []; } }

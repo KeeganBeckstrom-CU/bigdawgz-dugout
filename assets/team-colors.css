@@ -66,7 +66,7 @@ html:not(.ztc) .tc-m,html:not(.ztc) .tc-grass,html:not(.ztc) .tc-wall{display:no
 /* team name on the center-field wall */
 .tc-wall{position:absolute;z-index:1;top:42.4%;width:17%;transform:translate(-50%,-50%) rotate(var(--r));pointer-events:none;overflow:visible}
 .tc-wall.l{left:21%;--r:-11deg}.tc-wall.r{left:79%;--r:11deg}
-.tc-wall text{font:700 24px Fredoka,system-ui,sans-serif;letter-spacing:1px;fill:#fff;stroke:color-mix(in srgb,var(--tp) 70%,#000);stroke-width:4px;paint-order:stroke}
+.tc-wall text{font:700 24px Archivo,system-ui,sans-serif;letter-spacing:1px;fill:#fff;stroke:color-mix(in srgb,var(--tp) 70%,#000);stroke-width:4px;paint-order:stroke}
 
 /* ================= full style in the team app (Coach's View, Homework, My Card…) and the Museum ================= */
 /* both pages paint their panels from --wood / --rim and a few card colors: point those at the team's colors */

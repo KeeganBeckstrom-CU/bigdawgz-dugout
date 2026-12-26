@@ -8,8 +8,8 @@
   var I = '../assets/img/';
   var css = document.createElement('style');
   css.textContent = '.zsp{display:flex;align-items:center;gap:12px;margin:10px 0 14px;padding:12px 14px;border-radius:16px;text-decoration:none;background:linear-gradient(180deg,rgba(255,214,90,.22),rgba(40,20,8,.3));box-shadow:inset 0 0 0 2px #e9b949;color:#fff4dc}' +
-    '.zsp img{width:46px;height:46px;object-fit:contain;flex:none}.zsp b{display:block;font:700 17px Fredoka,sans-serif;color:#ffe27a}' +
-    '.zsp small{display:block;font:500 13.5px Fredoka,sans-serif;color:#f3e2c0}.zsp .arr{margin-left:auto;font-size:22px}';
+    '.zsp img{width:46px;height:46px;object-fit:contain;flex:none}.zsp b{display:block;font:700 17px Archivo,sans-serif;color:#ffe27a}' +
+    '.zsp small{display:block;font:500 13.5px Archivo,sans-serif;color:#f3e2c0}.zsp .arr{margin-left:auto;font-size:22px}';
   document.head.appendChild(css);
   function card(coach) {
     return '<a class="zsp" href="../sponsor/"><img src="' + I + 'trophy.png" alt=""><span><b>Sponsor the BigDawgz</b>' +
@@ -50,10 +50,10 @@
     ['ball', 'Single', '$100', 'Name on the website, TOCA TV rotation, Instagram thank-you post'],
     ['chest-open', 'Grand Slam', 'Custom', 'A package built around the business']];
   css.textContent += '.zspt{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 8px;border-radius:14px;background:rgba(40,20,8,.22)}' +
-    '.zspt img{width:34px;height:34px;object-fit:contain;flex:none}.zspt b{font:700 16px Fredoka,sans-serif}.zspt small{display:block;font:500 13px Fredoka,sans-serif;opacity:.85}' +
-    '.zspt em{margin-left:auto;font:700 17px Fredoka,sans-serif;font-style:normal;color:#ffe27a;white-space:nowrap}' +
-    '.zspb{display:block;width:100%;min-height:50px;margin:4px 0 10px;border:0;border-radius:14px;font:700 16px Fredoka,sans-serif;background:#ffe27a;color:#4a2a14;cursor:pointer}' +
-    '.zsph{font:700 18px Fredoka,sans-serif;margin:14px 2px 8px}.zspn{font:500 13.5px Fredoka,sans-serif;opacity:.85;margin:6px 2px 12px}';
+    '.zspt img{width:34px;height:34px;object-fit:contain;flex:none}.zspt b{font:700 16px Archivo,sans-serif}.zspt small{display:block;font:500 13px Archivo,sans-serif;opacity:.85}' +
+    '.zspt em{margin-left:auto;font:700 17px Archivo,sans-serif;font-style:normal;color:#ffe27a;white-space:nowrap}' +
+    '.zspb{display:block;width:100%;min-height:50px;margin:4px 0 10px;border:0;border-radius:14px;font:700 16px Archivo,sans-serif;background:#ffe27a;color:#4a2a14;cursor:pointer}' +
+    '.zsph{font:700 18px Archivo,sans-serif;margin:14px 2px 8px}.zspn{font:500 13.5px Archivo,sans-serif;opacity:.85;margin:6px 2px 12px}';
   function link() { return new URL('../sponsor/', location.href).href; }
   window.zSponShare = function () {
     var u = link(), t = function (m) { try { toast(m); } catch (e) {} };

@@ -93,6 +93,16 @@ with sync_playwright() as p:
     cards(C, 'pass'); C.locator('#sp-who').select_option(PID['lucas']); C.locator('#sp-why').select_option('Great teammate'); C.locator('[data-sp="give"]').click(); W(C, 300); C.locator('[data-sp="give"]').click(); W(C, 1500); L.evaluate("netPull(false)"); T('award: from coach\'s phone to Lucas\'', wait(L, "zPass.st(me()).aw.some(a=>a.w==='Great teammate')"))
     L.evaluate("zTeamCards.V.tab='pass';go('zcards')"); T('award: drawn with his photo', wait(L, "!!document.querySelector('img[data-aw][src]')"))
     L.locator('.sp-path').scroll_into_view_if_needed(); L.evaluate("zTeamCards.photos()[0]&&0"); P = phone('pat'); cards(P); P.locator('[data-tc="tab:pass"]').click(); W(P, 900); T('pass: a parent sees his own player\'s pass, look only', '1' == P.inner_text('.sp-mid b') and P.locator('.sp-hero .cta').count() == 0)
+    # the big picture on Today and Home: photo or team logo, shared between the player's and the parent's phones
+    pid_ = str(PID['lucas']); lg = "()=>{const i=document.querySelector('.mh .mh-p');return !!i&&i.classList.contains('lg')}"
+    L.evaluate("go('home')"); T('big picture: his photo shows on Today', wait(L, "!!document.querySelector('.mh .mh-p:not(.lg)')"))
+    L.click('.mh-e'); L.click('.mh-d [data-v=logo]'); W(L, 1500); T('...he picks the team logo and it is saved to the team', L.evaluate(lg) and sql("select count(*) from dg_tcard where who=%s and meta->>'h'='logo'", ('p:' + pid_,))[0][0] == 1)
+    P.evaluate("go('fam')"); W(P, 1200); T('...a parent whose player has no photo sees the logo and no button', P.evaluate(lg) and P.locator('.mh-e:visible').count() == 0)
+    P.evaluate("p=>zTeamCards.heroSet(p,'')", pid_); W(P, 800); T('...and can\'t change another family\'s picture', sql("select count(*) from dg_tcard where who=%s and meta->>'h'='logo'", ('p:' + pid_,))[0][0] == 1)
+    sql("update dg_links_all set player_id=%s where player_id=%s", (PID['lucas'], PID['mac'])); Q = phone('pat'); Q.evaluate("go('fam')"); W(Q, 1500); T('...his own parent (one child) sees the logo he picked', Q.evaluate(lg) and Q.locator('.mh-e:visible').count() == 1)
+    Q.click('.mh-e'); Q.locator('.mh-d [data-v]:not([data-v=logo])').first.click(); T('...she switches to the photo', wait(Q, "!!document.querySelector('.mh .mh-p:not(.lg)')")); W(Q, 1200)
+    L.evaluate("zTeamCards.refresh()"); T('...and the player\'s phone gets it', wait(L, "!!document.querySelector('.mh .mh-p:not(.lg)')"))
+    sql("update dg_links_all set player_id=%s where player_id=%s", (PID['mac'], PID['lucas']))
     r = call('dz_tc_award', {'p_tok': P.evaluate('TOK'), 'p_player': PID['lucas'], 'p_why': 'Hustle'}); T('award: a parent can\'t give one', r[0] != 200)
     T('no page errors', not ERRS); print(ERRS)
 sql("delete from dg_orgs where name='Big Dawgz'"); sql("delete from dg_users where email like '%@shop.test'")

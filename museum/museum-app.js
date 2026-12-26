@@ -37,7 +37,7 @@
   function toTop() { var s = document.querySelector('.scr.on'); if (s) s.scrollTop = 0; }
 
   /* ---------- Back: closes what's open, then steps out one level, then goes Home ---------- */
-  var NAMES = { les: 'Road to Cooperstown', mus: 'Hall of Moments', caps: 'Time Capsules', col: 'Your Collection' };
+  var NAMES = { les: 'History lessons', mus: 'Hall of Moments', caps: 'Time Capsules', col: 'All the cards' };
   function inner() {
     var st = document.querySelector('.story:not(.out)'); if (st) return function () { var x = st.querySelector('.sb-x'); x && x.click(); };
     var md = document.getElementById('modal'); if (md.classList.contains('on')) return closeModal;

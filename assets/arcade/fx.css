@@ -111,3 +111,22 @@
 .statcard i{font-style:normal;font-size:13px;font-weight:600;margin-left:2px;color:#ffe3a8}
 .chipz .mph{background:#ffd35a;color:#4a2a14;font-weight:700}
 .stage.fieldon .ctrl{opacity:0;pointer-events:none}
+
+/* Pickle! (Dec 20): one canvas scene, game-pad buttons, side picker */
+.stage.pk{background:#d58a48}
+.pkcv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage.pk .coach{top:19.5%}
+.stage.pk .callout{top:39%}
+.stage.pk .ctrl{align-items:stretch;gap:10px}
+.pkpad{flex:none;width:76px;height:72px;border-radius:22px;font-size:30px;line-height:1;color:#fff4dc;background:linear-gradient(180deg,#b07a46,#8d5a30);box-shadow:inset 0 3px 0 rgba(255,230,190,.35),0 6px 0 #5a3418;text-shadow:0 3px 0 rgba(0,0,0,.25);touch-action:none;-webkit-user-select:none;user-select:none}
+.pkpad:active{transform:translateY(4px);box-shadow:0 2px 0 #5a3418}
+.ctrl .bigbtn.pkdive{height:72px;font-size:28px;touch-action:none}
+.ctrl .bigbtn.pkrun{height:72px;font-size:21px;line-height:1.05;touch-action:none}
+.ctrl .bigbtn.pkthr{height:72px;font-size:28px;touch-action:none}
+.pkmute{pointer-events:auto;width:40px;height:32px;border-radius:999px;font-size:17px;background:rgba(59,36,20,.88);box-shadow:inset 0 0 0 2px #a8703f}
+.pkmode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.pkmode button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 6px;border-radius:16px;background:rgba(40,20,8,.3);box-shadow:inset 0 0 0 2px #a8703f;color:#fbe9cc}
+.pkmode button b{font-weight:700;font-size:16px}
+.pkmode button small{font-weight:500;font-size:12px;color:#ffe3a8}
+.pkmode button.on{background:linear-gradient(180deg,#ffcf5a,#f08a1e);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 4px 0 #9a4a10;color:#3b2414}
+.pkmode button.on small{color:#5a3418}

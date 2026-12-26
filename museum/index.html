@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="../assets/net.js"></script><meta name="bp-build" content="20261225120047">
+<head><script src="../assets/net.js"></script><meta name="bp-build" content="20261226125618">
 <meta charset="utf-8">
 <script src="../assets/peek.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -483,7 +483,7 @@ img.art{display:block;width:100%;height:100%;object-fit:cover}
 <link rel="stylesheet" href="museum-app.css">
 <link rel="stylesheet" href="../assets/team-colors.css"><link rel="stylesheet" href="../assets/team-colors-app.css">
 <script>document.documentElement.classList.add('zmus'); window.ZTC_STYLE = 'full';</script><script src="../assets/team-colors.js"></script>
-<link rel="stylesheet" href="../assets/simple.css">
+<link rel="stylesheet" href="../assets/simple.css"><link rel="stylesheet" href="../assets/night.css"><script src="../assets/modern.js"></script>
 </head>
 <body>
 <div class="shell" id="shell">
@@ -1027,11 +1027,11 @@ function relic(k){return `<svg viewBox="0 0 64 64">${REL[k]}</svg>`}
 /* ================= HELPERS ================= */
 const $=s=>document.querySelector(s);
 let PREV=true;try{PREV=localStorage.getItem("bp-preview")!=="0"}catch(e){}
-const owned=id=>PREV||!!S.owned[id];
+const owned=id=>true;/* Dec 26: every story is open to everyone, any day. What a player has read is S.sealed. */
 const nOwned=()=>M.filter(m=>owned(m.id)).length;
 const landMs=i=>M.filter(m=>m.land===i);
-const landDone=i=>landMs(i).every(m=>owned(m.id));
-const thrDone=t=>t.ids.every(owned);
+const landDone=i=>landMs(i).every(m=>S.sealed[m.id]);
+const thrDone=t=>t.ids.every(id=>S.sealed[id]);
 function serial(m){const t=S.owned[m.id]||1;return String((t%m.yr)+1).padStart(String(m.yr).length,"0")}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
 function confetti(n=70){const box=document.createElement("div");box.className="confetti";const cols=["#ffc94a","#b48cff","#5aa9ff","#e0574f","#f3e9d2","#4fb3e0"];for(let i=0;i<n;i++){const c=document.createElement("i");c.style.left=Math.random()*100+"%";c.style.background=cols[i%cols.length];c.style.animationDuration=(1.6+Math.random()*1.6)+"s";c.style.animationDelay=Math.random()*.5+"s";box.appendChild(c)}$("#shell").appendChild(box);setTimeout(()=>box.remove(),3800)}
@@ -1166,7 +1166,7 @@ function openStory(id){const m=BY[id];if(!owned(id))return showMoment(id);const 
  const finish=()=>{const first=!S.sealed[id];if(first){S.sealed[id]=1;save()}
   el.querySelector(".sb-bars").remove();el.querySelector(".sb-nav").remove();el.querySelector("#sbHint").remove();
   const T=el.querySelector("#sbText");T.className="sb-end";T.innerHTML=`<div class="seal ${first?"new":""}">★ ${first?"Curator’s Seal earned":"Story told"}</div>${cardHTML(m)}<div class="mrow"><button class="btn" id="sbVid">▶ Watch the real Moment</button><button class="btn ghost" id="sbDio">See the exhibit case</button></div><button class="minibtn" id="sbBack">Back to ${L.wing}</button>`;
-  tilt(T.querySelector(".mc"));confetti(first?80:30);if(first){chime("i");setTimeout(()=>addRep("Curator’s Seal!"),900)}
+  tilt(T.querySelector(".mc"));confetti(first?80:30);if(first){chime("i");}
   T.querySelector("#sbVid").onclick=()=>watchReal(id);T.querySelector("#sbDio").onclick=()=>showCase(id);T.querySelector("#sbBack").onclick=close;if(wingOpen>=0&&tab==="mus")renderMus()};
  const close=()=>{el.classList.add("out");setTimeout(()=>el.remove(),350);if(tab==="mus")renderMus()};
  el.querySelector(".sb-x").onclick=close;el.querySelector(".sb-next").onclick=()=>show(i+1);el.querySelector(".sb-prev").onclick=()=>show(Math.max(0,i-1));
@@ -1175,17 +1175,17 @@ function openStory(id){const m=BY[id];if(!owned(id))return showMoment(id);const 
 function showCase(id){const m=BY[id];openModal(`<div class="casezoom"><img src="${DIO(m)}" alt="Museum diorama of ${m.title}" onerror="this.onerror=null;this.src='${ART(m)}'"><div class="cz-plate"><small>${m.yr} · ${m.place}</small><b>${m.title}</b><span>Relic: ${m.relic[1]}</span></div>${HASPRESS(m)?`<div class="arch"><img src="${PRESS(m)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><small>FROM THE ARCHIVE · Illustration, not a real photograph</small></div>`:""}</div>`)}
 function showExhibit(id){openStory(id)}
 /* ================= HALL OF FAME ================= */
-function renderHall(){const n=nOwned(),told=M.filter(m=>S.sealed[m.id]).length,all=LANDS.every((_,i)=>landDone(i));
+function renderHall(){const n=nOwned(),told=M.filter(m=>S.sealed[m.id]).length,all=true;
  const now=new Date(),md=String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");const dated=M.filter(m=>m.d).sort((a,b)=>a.d<b.d?-1:1);const otd=dated.find(m=>m.d>=md)||dated[0];const isToday=otd.d===md;const mon=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][+otd.d.slice(0,2)-1];
  $("#s-mus").innerHTML=`<div class="hall">
  <section class="h-ext" style="background-image:url('${HALL("exterior")}')"><div class="h-stars"></div><div class="h-in">
-  <div class="h-kick">BigDawgz · Basepaths</div><h1>The Hall of Moments</h1><p class="h-sub">One hundred of baseball’s greatest Moments. Ten galleries. One road to Cooperstown.</p>
-  <div class="h-meter"><div><b>${n}</b><small>of ${M.length} enshrined</small></div><div><b>${told}</b><small>stories told</small></div><div><b>${LANDS.filter((_,i)=>landDone(i)).length}</b><small>of 10 galleries complete</small></div></div>
+  <div class="h-kick">BigDawgz · Basepaths</div><h1>The Hall of Moments</h1><p class="h-sub">One hundred of baseball’s greatest Moments in ten galleries. Read any story, any time.</p>
+  <div class="h-meter"><div><b>${n}</b><small>stories, all open</small></div><div><b>${told}</b><small>you’ve read</small></div><div><b>${LANDS.filter((_,i)=>landDone(i)).length}</b><small>of 10 galleries finished</small></div></div>
   <button class="btn h-enter" id="enterHall">Enter the Hall</button></div></section>
  <section class="h-rot" style="background-image:url('${HALL("rotunda")}')"><div class="h-rot-in" id="rotunda">
   <div class="h-kick">The Rotunda</div><h2>Ten galleries, one for every era</h2><p class="h-sub">Walk through baseball history in order, from the Dead-Ball Days to the Pitch-Clock Era.</p>
   <button class="otd2" id="otd"><div class="cal"><small>${mon}</small><b>${+otd.d.slice(3)}</b></div><span>${isToday?`<strong>On this day in ${otd.yr}:</strong> ${otd.title}`:`<strong>Next anniversary:</strong> ${otd.title} (${otd.yr})`}</span>›</button>
-  <div class="arches">${LANDS.map((L,i)=>{const ms=landMs(i),k=ms.filter(m=>owned(m.id)).length,sd=ms.filter(m=>S.sealed[m.id]).length;return `<button class="arch e${i} ${k?"":"dim"} ${landDone(i)?"done":""}" data-w="${i}" style="--lc:${L.col};--ef:'${L.font}'"><div class="ai" style="background-image:url('${HALL("g"+i)}')"></div><div class="at"><em>${L.kind} · ${L.era}</em><b>${L.name}</b><div class="pips">${ms.map(m=>`<i class="${S.sealed[m.id]?"s":owned(m.id)?"p":""}"></i>`).join("")}</div><small>${k}/${ms.length} on display${sd?` · ${sd} told`:""}</small></div></button>`}).join("")}</div></div></section>
+  <div class="arches">${LANDS.map((L,i)=>{const ms=landMs(i),k=ms.filter(m=>owned(m.id)).length,sd=ms.filter(m=>S.sealed[m.id]).length;return `<button class="arch e${i} ${k?"":"dim"} ${landDone(i)?"done":""}" data-w="${i}" style="--lc:${L.col};--ef:'${L.font}'"><div class="ai" style="background-image:url('${HALL("g"+i)}')"></div><div class="at"><em>${L.kind} · ${L.era}</em><b>${L.name}</b><div class="pips">${ms.map(m=>`<i class="${S.sealed[m.id]?"s":owned(m.id)?"p":""}"></i>`).join("")}</div><small>${ms.length} stories${sd?` · ${sd} read`:""}</small></div></button>`}).join("")}</div></div></section>
  <section class="h-plaq" style="background-image:url('${HALL("plaques")}')"><div class="h-in low"><div class="h-kick">At the end of the hall</div><h2>The Cooperstown Gallery</h2><p class="h-sub">${all?"The doors are open. Every Moment, all in one place.":"Its doors open when all ten galleries are complete."}</p><button class="btn ${all?"":"ghost"}" id="coopDoor">${all?"Step inside":"Locked · "+LANDS.filter((_,i)=>landDone(i)).length+"/10 galleries"}</button></div></section></div>`;
  $("#enterHall").onclick=()=>{$("#rotunda").scrollIntoView({behavior:"smooth"});tone(392,0,.2,"triangle")};
  $("#otd").onclick=()=>(owned(otd.id)&&!S.sealed[otd.id])?openStory(otd.id):showMoment(otd.id);
@@ -1194,8 +1194,8 @@ function renderHall(){const n=nOwned(),told=M.filter(m=>S.sealed[m.id]).length,a
 function renderGallery(i){const L=LANDS[i],ms=landMs(i).sort((a,b)=>a.yr-b.yr),k=ms.filter(m=>owned(m.id)).length,sd=ms.filter(m=>S.sealed[m.id]).length;const pv=LANDS[i-1],nx=LANDS[i+1];
  $("#s-mus").innerHTML=`<div class="gal e${i}" style="--lc:${L.col};--ef:'${L.font}'"><div class="g-bg" style="background-image:url('${HALL("g"+i)}')"></div>
  <div class="g-bar"><button class="back" id="gBack">‹ Rotunda</button><span>${i+1} / 10</span></div>
- <header class="g-head"><em>${L.kind} · ${L.era}</em><h2>${L.name}</h2><p>${L.tag}</p><div class="g-stat"><span>${k}/${ms.length} on display</span><span>${sd} stories told</span>${landDone(i)?`<span class="ok">★ Gallery complete</span>`:""}</div></header>
- <div class="g-cases">${ms.map(m=>{const o=owned(m.id),sl=S.sealed[m.id];return o?`<button class="gcase r-${m.rar} ${sl?"told":""}" data-id="${m.id}"><div class="gc-glass"><div class="gc-img" style="background-image:url('${DIO(m)}'),url('${ART(m)}')"></div><div class="gc-shine"></div></div><div class="gc-plate"><small>${m.yr} · ${RAR[m.rar][0]}</small><b>${m.title}</b><span>${sl?"★ Story told":"▶ Enter the story"}</span></div></button>`:`<button class="gcase lock" data-id="${m.id}"><div class="gc-glass"><div class="gc-img sil"></div><div class="gc-q">?</div></div><div class="gc-plate"><small>${m.yr}</small><b>Sealed exhibit</b><span>Find it in a Time Capsule</span></div></button>`}).join("")}</div>
+ <header class="g-head"><em>${L.kind} · ${L.era}</em><h2>${L.name}</h2><p>${L.tag}</p><div class="g-stat"><span>${ms.length} stories</span><span>${sd} read</span>${landDone(i)?`<span class="ok">★ Gallery finished</span>`:""}</div></header>
+ <div class="g-cases">${ms.map(m=>{const o=owned(m.id),sl=S.sealed[m.id];return o?`<button class="gcase r-${m.rar} ${sl?"told":""}" data-id="${m.id}"><div class="gc-glass"><div class="gc-img" style="background-image:url('${DIO(m)}'),url('${ART(m)}')"></div><div class="gc-shine"></div></div><div class="gc-plate"><small>${m.yr} · ${RAR[m.rar][0]}</small><b>${m.title}</b><span>${sl?"★ Read":"▶ Read the story"}</span></div></button>`:`<button class="gcase lock" data-id="${m.id}"><div class="gc-glass"><div class="gc-img sil"></div><div class="gc-q">?</div></div><div class="gc-plate"><small>${m.yr}</small><b>Sealed exhibit</b><span>Find it in a Time Capsule</span></div></button>`}).join("")}</div>
  <div class="g-walk">${pv?`<button class="gw" data-w="${i-1}"><small>‹ Previous gallery</small><b>${pv.name}</b></button>`:"<span></span>"}${nx?`<button class="gw r" data-w="${i+1}"><small>Next gallery ›</small><b>${nx.name}</b></button>`:`<button class="gw r" id="gEnd"><small>End of the hall ›</small><b>Cooperstown</b></button>`}</div></div>`;
  $("#gBack").onclick=()=>{wingOpen=-1;renderMus();setTimeout(()=>{const r=$("#rotunda");r&&r.scrollIntoView()},30)};
  document.querySelectorAll(".gw[data-w]").forEach(b=>b.onclick=()=>{wingOpen=+b.dataset.w;tone(392,0,.18,"triangle");renderMus();$("#s-mus").scrollTop=0});
@@ -1204,9 +1204,9 @@ function renderGallery(i){const L=LANDS[i],ms=landMs(i).sort((a,b)=>a.yr-b.yr),k
 function shuffleIdx(n,seed){const a=[...Array(n).keys()];let s=[...seed].reduce((x,c)=>x+c.charCodeAt(0),0);for(let i=n-1;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 
 /* ================= COLLECTION ================= */
-function renderCol(){$("#s-col").innerHTML=`<div class="sec"><h2 class="h1">Your Collection</h2><p class="sub">${nOwned()} of ${M.length} Moments · ${THREADS.filter(thrDone).length} of ${THREADS.length} threads</p>
- ${LANDS.map((L0,li)=>`<div class="colh e${li}" style="--lc:${L0.col};--ef:'${L0.font}'"><div class="ck"><span>${L0.kind}</span><span>${L0.era} · ${landMs(li).filter(m=>owned(m.id)).length}/${landMs(li).length}</span></div><b>${L0.name}</b><i>${L0.tag}</i></div><div class="grid">${landMs(li).sort((a,b)=>a.yr-b.yr).map(m=>{const o=owned(m.id),L=LANDS[m.land],R=RAR[m.rar];return `<button class="tile e${m.land} ${o?"":"lock"}" data-id="${m.id}" style="--lc:${L.col};--ef:'${L.font}';${o?`--rc:${R[1]}`:""}"><div class="sc">${art(m)}</div><div class="tx"><b>${o?m.title:"???"}</b><small>${m.yr}${o?" · "+R[0]:""}</small></div></button>`}).join("")}</div>`).join("")}
- <div class="threads"><h2 class="h1" style="font-size:26px">Threads</h2><p class="sub">Some Moments are connected. Collect a whole thread to draw its constellation across the map.</p>${THREADS.map(t=>{const d=thrDone(t);return `<div class="th ${d?"done":""}"><div class="star"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z" fill="${d?"#2a1a04":"#3a4470"}"/></svg></div><div style="flex:1"><b>${t.name}</b><p>${t.txt}</p><div class="dots">${t.ids.map(id=>`<i class="${owned(id)?"f":""}" title="${BY[id].yr}"></i>`).join("")}</div></div></div>`}).join("")}</div></div>`;
+function renderCol(){$("#s-col").innerHTML=`<div class="sec"><h2 class="h1">All the cards</h2><p class="sub">${M.length} Moments · ${M.filter(m=>S.sealed[m.id]).length} stories read · ${THREADS.filter(thrDone).length} of ${THREADS.length} threads</p>
+ ${LANDS.map((L0,li)=>`<div class="colh e${li}" style="--lc:${L0.col};--ef:'${L0.font}'"><div class="ck"><span>${L0.kind}</span><span>${L0.era} · ${landMs(li).filter(m=>S.sealed[m.id]).length}/${landMs(li).length} read</span></div><b>${L0.name}</b><i>${L0.tag}</i></div><div class="grid">${landMs(li).sort((a,b)=>a.yr-b.yr).map(m=>{const o=owned(m.id),L=LANDS[m.land],R=RAR[m.rar];return `<button class="tile e${m.land} ${o?"":"lock"}" data-id="${m.id}" style="--lc:${L.col};--ef:'${L.font}';${o?`--rc:${R[1]}`:""}"><div class="sc">${art(m)}</div><div class="tx"><b>${o?m.title:"???"}</b><small>${m.yr}${o?" · "+R[0]:""}</small></div></button>`}).join("")}</div>`).join("")}
+ <div class="threads"><h2 class="h1" style="font-size:26px">Threads</h2><p class="sub">Some Moments are connected. Read a whole thread to light its star.</p>${THREADS.map(t=>{const d=thrDone(t);return `<div class="th ${d?"done":""}"><div class="star"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z" fill="${d?"#2a1a04":"#3a4470"}"/></svg></div><div style="flex:1"><b>${t.name}</b><p>${t.txt}</p><div class="dots">${t.ids.map(id=>`<i class="${S.sealed[id]?"f":""}" title="${BY[id].yr}"></i>`).join("")}</div></div></div>`}).join("")}</div></div>`;
  document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>showMoment(t.dataset.id))}
 
 /* ================= NOTES ================= */

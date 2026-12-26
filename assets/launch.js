@@ -376,25 +376,25 @@
 
   var st = document.createElement('style');
   st.textContent =
-    '.zl{min-height:100vh;box-sizing:border-box;padding:calc(18px + env(safe-area-inset-top)) 18px 40px;max-width:520px;margin:0 auto;color:#fff4dc;font-family:Fredoka,sans-serif}' +
-    '.zl-park{display:inline-flex;align-items:center;gap:4px;padding:8px 14px;border-radius:999px;background:rgba(40,20,8,.6);color:#ffe27a;font:600 15px Fredoka,sans-serif;text-decoration:none}' +
+    '.zl{min-height:100vh;box-sizing:border-box;padding:calc(18px + env(safe-area-inset-top)) 18px 40px;max-width:520px;margin:0 auto;color:#fff4dc;font-family:Archivo,sans-serif}' +
+    '.zl-park{display:inline-flex;align-items:center;gap:4px;padding:8px 14px;border-radius:999px;background:rgba(40,20,8,.6);color:#ffe27a;font:600 15px Archivo,sans-serif;text-decoration:none}' +
     '.zl-brand{text-align:center;margin:14px 0 18px}.zl-brand img{width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}' +
-    '.zl-brand h1{margin:8px 0 2px;font:700 30px Fredoka,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.35)}.zl-brand p{margin:0;font:500 15px Fredoka,sans-serif;color:#f3e2c0}' +
-    '.zl-h{margin:0 0 10px;font:700 22px Fredoka,sans-serif;color:#ffe27a}' +
+    '.zl-brand h1{margin:8px 0 2px;font:700 30px Archivo,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.35)}.zl-brand p{margin:0;font:500 15px Archivo,sans-serif;color:#f3e2c0}' +
+    '.zl-h{margin:0 0 10px;font:700 22px Archivo,sans-serif;color:#ffe27a}' +
     '.zl-roles{display:flex;flex-direction:column;gap:10px}' +
-    '.zl-r{display:grid;grid-template-columns:56px 1fr 18px;align-items:center;gap:12px;width:100%;padding:12px 14px!important;border:0;border-radius:18px;background:linear-gradient(180deg,#7a4a26,#55301a);box-shadow:inset 0 0 0 2px rgba(255,211,90,.45),0 4px 0 rgba(0,0,0,.3);color:#fff4dc;text-align:left!important;cursor:pointer;font-family:Fredoka,sans-serif}' +
-    '.zl-r img{width:52px;height:52px;object-fit:contain}.zl-r span{display:flex;flex-direction:column;min-width:0}.zl-r b{font:700 19px Fredoka,sans-serif}.zl-r small{font:500 13.5px Fredoka,sans-serif;color:#f3d9ae}.zl-r i{font-style:normal;color:#ffe27a;font:700 22px Fredoka,sans-serif}' +
-    '.zl-av{width:52px;height:52px;border-radius:50%;display:grid!important;place-items:center;background:#ffd35a;color:#3a1d06;font:700 20px Fredoka,sans-serif}' +
-    '.zl-none{font:500 15px Fredoka,sans-serif;color:#f3e2c0;text-align:center;margin:18px 0}.zl-tip{font:500 13.5px Fredoka,sans-serif;color:#f3d9ae;text-align:center;margin-top:12px}' +
+    '.zl-r{display:grid;grid-template-columns:56px 1fr 18px;align-items:center;gap:12px;width:100%;padding:12px 14px!important;border:0;border-radius:18px;background:linear-gradient(180deg,#7a4a26,#55301a);box-shadow:inset 0 0 0 2px rgba(255,211,90,.45),0 4px 0 rgba(0,0,0,.3);color:#fff4dc;text-align:left!important;cursor:pointer;font-family:Archivo,sans-serif}' +
+    '.zl-r img{width:52px;height:52px;object-fit:contain}.zl-r span{display:flex;flex-direction:column;min-width:0}.zl-r b{font:700 19px Archivo,sans-serif}.zl-r small{font:500 13.5px Archivo,sans-serif;color:#f3d9ae}.zl-r i{font-style:normal;color:#ffe27a;font:700 22px Archivo,sans-serif}' +
+    '.zl-av{width:52px;height:52px;border-radius:50%;display:grid!important;place-items:center;background:#ffd35a;color:#3a1d06;font:700 20px Archivo,sans-serif}' +
+    '.zl-none{font:500 15px Archivo,sans-serif;color:#f3e2c0;text-align:center;margin:18px 0}.zl-tip{font:500 13.5px Archivo,sans-serif;color:#f3d9ae;text-align:center;margin-top:12px}' +
     '.zl-acts{display:flex;flex-direction:column;gap:8px;margin-top:16px}' +
     '.zl-spin{width:42px;height:42px;margin:30px auto;border-radius:50%;border:4px solid rgba(255,227,168,.25);border-top-color:#ffd35a;animation:zlsp 1s linear infinite}@keyframes zlsp{to{transform:rotate(360deg)}}';
   st.textContent += '.zl-new{display:block;width:100%;margin:14px 0 4px;padding:12px;border:0;border-radius:14px;background:rgba(0,0,0,.25);color:inherit;font:500 15px inherit;cursor:pointer;text-align:center}.zl-new b{color:#ffd35a}';
-  st.textContent += '.zl-other{display:grid;grid-template-columns:28px 1fr 16px;align-items:center;gap:10px;width:100%;margin:4px 0 12px;padding:12px 14px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffd35a,#e8a21c);color:#3a1d06;font:600 16px Fredoka,sans-serif;text-align:left;cursor:pointer;box-shadow:0 3px 0 #9a5a10}.zl-other span{font-size:20px;text-align:center}.zl-other b{font-weight:700}.zl-other i{font-style:normal;font-weight:700;font-size:20px}';
+  st.textContent += '.zl-other{display:grid;grid-template-columns:28px 1fr 16px;align-items:center;gap:10px;width:100%;margin:4px 0 12px;padding:12px 14px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffd35a,#e8a21c);color:#3a1d06;font:600 16px Archivo,sans-serif;text-align:left;cursor:pointer;box-shadow:0 3px 0 #9a5a10}.zl-other span{font-size:20px;text-align:center}.zl-other b{font-weight:700}.zl-other i{font-style:normal;font-weight:700;font-size:20px}';
 
   /* ---- Dec 1: themed loading screen, park-sign Who's here, My teams in the park or parent look ---- */
   st.textContent +=
     /* loading: kids/coaches = painted park */
-    '.zload{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;font-family:Fredoka,system-ui,sans-serif}' +
+    '.zload{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;font-family:Archivo,system-ui,sans-serif}' +
     '.zload.zk{background:#3c1e0c}.zload .zlbg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(6px) brightness(.72) saturate(1.1)}' +
     '.zlmid{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}' +
     '.zload .zllogo{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5));animation:zlbob 1.8s ease-in-out infinite}' +
@@ -412,15 +412,15 @@
     '.zl-title{position:relative;display:grid;place-items:center;width:max-content;max-width:100%;margin:8px auto 4px;padding:16px 40px 22px;box-sizing:border-box;filter:drop-shadow(0 6px 8px rgba(40,20,8,.45))}.zl-brand .zl-title>img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:fill!important;filter:none}' +
     '.zl-title h1{position:relative;margin:0!important;font-size:28px!important;line-height:1.1;white-space:nowrap}' +
     '.zl-signs{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:6px}' +
-    '.zl-s{position:relative;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;cursor:pointer;font-family:Fredoka,sans-serif;color:#fff4dc;animation:zlsway 4s ease-in-out infinite;animation-delay:var(--d);transform-origin:50% 0}' +
+    '.zl-s{position:relative;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;cursor:pointer;font-family:Archivo,sans-serif;color:#fff4dc;animation:zlsway 4s ease-in-out infinite;animation-delay:var(--d);transform-origin:50% 0}' +
     '.zl-s:active{transform:scale(.96)}.zl-si{position:relative;z-index:1;width:68px;height:68px;object-fit:contain;margin-bottom:-6px;filter:drop-shadow(0 4px 4px rgba(40,20,8,.45))}' +
     '.zl-sb{position:relative;display:grid;place-items:center;width:max-content;min-width:132px;max-width:100%;padding:12px 22px 18px;box-sizing:border-box;filter:drop-shadow(0 5px 6px rgba(40,20,8,.45))}.zl-sb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}' +
     '.zl-sb>span{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.1;white-space:nowrap}.zl-sb b{font-weight:700;font-size:21px;text-shadow:0 2px 0 #5a3418}.zl-sb small{margin-top:3px;font-weight:600;font-size:12.5px;color:#ffe3a8;text-shadow:0 1px 0 #5a3418}' +
     '@keyframes zlsway{0%,100%{rotate:-1.2deg}50%{rotate:1.2deg}}@media (prefers-reduced-motion:reduce){.zl-s{animation:none}}' +
     /* My teams etc. for kids/coaches: painted wood */
     'html.zlk body.bpm{background:linear-gradient(180deg,rgba(40,20,8,.78),rgba(40,20,8,.9)),url(../assets/img/park.jpg) center/cover fixed!important}' +
-    'html.zlk .bp{--g:#3c1e0c;--s:linear-gradient(180deg,#7a4a26,#55301a);--s2:#5a3418;--b:rgba(255,211,90,.5);--t:#fff4dc;--m:#f3d9ae;--a:#ffd35a;font-family:Fredoka,system-ui,sans-serif}' +
-    'html.zlk .bpt{font:700 32px/1.05 Fredoka,sans-serif!important;text-shadow:0 2px 0 #4a2a14}html.zlk .bpot b{font:700 19px/1.15 Fredoka,sans-serif}html.zlk .bpo{box-shadow:0 4px 0 rgba(0,0,0,.3)}' +
+    'html.zlk .bp{--g:#3c1e0c;--s:linear-gradient(180deg,#7a4a26,#55301a);--s2:#5a3418;--b:rgba(255,211,90,.5);--t:#fff4dc;--m:#f3d9ae;--a:#ffd35a;font-family:Archivo,system-ui,sans-serif}' +
+    'html.zlk .bpt{font:700 32px/1.05 Archivo,sans-serif!important;text-shadow:0 2px 0 #4a2a14}html.zlk .bpot b{font:700 19px/1.15 Archivo,sans-serif}html.zlk .bpo{box-shadow:0 4px 0 rgba(0,0,0,.3)}' +
     'html.zlk .bpch{background:rgba(40,20,8,.55);color:#ffe27a}html.zlk .bpol{background:rgba(40,20,8,.35)}' +
     /* My teams etc. for parents: the team-color parent look */
     'html.zlp body.bpm{background:radial-gradient(120% 40% at 50% -6%,color-mix(in srgb,var(--tp) 45%,transparent),transparent 70%),color-mix(in srgb,var(--tp) 14%,#07060b)!important}' +

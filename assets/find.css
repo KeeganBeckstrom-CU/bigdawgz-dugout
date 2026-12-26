@@ -1,0 +1,19 @@
+/* Find near you. Class prefix fn-. */
+.fn-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 12px;padding:2px 14px;scrollbar-width:none}
+.fn-tabs::-webkit-scrollbar{display:none}
+.fn-tabs button{flex:none;min-height:44px;padding:0 15px;border:1px solid var(--pvl);border-radius:12px;background:var(--pvs);font-weight:600;font-size:14px;color:var(--mu)}
+.fn-tabs button[aria-selected=true]{background:var(--ta);border-color:var(--ta);color:#1b1405}
+.fn-form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px}
+.fn-form input,.fn-form select,.fn-row2 select{min-height:46px;min-width:0;width:100%;border:1px solid var(--pvl);border-radius:12px;background:var(--pvs);padding:0 12px;font-size:16px}
+.fn-form select,.fn-row2 select{width:auto;color-scheme:dark}
+.fn-row2{display:flex;gap:8px;margin-bottom:12px}.fn-row2 select{flex:1;min-width:0}
+.fn-n{color:var(--mu);font-size:13.5px;margin:0 0 10px}
+.fn-it{background:var(--pvs);border:1px solid var(--pvl);border-radius:14px;padding:13px 14px;margin:0 0 8px}
+.fn-it h3{margin:0 0 3px;font-size:15.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.fn-it p{margin:2px 0 0;color:var(--mu);font-size:13.5px}
+.fn-it .fn-top{color:var(--ta);font-weight:600;font-size:13.5px;margin:0 0 3px}
+.fn-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fn-act a{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border-radius:10px;border:1px solid var(--pvl);background:var(--pvs2);color:var(--tx);font-weight:600;font-size:13.5px;text-decoration:none}
+.fn-more{width:100%;min-height:46px;border:1px solid var(--pvl);border-radius:12px;background:var(--pvs2);font-weight:600}
+.fn-src{color:var(--mu);font-size:12.5px;margin:16px 0 0}.fn-src a{color:inherit}
+.fn-tabs button:focus-visible,.fn-act a:focus-visible,.fn-more:focus-visible,.fn-form input:focus-visible,.fn-form select:focus-visible,.fn-row2 select:focus-visible{outline:2px solid var(--ta);outline-offset:2px}

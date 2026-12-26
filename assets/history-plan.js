@@ -1,5 +1,5 @@
 /* Road to Cooperstown history lessons (12U).
-   The coach sets a start date and the Cooperstown date. Every week players get two short history
+   Every lesson is open any time (Dec 26). A coach can also plan them: every week players get two short history
    lessons on two different days, then a quiz at the end of the week on those two. The lessons walk
    through baseball history in order, spread out so the last one lands right before the trip.
    Shared by the museum and the app's Home screen. The plan and each player's progress live in the
@@ -78,14 +78,13 @@
   function lessonState(L, pr, t) {
     t = t || today();
     if (L.review ? pr.l['r:' + L.id + ':' + L.date] : pr.l[L.id]) return 'done';
-    if (L.date > t) return 'locked';
+    if (L.date > t) return 'open'; /* Dec 26: nothing is locked, the date only says when Coach suggests it */
     return L.date === t ? 'today' : 'late';
   }
   function quizState(w, pr, t) {
     t = t || today();
     if (pr.q[w.n] >= 2) return 'passed';
     var left = w.lessons.filter(function (L) { return lessonState(L, pr, t) !== 'done'; }).length;
-    if (w.quiz > t) return 'locked';
     return left ? 'needs' : 'open';
   }
   function current(ws, t) {

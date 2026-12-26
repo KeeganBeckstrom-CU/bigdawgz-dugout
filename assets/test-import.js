@@ -47,6 +47,6 @@
     else { try { localStorage.setItem('dz-test-imported', 'skipped'); } catch (x) {} render(); }
   }, true);
   var st = document.createElement('style');
-  st.textContent = '.zimp{margin:12px 0;padding:14px;border-radius:16px;background:linear-gradient(180deg,rgba(255,211,90,.22),rgba(40,20,8,.55));box-shadow:inset 0 0 0 2px #ffd35a;color:#fff4dc;font-family:Fredoka,sans-serif}.zimp b{font:700 17px Fredoka,sans-serif;color:#ffe27a}.zimp p{margin:6px 0 10px;font:500 14px Fredoka,sans-serif}.zimp div{display:flex;gap:8px;flex-wrap:wrap}.zimp button{flex:1;min-width:120px}';
+  st.textContent = '.zimp{margin:12px 0;padding:14px;border-radius:16px;background:linear-gradient(180deg,rgba(255,211,90,.22),rgba(40,20,8,.55));box-shadow:inset 0 0 0 2px #ffd35a;color:#fff4dc;font-family:Archivo,sans-serif}.zimp b{font:700 17px Archivo,sans-serif;color:#ffe27a}.zimp p{margin:6px 0 10px;font:500 14px Archivo,sans-serif}.zimp div{display:flex;gap:8px;flex-wrap:wrap}.zimp button{flex:1;min-width:120px}';
   document.head.appendChild(st);
 })();
