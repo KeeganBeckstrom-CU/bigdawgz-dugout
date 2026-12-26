@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Basepaths: team cards: photos, packs, binder, marketplace, trades
--- (Dec 20, 22 and 24, 2026)
+-- (Dec 20, 22, 24 and 26, 2026)
 --
 -- Anyone on a team (coach, parent, player) uploads a photo of themselves
 -- (a parent can also do it for their own player). The phone cuts the person
@@ -30,6 +30,11 @@
 --  * The coach turns it on: team doc tc.sp = {on, start, goal}. A new start date is a new season.
 --  * A stop can't be claimed before the player could have reached it (6 a week at most).
 --  * Coach's Awards go out as inbox notes (kind 'spa') with a reason from a fixed list.
+--
+-- Dec 26: a photo's cards go into packs only when someone taps "Add to packs" (meta.pk = the designs that are in).
+--  * Until then only the person, their parent and the coaches can load that picture.
+--  * Five kinds of pack (dg_tc_pack), one free pack for each day of finished homework, 5 doubles for a pack,
+--    and packs a coach hands out (inbox kind 'tcgift').
 --
 -- HOW TO RUN: Supabase > SQL Editor > paste all of this > Run.
 -- Run it AFTER basepaths-orgs.sql. Safe to run again.
@@ -238,6 +243,14 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
+-- who may see a photo: the coaches, the person's own family, whoever added it, and the whole team once it is in packs
+-- (or once somebody holds a card made from it)
+create or replace function dg_tcard_see(a dg_accounts, p_id text, p_who text, p_by uuid, p_meta jsonb) returns boolean
+language sql stable security definer set search_path = public as $$
+  select a.role = 'coach' or p_by = a.id or (jsonb_typeof(p_meta->'pk') = 'array' and p_meta->'pk' <> '[]'::jsonb) or dg_tcard_can(a, p_who)
+    or exists (select 1 from dg_tc_own o where o.org_id = dg_org() and o.photo = p_id) $$;
+revoke execute on function dg_tcard_see(dg_accounts, text, text, uuid, jsonb) from public, anon, authenticated;
+
 -- everyone on the team: the list (no pictures), and pictures by id (12 at a time)
 create or replace function dz_tcard_list(p_tok text) returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -247,7 +260,7 @@ begin
   if a.status <> 'active' then raise exception 'not_active'; end if;
   return jsonb_build_object('me', a.id, 'ph', coalesce((select jsonb_agg(t.meta || jsonb_build_object('id', t.id, 'who', t.who, 'by', t.by_id,
       'w', case when p.id is not null then jsonb_build_object('n', p.name, 'num', p.num, 'pos', p.pos) end) order by t.at)   -- a player's phone only knows himself, so names come along
-    from dg_tcard t left join dg_players p on t.who = 'p:' || p.id::text where t.org_id = dg_org()), '[]'::jsonb));
+    from dg_tcard t left join dg_players p on t.who = 'p:' || p.id::text where t.org_id = dg_org() and dg_tcard_see(a, t.id, t.who, t.by_id, t.meta)), '[]'::jsonb));
 end $$;
 
 create or replace function dz_tcard_get(p_tok text, p_ids text[]) returns jsonb
@@ -257,7 +270,7 @@ begin
   a := dg_me(p_tok);
   if a.status <> 'active' then raise exception 'not_active'; end if;
   return jsonb_build_object('imgs', coalesce((select jsonb_object_agg(i.id, i.img)
-    from (select id, img from dg_tcard where org_id = dg_org() and id = any(p_ids[1:12])) i), '{}'::jsonb));
+    from (select id, img from dg_tcard where org_id = dg_org() and id = any(p_ids[1:12]) and dg_tcard_see(a, id, who, by_id, meta)) i), '{}'::jsonb));
 end $$;
 
 grant execute on function dz_tcard_put(text, text, text, jsonb, text), dz_tcard_del(text, text), dz_tcard_list(text), dz_tcard_get(text, text[]) to anon, authenticated;
@@ -290,58 +303,128 @@ begin
       'had', coalesce((select jsonb_agg(what) from dg_sp_claim where player_id = me and season = dg_sp()->>'start'), '[]'::jsonb)));
   end if;
   if me is not null then
-    select count(*) into since from dg_tc_log where player_id = me and kind = 'pack' and id > coalesce((select max(id) from dg_tc_log where player_id = me and kind = 'pack' and hit), 0);
+    select count(*) into since from dg_tc_log where player_id = me and kind = 'pack' and card in ('', 'hw', 'swap', 'gift') and id > coalesce((select max(id) from dg_tc_log where player_id = me and kind = 'pack' and card in ('', 'hw', 'swap', 'gift') and hit), 0);
     out := out || jsonb_build_object('bank', dg_tc_bank(me), 'since', since,
-      'free', not exists (select 1 from dg_tc_log where player_id = me and kind = 'pack'),
+      'free', not exists (select 1 from dg_tc_log where player_id = me and kind = 'pack' and card = ''),
+      'hw', dg_tc_hwday(me),
+      'gifts', coalesce((select jsonb_agg(jsonb_build_object('id', i.aid, 't', i.item->>'t') order by i.at) from dg_inbox i where i.player_id = me and i.item->>'kind' = 'tcgift'
+        and not exists (select 1 from dg_sp_claim c where c.player_id = me and c.season = 'gift' and c.what = i.aid)), '[]'::jsonb),
       'own', coalesce((select jsonb_agg(dg_tc_j(o) order by o.at desc) from dg_tc_own o where o.player_id = me), '[]'::jsonb));
   end if;
   return out;
 end $$;
 
--- what comes out of a pack: 4 cards, and a case hit at least once in 10 packs
-create or replace function dg_tc_roll(pl dg_players, p_xp int) returns jsonb language plpgsql security definer set search_path = public as $$
-declare since int; got jsonb := '[]'::jsonb; i int; r numeric; k text; ds text[]; ph text; d_ text; par_ text; sn_ int; run_ int; o dg_tc_own; base_ boolean := false; hit_ boolean := false; seen text[] := '{}'; tries int;
+-- the day of finished homework that still has a pack waiting (the phone saves the day as doc.dayPack), or null
+create or replace function dg_tc_hwday(p_player uuid) returns text language sql stable security definer set search_path = public as $$
+  select d from (select p.doc->>'dayPack' d from dg_players p where p.id = p_player) x
+  where d ~ '^\d{4}-\d\d-\d\d$' and d between (current_date - 7)::text and (current_date + 1)::text
+    and not exists (select 1 from dg_sp_claim c where c.player_id = p_player and c.season = 'hw' and c.what = d) $$;
+
+-- the packs: cards in each, price in XP (same list as PK in assets/card-shop.js)
+create or replace function dg_tc_pack(p_kind text) returns int[] language sql immutable as $$
+  select case p_kind when 'team' then array[4, 300] when 'starter' then array[2, 150] when 'mate' then array[3, 400]
+    when 'color' then array[3, 500] when 'hit' then array[4, 750] end $$;
+
+-- what comes out of a pack. Only cards that were added to packs can come out.
+--   team:    4 cards, one base at most, a case hit at least once in 10 packs
+--   starter: 2 cards, mostly base and inserts
+--   mate:    3 cards of one person (p_who)
+--   color:   3 cards, every one colored and numbered
+--   hit:     4 cards, a case hit for sure
+-- p_src is where it came from, for the log: '' bought or free, hw homework, swap doubles, gift coach or Live, pass season pass
+create or replace function dg_tc_roll2(pl dg_players, p_xp int, p_kind text, p_who text, p_src text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare since int := 0; got jsonb := '[]'::jsonb; i int; n int := (dg_tc_pack(p_kind))[1]; r numeric; k text; ph text; d_ text; par_ text; sn_ int; run_ int; o dg_tc_own; base_ boolean := false; hit_ boolean := false; seen text[] := '{}'; all_ text[]; team_ boolean := p_kind = 'team';
 begin
-  if not exists (select 1 from dg_tcard where org_id = dg_org()) then raise exception 'no_cards'; end if;
-  select count(*) into since from dg_tc_log where player_id = pl.id and kind = 'pack' and id > coalesce((select max(id) from dg_tc_log where player_id = pl.id and kind = 'pack' and hit), 0);
-  for i in 1..4 loop
+  -- every card that is in packs right now, as 'design|photo'
+  select array_agg(x.d || '|' || t.id) into all_ from dg_tcard t cross join lateral jsonb_array_elements_text(case when jsonb_typeof(t.meta->'pk') = 'array' then t.meta->'pk' else '[]'::jsonb end) x(d)
+    where t.org_id = dg_org() and dg_tc_kind(x.d) is not null and (p_who is null or t.who = p_who);
+  if all_ is null then raise exception 'no_cards'; end if;
+  if p_kind = 'hit' and not exists (select 1 from unnest(all_) u where dg_tc_kind(split_part(u, '|', 1)) = 'case') then raise exception 'no_hits'; end if;
+  if team_ then
+    select count(*) into since from dg_tc_log where player_id = pl.id and kind = 'pack' and card in ('', 'hw', 'swap', 'gift') and id > coalesce((select max(id) from dg_tc_log where player_id = pl.id and kind = 'pack' and card in ('', 'hw', 'swap', 'gift') and hit), 0);
+  end if;
+  for i in 1..n loop
     r := random() * 100;
-    k := case when r < 18 then 'base' when r < 62 then 'insert' when r < 90 then 'rare' else 'case' end;
-    if k = 'base' and base_ then k := 'insert'; end if;             -- never two base cards in a pack
-    if i = 4 and since >= 9 and not hit_ then k := 'case'; end if;
-    ds := dg_tc_designs(k); tries := 0;
-    loop                                                             -- no doubles inside one pack
-      d_ := ds[1 + floor(random() * array_length(ds, 1))::int];
-      select id into ph from dg_tcard where org_id = dg_org() order by random() limit 1;
-      tries := tries + 1; exit when not (d_ || ph) = any(seen) or tries > 12;
-    end loop;
-    seen := seen || (d_ || ph); if k = 'base' then base_ := true; end if; if k = 'case' then hit_ := true; end if;
-    r := random() * 100;
-    par_ := case when r < 78 then 'base' when r < 90 then 'purple' when r < 96 then 'gold' when r < 98.5 then 'orange' when r < 99.7 then 'red' else 'black' end;
-    run_ := dg_tc_run(par_); sn_ := 0;
-    if run_ > 0 then
-      select g into sn_ from generate_series(1, run_) g where not exists (select 1 from dg_tc_own x where x.org_id = dg_org() and x.photo = ph and x.d = d_ and x.par = par_ and x.sn = g) order by random() limit 1;
-      if sn_ is null then par_ := 'base'; sn_ := 0; end if;           -- that run is all pulled
+    if p_kind = 'starter' then k := case when r < 40 then 'base' when r < 90 then 'insert' when r < 99 then 'rare' else 'case' end;
+    else k := case when r < 18 then 'base' when r < 62 then 'insert' when r < 90 then 'rare' else 'case' end;
+      if k = 'base' and base_ then k := 'insert'; end if;             -- never two base cards in a pack
     end if;
+    if i = n and not hit_ and (p_kind = 'hit' or team_ and since >= 9) then k := 'case'; end if;
+    -- one of that kind, not already in this pack; if there is none, any other card; if that is all of them, a double
+    select u into d_ from unnest(all_) u order by (dg_tc_kind(split_part(u, '|', 1)) = k and not u = any(seen)) desc, (not u = any(seen)) desc, random() limit 1;
+    seen := seen || d_; ph := split_part(d_, '|', 2); d_ := split_part(d_, '|', 1); k := dg_tc_kind(d_);
+    if k = 'base' then base_ := true; end if; if k = 'case' then hit_ := true; end if;
+    r := random() * 100;
+    if p_kind = 'color' then par_ := case when r < 60 then 'purple' when r < 85 then 'gold' when r < 95 then 'orange' when r < 99 then 'red' else 'black' end;
+    else par_ := case when r < 78 then 'base' when r < 90 then 'purple' when r < 96 then 'gold' when r < 98.5 then 'orange' when r < 99.7 then 'red' else 'black' end; end if;
+    sn_ := 0;
+    loop
+      run_ := dg_tc_run(par_); exit when run_ = 0;
+      select g into sn_ from generate_series(1, run_) g where not exists (select 1 from dg_tc_own x where x.org_id = dg_org() and x.photo = ph and x.d = d_ and x.par = par_ and x.sn = g) order by random() limit 1;
+      exit when sn_ is not null;
+      sn_ := 0; par_ := case when p_kind = 'color' then case par_ when 'black' then 'red' when 'red' then 'orange' when 'orange' then 'gold' when 'gold' then 'purple' else 'base' end else 'base' end;   -- that run is all pulled
+    end loop;
     insert into dg_tc_own(org_id, player_id, d, photo, par, sn) values (dg_org(), pl.id, d_, ph, par_, sn_) returning * into o;
     got := got || dg_tc_j(o);
   end loop;
-  insert into dg_tc_log(org_id, kind, player_id, xp, hit) values (dg_org(), 'pack', pl.id, p_xp, hit_);
+  insert into dg_tc_log(org_id, kind, player_id, card, xp, hit) values (dg_org(), 'pack', pl.id, case when p_src = '' and not team_ then p_kind else p_src end, p_xp, hit_);
   return got;
 end $$;
+drop function if exists dg_tc_roll(dg_players, int);
 
--- buy a team pack for 300 XP. The first one is free.
-create or replace function dz_tc_open(p_tok text) returns jsonb language plpgsql security definer set search_path = public as $$
-declare pl dg_players; free_ boolean; pay jsonb; got jsonb;
+-- buy a pack with XP. The first Team Pack is free. p_who: the person for a Pick a Player pack ('p:<player>' or 'u:<account>').
+drop function if exists dz_tc_open(text);
+create or replace function dz_tc_open(p_tok text, p_kind text default 'team', p_who text default null) returns jsonb language plpgsql security definer set search_path = public as $$
+declare pl dg_players; free_ boolean; cost int := (dg_tc_pack(p_kind))[2]; pay jsonb; got jsonb;
 begin
   pl := dg_duel_me(p_tok); perform dg_tc_lock();
   if not dg_tc_on('pub') then raise exception 'packs_off'; end if;
+  if cost is null then raise exception 'bad_pack'; end if;
+  if p_kind = 'mate' and p_who is null then raise exception 'pick_who'; end if;
   if (select count(*) from dg_tc_log where player_id = pl.id and kind = 'pack' and at > now() - interval '1 day') >= 40 then raise exception 'slow_down'; end if;
-  free_ := not exists (select 1 from dg_tc_log where player_id = pl.id and kind = 'pack');
-  if not free_ and dg_tc_bank(pl.id) < 300 then raise exception 'not_enough'; end if;
-  got := dg_tc_roll(pl, case when free_ then 0 else 300 end);
-  if not free_ then pay := dg_tc_pay(pl.id, -300, ''); end if;
+  free_ := p_kind = 'team' and not exists (select 1 from dg_tc_log where player_id = pl.id and kind = 'pack' and card = '');
+  if not free_ and dg_tc_bank(pl.id) < cost then raise exception 'not_enough'; end if;
+  got := dg_tc_roll2(pl, case when free_ then 0 else cost end, p_kind, case when p_kind = 'mate' then p_who end, '');
+  if not free_ then pay := dg_tc_pay(pl.id, -cost, ''); end if;
   return jsonb_build_object('cards', got, 'pay', pay);
+end $$;
+
+-- a Team Pack for finishing the day's homework, one for each day
+create or replace function dz_tc_hw(p_tok text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare pl dg_players; d text;
+begin
+  pl := dg_duel_me(p_tok); perform dg_tc_lock();
+  if not dg_tc_on('pub') then raise exception 'packs_off'; end if;
+  d := dg_tc_hwday(pl.id); if d is null then raise exception 'had_it'; end if;
+  insert into dg_sp_claim(org_id, player_id, season, what) values (dg_org(), pl.id, 'hw', d);
+  return jsonb_build_object('cards', dg_tc_roll2(pl, 0, 'team', null, 'hw'));
+end $$;
+
+-- five plain doubles for a Team Pack. One copy of every card always stays in the binder.
+create or replace function dz_tc_swap(p_tok text, p_u uuid[]) returns jsonb language plpgsql security definer set search_path = public as $$
+declare pl dg_players;
+begin
+  pl := dg_duel_me(p_tok); perform dg_tc_lock();
+  if not dg_tc_on('pub') then raise exception 'packs_off'; end if;
+  if coalesce(array_length(p_u, 1), 0) <> 5 or (select count(distinct x) from unnest(p_u) x) <> 5 then raise exception 'need_five'; end if;
+  if (select count(*) from dg_tc_own where player_id = pl.id and u = any(p_u)) <> 5 then raise exception 'not_yours'; end if;
+  if exists (select 1 from dg_tc_own o where o.u = any(p_u) and (o.par <> 'base' or not exists (select 1 from dg_tc_own k where k.player_id = pl.id and k.d = o.d and k.photo = o.photo and not k.u = any(p_u)))) then raise exception 'not_double'; end if;
+  perform dg_tc_free(p_u);
+  delete from dg_tc_own where u = any(p_u);
+  return jsonb_build_object('cards', dg_tc_roll2(pl, 0, 'team', null, 'swap'));
+end $$;
+
+-- a coach hands out Team Packs: to one player, or to everyone on the team (p_player null)
+create or replace function dz_tc_give(p_tok text, p_player uuid default null) returns jsonb language plpgsql security definer set search_path = public as $$
+declare a dg_accounts; n int;
+begin
+  a := dg_me(p_tok); if a.role <> 'coach' or a.status <> 'active' then raise exception 'coach_only'; end if; perform dg_tc_lock();
+  if not dg_tc_on('pub') then raise exception 'packs_off'; end if;
+  if (select count(*) from dg_inbox i join dg_players p on p.id = i.player_id where i.item->>'kind' = 'tcgift' and i.at > now() - interval '1 day') >= 60 then raise exception 'slow_down'; end if;
+  insert into dg_inbox(aid, player_id, item) select 'tcg-' || gen_random_uuid(), p.id, jsonb_build_object('kind', 'tcgift', 't', 'From your coach', 'at', current_date)
+    from dg_players p where not p.sample and p.claimed_by is not null and (p_player is null or p.id = p_player);
+  get diagnostics n = row_count; if n = 0 then raise exception 'bad_player'; end if;
+  return jsonb_build_object('ok', true, 'n', n);
 end $$;
 
 -- ---------------------------------------------------------------------
@@ -373,20 +456,20 @@ begin
   end if;
   insert into dg_sp_claim(org_id, player_id, season, what) values (dg_org(), pl.id, sp->>'start', p_what) on conflict do nothing;
   if not found then raise exception 'had_it'; end if;
-  got := dg_tc_roll(pl, 0);   -- if this fails (no cards yet), the claim is undone with it
+  got := dg_tc_roll2(pl, 0, 'team', null, 'pass');   -- if this fails (no cards yet), the claim is undone with it
   return jsonb_build_object('cards', got);
 end $$;
 
--- a prize pack won in Basepaths Live: the database checks the prize note is really there, and pays it once
+-- a prize pack won in Basepaths Live, or one a coach gave: the database checks the prize note is really there, and pays it once
 create or replace function dz_tc_gift(p_tok text, p_aid text) returns jsonb language plpgsql security definer set search_path = public as $$
 declare pl dg_players;
 begin
   pl := dg_duel_me(p_tok); perform dg_tc_lock();
   if dg_sp() is null and not dg_tc_on('pub') then raise exception 'pass_off'; end if;
-  if not exists (select 1 from dg_inbox where aid = p_aid and player_id = pl.id and item->>'kind' = 'pack') then raise exception 'bad_gift'; end if;
+  if not exists (select 1 from dg_inbox where aid = p_aid and player_id = pl.id and item->>'kind' in ('pack', 'tcgift')) then raise exception 'bad_gift'; end if;
   insert into dg_sp_claim(org_id, player_id, season, what) values (dg_org(), pl.id, 'gift', p_aid) on conflict do nothing;
   if not found then raise exception 'had_it'; end if;
-  return jsonb_build_object('cards', dg_tc_roll(pl, 0));
+  return jsonb_build_object('cards', dg_tc_roll2(pl, 0, 'team', null, 'gift'));
 end $$;
 
 -- a coach gives one of his players an award card
@@ -520,5 +603,5 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
-revoke execute on function dg_tc_kind(text), dg_tc_designs(text), dg_tc_run(text), dg_tc_worth(text, text), dg_tc_lock(), dg_tc_on(text), dg_tc_bank(uuid), dg_tc_pay(uuid, int, text), dg_tc_free(uuid[]), dg_tc_name(uuid), dg_tc_j(dg_tc_own), dg_tc_photo_gone(text), dg_tc_roll(dg_players, int), dg_sp(), dg_sp_n(jsonb, jsonb), dg_sp_goal(jsonb), dg_sp_team(jsonb) from public, anon, authenticated;
-grant execute on function dz_tc_state(text), dz_tc_open(text), dz_tc_back(text, uuid[]), dz_tc_list(text, uuid, int), dz_tc_unlist(text, uuid), dz_tc_buy(text, uuid, int), dz_tc_cards(text, uuid), dz_tc_offer(text, uuid, uuid[], uuid[]), dz_tc_answer(text, uuid, text), dz_tc_pass(text, text), dz_tc_gift(text, text), dz_tc_award(text, uuid, text) to anon, authenticated;
+revoke execute on function dg_tc_kind(text), dg_tc_designs(text), dg_tc_run(text), dg_tc_worth(text, text), dg_tc_lock(), dg_tc_on(text), dg_tc_bank(uuid), dg_tc_pay(uuid, int, text), dg_tc_free(uuid[]), dg_tc_name(uuid), dg_tc_j(dg_tc_own), dg_tc_photo_gone(text), dg_tc_roll2(dg_players, int, text, text, text), dg_tc_pack(text), dg_tc_hwday(uuid), dg_sp(), dg_sp_n(jsonb, jsonb), dg_sp_goal(jsonb), dg_sp_team(jsonb) from public, anon, authenticated;
+grant execute on function dz_tc_state(text), dz_tc_open(text, text, text), dz_tc_hw(text), dz_tc_swap(text, uuid[]), dz_tc_give(text, uuid), dz_tc_back(text, uuid[]), dz_tc_list(text, uuid, int), dz_tc_unlist(text, uuid), dz_tc_buy(text, uuid, int), dz_tc_cards(text, uuid), dz_tc_offer(text, uuid, uuid[], uuid[]), dz_tc_answer(text, uuid, text), dz_tc_pass(text, text), dz_tc_gift(text, text), dz_tc_award(text, uuid, text) to anon, authenticated;
