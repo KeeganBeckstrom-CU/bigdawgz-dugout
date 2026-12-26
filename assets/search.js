@@ -19,7 +19,7 @@
     ['Open a card pack', 'Rookie Rush, All-Star Surge and more', 'pack', A('go=cards'), 'packs rip open buy', 'pc'],
     ['Card guide', 'Rarity, parallels, autographs', 'binder', A('go=cguide'), 'guide rarity parallels autos', 'pc'],
     ['Museum', 'The Road to Cooperstown: 100 moments', 'museum-icon', BASE + 'museum/', 'museum moments history hall of fame cooperstown', 'a'],
-    ['History lessons', '2 lessons a week + a quiz, until Cooperstown', 'museum-icon', BASE + 'museum/#lessons', 'history lesson quiz cooperstown calendar schedule road', 'a'],
+    ['History lessons', '100 true baseball stories, all open', 'museum-icon', BASE + 'museum/#lessons', 'history lesson quiz cooperstown calendar schedule road', 'a'],
     ['Leaderboards', 'Top scores on the team', 'trophy', A('go=boards'), 'rank leaders top scores', 'a'],
     ['My high scores', 'Your best in every game', 'cat/star', A('a=hsp:me'), 'best scores records', 'p'],
     ['Trades', 'Swap cards with teammates', 'chest-open', A('go=trade'), 'trade swap cards', 'p'],
@@ -56,8 +56,8 @@
     ['Payments', 'Season fee and Venmo', 'coin', A('parent&go=money'), 'pay venmo fee dues owed', 'f'],
     ['Account', 'Your settings', 'cat/star', A('go=acct'), 'account settings', 'cf']
   ];
-  var GAMES = [['derby', 'Home Run Derby'], ['bases', 'Run the Bases'], ['glove', 'Gold Glove'], ['ace', 'Ace'], ['corn', 'Can of Corn'], ['trivia', 'Trivia Blitz'], ['swing', 'Barrel Up'], ['play', "Where's the Play?"], ['pos', 'Position Numbers'], ['signs', 'Signs'], ['steal', 'Steal or Stay'], ['cut', 'Cutoff Captain'], ['score', 'Scorebook Scramble'], ['word', 'Six Swings'], ['four', 'Four Bagger'], ['call', 'Make the Call'], ['count', 'Count It'], ['send', 'Send or Hold'], ['backup', 'Back It Up'], ['rbook', 'Rule Book'], ['rules', 'Rules'], ['stat', 'Stat Attack'], ['who', 'Who Am I?']];
-  var FX = { derby: 1, bases: 1, glove: 1, ace: 1, corn: 1 };
+  var GAMES = [['pickle', 'Pickle!'], ['derby', 'Home Run Derby'], ['bases', 'Run the Bases'], ['glove', 'Gold Glove'], ['ace', 'Ace'], ['corn', 'Can of Corn'], ['trivia', 'Trivia Blitz'], ['swing', 'Barrel Up'], ['play', "Where's the Play?"], ['pos', 'Position Numbers'], ['signs', 'Signs'], ['steal', 'Steal or Stay'], ['cut', 'Cutoff Captain'], ['score', 'Scorebook Scramble'], ['word', 'Six Swings'], ['four', 'Four Bagger'], ['call', 'Make the Call'], ['count', 'Count It'], ['send', 'Send or Hold'], ['backup', 'Back It Up'], ['rbook', 'Rule Book'], ['rules', 'Rules'], ['stat', 'Stat Attack'], ['who', 'Who Am I?']];
+  var FX = { pickle: 1, derby: 1, bases: 1, glove: 1, ace: 1, corn: 1 };
   function ok(r) { return r === 'a' || !who || (player && r.indexOf('p') >= 0) || (coach && r.indexOf('c') >= 0) || (parent && r.indexOf('f') >= 0); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -70,12 +70,12 @@
     s.onload = function () { drills = (window.DRL || {}).D || []; loading = false; cb && cb(); }; document.head.appendChild(s);
   }
 
-  var css = '.zs-ov{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:rgba(30,14,4,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:Fredoka,system-ui,sans-serif;color:#fff4dc;animation:zsin .2s ease}' +
+  var css = '.zs-ov{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:rgba(30,14,4,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:Archivo,system-ui,sans-serif;color:#fff4dc;animation:zsin .2s ease}' +
     '@keyframes zsin{from{opacity:0}}' +
     '.zs-top{display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 10px;max-width:520px;width:100%;margin:0 auto;box-sizing:border-box}' +
     '.zs-box{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:50px;padding:0 14px;border-radius:999px;background:linear-gradient(180deg,#8a5530,#6b3f1e);box-shadow:inset 0 0 0 2.5px #ffd35a,inset 0 0 0 5px #5a3418,0 6px 14px rgba(0,0,0,.4)}' +
-    '.zs-box input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;color:#fff4dc;font:600 17px Fredoka,system-ui,sans-serif}.zs-box input::placeholder{color:#e8c99a}' +
-    '.zs-x{flex:none;height:44px;padding:0 14px;border:0;border-radius:999px;background:rgba(90,52,24,.95);color:#fff4dc;font:700 15px Fredoka,sans-serif;cursor:pointer}' +
+    '.zs-box input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;color:#fff4dc;font:600 17px Archivo,system-ui,sans-serif}.zs-box input::placeholder{color:#e8c99a}' +
+    '.zs-x{flex:none;height:44px;padding:0 14px;border:0;border-radius:999px;background:rgba(90,52,24,.95);color:#fff4dc;font:700 15px Archivo,sans-serif;cursor:pointer}' +
     '.zs-list{flex:1;overflow-y:auto;max-width:520px;width:100%;margin:0 auto;padding:4px 14px calc(env(safe-area-inset-bottom,0px) + 24px);box-sizing:border-box}' +
     '.zs-h{margin:14px 4px 6px;font-weight:700;font-size:13px;color:#ffe27a;text-transform:uppercase;letter-spacing:.05em}' +
     '.zs-r{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:7px;border-radius:16px;text-decoration:none;color:#fff4dc;background:linear-gradient(180deg,#8a5530,#6b3f1e);box-shadow:inset 0 0 0 2px #a8703f,inset 0 0 0 4px #5a3418,0 4px 10px rgba(0,0,0,.3)}' +

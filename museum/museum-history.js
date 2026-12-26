@@ -1,5 +1,5 @@
-/* Lessons tab in the museum: two history lessons a week, a quiz at the end of the week,
-   spread out until Cooperstown. The coach sets the dates here. Uses assets/history-plan.js. */
+/* Lessons tab in the museum. Dec 26: every lesson is open to everyone, any day, on every team. A coach can still plan two a week
+   with a quiz (optional); the dates only suggest what to read next, they never lock anything. Uses assets/history-plan.js. */
 (function () {
   if (!window.BPH) return;
   var H = window.BPH;
@@ -11,7 +11,6 @@
   var ERAS = window.BP_ERAS || [];
   var main = document.querySelector('main'), nav = document.getElementById('nav');
 
-  if (!ON) return; /* not a 12U team: the museum stays as it was */
 
   /* the Lessons tab, first in the row */
   var sec = document.createElement('section'); sec.className = 'scr'; sec.id = 's-les'; main.appendChild(sec);
@@ -20,7 +19,8 @@
   nav.insertBefore(tb, nav.firstChild);
   tb.onclick = function () { go('les'); tone(520, 0, .05); };
 
-  /* capsules now come from passing the weekly quiz, not homework */
+  /* no capsules (Dec 26): nothing to win or open first */
+  ['#capChip', '#nav [data-t="caps"]', '#notesBtn', '#prevBtn'].forEach(function (q) { var e = document.querySelector(q); if (e) { e.hidden = true; e.style.setProperty('display', 'none', 'important'); } });
   window.addRep = function (why) { toast(why); };
   var _rc = renderCaps;
   renderCaps = function () {
@@ -38,18 +38,33 @@
   /* ---------- the Lessons screen ---------- */
   var draft = null; /* coach's unsaved plan edits */
   function stTag(s, L) {
-    return s === 'done' ? '<span class="zst ok">✓ Done</span>' : s === 'today' ? '<span class="zst go">Start ›</span>' : s === 'late' ? '<span class="zst late">Catch up ›</span>' : '<span class="zst lock">🔒 ' + H.DAYN[(new Date(L.date + 'T12:00').getDay() || 7)] + '</span>';
+    return s === 'done' ? '<span class="zst ok">✓ Done</span>' : s === 'today' ? '<span class="zst go">Start ›</span>' : s === 'late' ? '<span class="zst late">Catch up ›</span>' : '<span class="zst go">Read ›</span>';
   }
+  function read(id, pr) { return !!((pr && pr.l[id]) || (pid && S.sealed[id])); }
+  /* one row in the full list: no dates, always open */
+  function storyRow(m, pr) {
+    var d = read(m[0], pr);
+    return '<button class="zl zfree s-' + (d ? 'done' : 'open') + '" data-les="' + m[0] + '" data-date="' + H.today() + '" aria-label="' + esc(m[3]) + ', ' + m[2] + (d ? ', read' : '') + '"><span class="zday"><b>' + m[2] + '</b></span><span class="ztx"><b>' + esc(m[3]) + '</b></span>' + (d ? '<span class="zst ok">✓ Read</span>' : '<span class="zst go">Read ›</span>') + '</button>';
+  }
+  function allList(pr) {
+    var M0 = window.BP_MOMENTS || [], first = -1;
+    ERAS.forEach(function (e, i) { if (first < 0 && M0.some(function (m) { return m[1] === i && !read(m[0], pr); })) first = i; });
+    return '<h3 class="zh3">All ' + M0.length + ' lessons</h3>' + ERAS.map(function (e, i) {
+      var L = M0.filter(function (m) { return m[1] === i; }); if (!L.length) return ''; var n = L.filter(function (m) { return read(m[0], pr); }).length, op = OPEN[i] == null ? i === first : OPEN[i];
+      return '<details class="zwk2 zera" data-era="' + i + '"' + (op ? ' open' : '') + '><summary class="zwh"><b>' + esc(e) + '</b><small>' + L.length + ' lessons' + (pid ? ' · ' + n + ' read' : '') + '</small></summary>' + L.map(function (m) { return storyRow(m, pr); }).join('') + '</details>';
+    }).join('');
+  }
+  var OPEN = {};
   function lessonRow(L, pr) {
-    var s = pr ? H.lessonState(L, pr) : (L.date > H.today() ? 'locked' : 'today');
-    var lbl = L.t + ', ' + H.nice(L.date) + ', ' + ({ done: 'done', today: 'today', late: 'missed, catch up', locked: 'opens ' + H.nice(L.date) })[s];
-    return '<button class="zl s-' + s + '" data-les="' + L.id + '" data-date="' + L.date + '"' + (L.review ? ' data-rev="1"' : '') + (s === 'locked' ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(lbl) + '">' +
+    var s = pr ? H.lessonState(L, pr) : 'open'; if (read(L.id, pr) && !L.review) s = 'done';
+    var lbl = L.t + ', ' + H.nice(L.date) + ', ' + ({ done: 'done', today: 'today', late: 'catch up', open: 'open' })[s];
+    return '<button class="zl s-' + s + '" data-les="' + L.id + '" data-date="' + L.date + '"' + (L.review ? ' data-rev="1"' : '') + ' aria-label="' + esc(lbl) + '">' +
       '<span class="zday"><b>' + H.nice(L.date).split(',')[0] + '</b><small>' + H.nice(L.date).split(', ')[1] + '</small></span>' +
       '<span class="ztx"><small>' + (L.review ? 'Review · ' : '') + L.yr + ' · ' + esc(ERAS[L.era] || '') + '</small><b>' + esc(L.t) + '</b></span>' + stTag(s, L) + '</button>';
   }
   function quizRow(w, pr) {
     var s = pr ? H.quizState(w, pr) : 'locked', sc = pr && pr.q[w.n];
-    var tag = s === 'passed' ? '<span class="zst ok">✓ ' + sc + '/' + w.lessons.length + '</span>' : s === 'open' ? '<span class="zst go">Take it ›</span>' : s === 'needs' ? '<span class="zst lock">Finish lessons</span>' : '<span class="zst lock">🔒 ' + H.nice(w.quiz).split(',')[0] + '</span>';
+    var tag = s === 'passed' ? '<span class="zst ok">✓ ' + sc + '/' + w.lessons.length + '</span>' : s === 'open' ? '<span class="zst go">Take it ›</span>' : s === 'needs' ? '<span class="zst lock">Finish lessons</span>' : '<span class="zst lock">After reading</span>';
     return '<button class="zl zq s-' + s + '" data-quiz="' + w.n + '"' + (s === 'open' || s === 'passed' ? '' : ' aria-disabled="true"') + ' aria-label="Week ' + w.n + ' quiz, ' + esc(H.nice(w.quiz)) + '">' +
       '<span class="zday zqd"><b>Quiz</b><small>' + H.nice(w.quiz).split(', ')[1] + '</small></span>' +
       '<span class="ztx"><small>End of week ' + w.n + '</small><b>Week ' + w.n + ' quiz · ' + w.lessons.length + ' questions</b></span>' + tag + '</button>';
@@ -58,20 +73,17 @@
 
   function render() {
     var P = H.plan(), ws = H.weeks(P), t = H.today(), pr = pid ? H.prog(pid) : null;
-    var cur = H.current(ws, t), total = ws.reduce(function (s, w) { return s + (w.review ? 0 : w.lessons.length); }, 0);
-    var done = pr ? Object.keys(pr.l).filter(function (k) { return k.indexOf('r:') !== 0; }).length : 0;
+    var cur = H.current(ws, t), total = (window.BP_MOMENTS || []).length;
+    var done = pr ? (window.BP_MOMENTS || []).filter(function (m) { return read(m[0], pr); }).length : 0;
     var weeksLeft = P.trip ? Math.max(0, Math.ceil((new Date(P.trip + 'T12:00') - new Date(t + 'T12:00')) / 6048e5)) : 0;
-    var h = '<div class="sec zles"><h2 class="h1">Road to Cooperstown</h2>' +
-      '<p class="sub">Two short history lessons a week, then a quiz to finish the week. ' + (P.trip ? '<b>' + weeksLeft + ' week' + (weeksLeft === 1 ? '' : 's') + '</b> until Cooperstown (' + esc(H.nice(P.trip)) + ').' : '') + '</p>';
-    if (pr && total) h += '<div class="zprog" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + done + '" aria-label="Lessons done"><i style="width:' + Math.round(done / total * 100) + '%"></i></div><p class="zpl"><b>' + done + '</b> of ' + total + ' lessons done</p>';
-    if (coach) h += planner(P, ws);
+    var h = '<div class="sec zles"><h2 class="h1">History lessons</h2><p class="sub">Baseball’s greatest stories, oldest to newest. Every one is open. Read any of them, any time.</p>';
+    if (pr && total) h += '<div class="zprog" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + done + '" aria-label="Lessons done"><i style="width:' + Math.round(done / total * 100) + '%"></i></div><p class="zpl"><b>' + done + '</b> of ' + total + ' lessons read</p>';
     if (!P.trip) {
-      h += '<div class="card zempty2"><img src="../assets/img/scoreboard.png" alt=""><b>' + (coach ? 'Set the Cooperstown date above to build the calendar.' : 'Lessons start once Coach sets the Cooperstown date.') + '</b></div></div>';
+      h += allList(pr) + (coach && ON ? planBox(P, ws) : '') + '</div>';
       sec.innerHTML = h; bind(); return;
     }
-    if (!pid && !coach) h += '<div class="card zempty2"><b>' + (parent ? 'Your player does these on their own login.' : 'Sign in to start your lessons.') + '</b>' + (parent ? '' : '<a class="btn" href="../app/#signin">Sign in</a>') + '</div>';
     if (cur) {
-      h += '<div class="zwk2"><div class="zwh"><small>Week ' + cur.n + ' of ' + ws.length + ' · ' + esc(H.nice(cur.start)).split(', ')[1] + '–' + esc(H.nice(H.add(cur.start, 6))).split(', ')[1] + '</small><b>' + esc(eraOf(cur)) + '</b></div>' +
+      h += '<div class="zwk2"><div class="zwh"><small>This week from Coach · ' + esc(H.nice(cur.start)).split(', ')[1] + '–' + esc(H.nice(H.add(cur.start, 6))).split(', ')[1] + '</small><b>' + esc(eraOf(cur)) + '</b></div>' +
         cur.lessons.map(function (L) { return lessonRow(L, pr); }).join('') + quizRow(cur, pr) + '</div>';
     }
     /* catch-up from earlier weeks */
@@ -83,26 +95,28 @@
       }).join('');
     }
     var next = ws.filter(function (w) { return cur && w.n > cur.n; }).slice(0, 3);
-    if (next.length) h += '<h3 class="zh3">Coming up</h3><div class="card znext2">' + next.map(function (w) {
+    if (next.length && coach) h += '<h3 class="zh3">Coming up</h3><div class="card znext2">' + next.map(function (w) {
       return '<div><b>Week ' + w.n + '</b><span>' + esc(eraOf(w)) + '</span><small>starts ' + esc(H.nice(w.start)) + '</small></div>';
     }).join('') + '</div>';
     if (pr && past.length) h += '<h3 class="zh3">Your quizzes</h3><div class="zqs">' + past.concat(cur && H.quizState(cur, pr) === 'passed' ? [cur] : []).map(function (w) {
       var sc = pr.q[w.n]; return '<span class="' + (sc >= 2 ? 'ok' : '') + '">Wk ' + w.n + '<b>' + (sc == null ? '–' : sc + '/' + w.lessons.length) + '</b></span>';
     }).join('') + '</div>';
-    if (coach) h += teamCard(ws, cur);
+    h += allList(pr);
+    if (coach) h += teamCard(ws, cur) + (ON ? planBox(P, ws) : '');
     h += '</div>';
     sec.innerHTML = h; bind(); badge();
   }
 
+  function planBox(P, ws) { return '<details class="zwk2 zera zplanbox"' + (draft ? ' open' : '') + '><summary class="zwh"><b>Plan a weekly schedule</b><small>Optional: two lessons and a quiz each week' + (P.trip ? ', through ' + esc(H.nice(P.trip)) : '') + '</small></summary>' + planner(P, ws) + '</details>'; }
   function planner(P, ws) {
     var d = draft || { start: P.start, trip: P.trip, days: P.days.slice(), quiz: P.quiz };
     var n = ws.length, nl = ws.reduce(function (s, w) { return s + (w.review ? 0 : w.lessons.length); }, 0);
     var days = [1, 2, 3, 4, 5, 6, 7].map(function (k) { var o = d.days.indexOf(k) >= 0; return '<button class="zchip' + (o ? ' on' : '') + '" data-day="' + k + '" aria-pressed="' + o + '">' + H.DAYN[k] + '</button>'; }).join('');
     var qd = [1, 2, 3, 4, 5, 6, 7].filter(function (k) { return k > Math.max.apply(null, d.days); }).map(function (k) { var o = d.quiz === k; return '<button class="zchip' + (o ? ' on' : '') + '" data-qday="' + k + '" aria-pressed="' + o + '">' + H.DAYN[k] + '</button>'; }).join('');
-    return '<div class="card zplan"><b class="zpt">Coach: lesson calendar</b>' +
+    return '<div class="card zplan"><b class="zpt">Suggested reading days</b>' +
       (P.sample ? '<p class="zwarn">These are sample dates. Put in your real dates.</p>' : '') +
       '<label class="zf"><span>Lessons start</span><input type="date" id="hpStart" value="' + esc(d.start) + '"></label>' +
-      '<label class="zf"><span>Cooperstown date</span><input type="date" id="hpTrip" value="' + esc(d.trip) + '" min="' + esc(d.start) + '"></label>' +
+      '<label class="zf"><span>Last day</span><input type="date" id="hpTrip" value="' + esc(d.trip) + '" min="' + esc(d.start) + '"></label>' +
       '<div class="zf"><span id="hpDl">Lesson days (pick 2)</span><div class="zchips" role="group" aria-labelledby="hpDl">' + days + '</div></div>' +
       '<div class="zf"><span id="hpQl">Quiz day</span><div class="zchips" role="group" aria-labelledby="hpQl">' + (qd || '<small>Pick lesson days earlier in the week</small>') + '</div></div>' +
       '<button class="btn" id="hpSave">Save calendar</button>' +
@@ -120,9 +134,10 @@
   }
 
   function bind() {
-    sec.querySelectorAll('[data-les]').forEach(function (b) { b.onclick = function () { if (b.getAttribute('aria-disabled')) { toast('Opens ' + H.nice(b.dataset.date)); return; } openLesson(b.dataset.les, b.dataset.date, !!b.dataset.rev); }; });
-    sec.querySelectorAll('[data-quiz]').forEach(function (b) { b.onclick = function () { if (b.getAttribute('aria-disabled')) { toast(/Finish/.test(b.textContent) ? 'Finish this week’s 2 lessons first' : 'The quiz opens at the end of the week'); return; } quiz(+b.dataset.quiz); }; });
-    if (!coach) return;
+    sec.querySelectorAll('[data-les]').forEach(function (b) { b.onclick = function () { openLesson(b.dataset.les, b.dataset.date, !!b.dataset.rev); }; });
+    sec.querySelectorAll('[data-quiz]').forEach(function (b) { b.onclick = function () { if (b.getAttribute('aria-disabled')) { toast('Read this week’s 2 lessons first'); return; } quiz(+b.dataset.quiz); }; });
+    sec.querySelectorAll('.zera[data-era]').forEach(function (x) { x.addEventListener('toggle', function () { OPEN[x.dataset.era] = x.open; }); });
+    if (!coach || !document.getElementById('hpStart')) return;
     var d = draft || (draft = (function () { var P = H.plan(); return { start: P.start, trip: P.trip, days: P.days.slice(), quiz: P.quiz }; })());
     var S1 = document.getElementById('hpStart'), T1 = document.getElementById('hpTrip');
     S1.onchange = function () { d.start = S1.value; render(); };
@@ -131,7 +146,7 @@
     sec.querySelectorAll('[data-qday]').forEach(function (b) { b.onclick = function () { d.quiz = +b.dataset.qday; render(); }; });
     document.getElementById('hpSave').onclick = function () {
       if (d.days.length !== 2) { toast('Pick 2 lesson days'); return; }
-      if (!d.trip || d.trip <= d.start) { toast('Put in the Cooperstown date'); return; }
+      if (!d.trip || d.trip <= d.start) { toast('Put in the last day'); return; }
       H.setPlan({ start: d.start, trip: d.trip, days: d.days, quiz: d.quiz }); draft = null; render(); toast('Calendar saved'); chime && chime('c');
     };
   }
@@ -144,10 +159,11 @@
   /* ---------- a lesson = the Moment's story ---------- */
   var CUR = null;
   function openLesson(id, date, rev) {
-    if (!S.owned[id]) { S.owned[id] = Date.now(); save(); }
     CUR = { id: id, key: rev ? 'r:' + id + ':' + date : id };
     openStory(id);
   }
+  /* a story read anywhere in the museum counts as its lesson */
+  var _os = openStory; openStory = function (id) { if (!CUR || CUR.id !== id) CUR = { id: id, key: id }; return _os(id); };
   new MutationObserver(function () {
     if (!CUR) return;
     var st = document.querySelector('.story .sb-end');
@@ -185,11 +201,11 @@
     function end() {
       var pass = right >= Math.min(2, qs.length), before = pid ? H.prog(pid).q[n] : null, first = pass && !(before >= 2);
       if (pid) H.mark(pid, 'q', String(n), right);
-      if (first) { S.caps++; save(); renderAll(); chime && chime('l'); confetti && confetti(80); }
-      openModal('<div class="zquiz zend"><small>Week ' + n + ' quiz</small><div class="zbig">' + right + '/' + qs.length + '</div><h3>' + (pass ? (first ? 'You earned a time capsule!' : 'Passed!') : 'So close. Read the stories again and retry.') + '</h3>' +
-        (pass ? '<button class="btn" id="zqCap">' + (first ? 'Open it in Capsules' : 'Back to lessons') + '</button>' : '<button class="btn" id="zqRe">Try again</button>') + '</div>');
+      if (first) { chime && chime('l'); confetti && confetti(80); }
+      openModal('<div class="zquiz zend"><small>Week ' + n + ' quiz</small><div class="zbig">' + right + '/' + qs.length + '</div><h3>' + (pass ? 'You passed!' : 'So close. Read the stories again and retry.') + '</h3>' +
+        (pass ? '<button class="btn" id="zqCap">' + 'Back to lessons' + '</button>' : '<button class="btn" id="zqRe">Try again</button>') + '</div>');
       var a = document.getElementById('zqCap'), r = document.getElementById('zqRe');
-      if (a) a.onclick = function () { closeModal(); go(first ? 'caps' : 'les'); };
+      if (a) a.onclick = function () { closeModal(); go('les'); };
       if (r) r.onclick = function () { i = 0; right = 0; step(); };
       render();
     }

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script src="../assets/net.js"></script><meta name="bp-build" content="20261225120047">
+<head><script src="../assets/net.js"></script><meta name="bp-build" content="20261226125618">
 <meta charset="utf-8">
 <script src="../assets/peek.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="../assets/arcade/arcade.css">
 <link rel="stylesheet" href="../assets/team-colors.css">
 <script>window.ZTC_STYLE = 'full';</script><script src="../assets/team-colors.js"></script>
-<link rel="stylesheet" href="../assets/simple.css">
+<link rel="stylesheet" href="../assets/simple.css"><link rel="stylesheet" href="../assets/night.css"><script src="../assets/modern.js"></script>
 </head>
 <body>
 <img class="bgfill" src="../assets/img/park.jpg" alt="">
@@ -30,25 +30,30 @@
 <script src="../assets/sound.js"></script>
 <script src="../assets/profile.js"></script><script src="../assets/rules.js"></script><script src="../assets/team-sync.js"></script>
 <script src="../assets/arcade/data.js"></script>
+<script src="../assets/arcade/golden.js"></script>
 <script>
 (function () {
   var A = window.ARC, p = Profile.data;
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function game(k) { return A.GAMES.find(function (g) { return g[0] === k; }); }
   document.getElementById('xp').textContent = p.xp.toLocaleString();
-  var FXG = [['derby', 'Home Run Derby', 'Swing for the fences. Lay off the bad ones.'], ['bases', 'Run the Bases', 'Read the ball, read the coach. Go or stay?'], ['glove', 'Gold Glove', 'Get in front of the grounder, then make the throw.'], ['ace', 'Ace', 'Pick the pitch, hit your spot, win the count.'], ['corn', 'Can of Corn', 'Read the fly ball, then hit your cutoff.']];
-  var fxHTML = '<h2 class="grp"><b>Play ball</b><span>new · play it out on the field</span></h2><div class="cards feat">' + FXG.map(function (g) {
+  var FXG = [['pickle', 'Pickle!', 'Caught in a rundown. Juke, dive and make them throw.'], ['derby', 'Home Run Derby', 'Swing for the fences. Lay off the bad ones.'], ['bases', 'Run the Bases', 'Read the ball, read the coach. Go or stay?'], ['glove', 'Gold Glove', 'Get in front of the grounder, then make the throw.'], ['ace', 'Ace', 'Pick the pitch, hit your spot, win the count.'], ['corn', 'Can of Corn', 'Read the fly ball, then hit your cutoff.']];
+  /* Golden Game of the Day: one game pays double XP, a new one every day */
+  var GD = window.Golden, gt = GD.today, gtm = GD.tomorrow();
+  function goldBadge(k) { return GD.is(k) ? '<i class="g2x">2× XP</i>' : ''; }
+  var goldHTML = '<a class="goldcard" href="' + gt.href + '"><span class="shine" aria-hidden="true"></span><img src="../assets/img/games/' + gt.icon + '.png" alt=""><span class="gtxt"><small>Golden Game of the Day</small><b>' + esc(gt.name) + '</b><em><img src="../assets/img/coin.png" alt="">Double XP today</em></span><span class="gplay">Play</span></a><p class="goldnext">Tomorrow: ' + esc(gtm.name) + '</p>';
+  var fxHTML = goldHTML + '<h2 class="grp"><b>Play ball</b><span>play it out on the field</span></h2><div class="cards feat">' + FXG.map(function (g) {
     var k = g[0], hs = p.hs[k], pips = [0, 1, 2, 3].map(function (i) { return '<i class="' + (p.best[i ? k + '_' + i : k] != null ? 'on' : '') + '"></i>'; }).join('');
-    return '<a class="gcard big" href="fx.html?g=' + k + '"><img src="../assets/img/games/' + k + '.png" alt=""><b>' + esc(g[1]) + '</b><small>' + esc(g[2]) + '</small><span class="meta"><span class="pips" aria-label="Levels finished">' + pips + '</span><span class="hs">' + (hs ? hs.s + ' pts' : '') + '</span></span></a>';
+    return '<a class="gcard big' + (GD.is(k) ? ' isgold' : '') + '" href="fx.html?g=' + k + '">' + (k === 'pickle' ? '<i class="gnew">New</i>' : '') + goldBadge(k) + '<img src="../assets/img/games/' + k + '.png" alt=""><b>' + esc(g[1]) + '</b><small>' + esc(g[2]) + '</small><span class="meta"><span class="pips" aria-label="Levels finished">' + pips + '</span><span class="hs">' + (hs ? hs.s + ' pts' : '') + '</span></span></a>';
   }).join('') + '</div>';
   document.getElementById('hub').innerHTML = fxHTML + A.GGROUPS.map(function (gr) {
     return '<h2 class="grp"><b>' + esc(gr[0]) + '</b><span>' + esc(gr[1]) + '</span></h2><div class="cards">' + gr[2].map(function (k) {
       var g = game(k), hs = p.hs[k];
       var pips = [0, 1, 2, 3].map(function (i) { return '<i class="' + (p.best[i ? k + '_' + i : k] != null ? 'on' : '') + '"></i>'; }).join('');
-      return '<a class="gcard" href="game.html?g=' + k + '"><img src="../assets/img/games/' + k + '.png" alt=""><b>' + esc(g[2]) + '</b><small>' + esc(g[3]) + '</small><span class="meta"><span class="pips" aria-label="Levels finished">' + pips + '</span><span class="hs">' + (hs ? hs.s + ' pts' : '') + '</span></span></a>';
+      return '<a class="gcard' + (GD.is(k) ? ' isgold' : '') + '" href="game.html?g=' + k + '">' + goldBadge(k) + '<img src="../assets/img/games/' + k + '.png" alt=""><b>' + esc(g[2]) + '</b><small>' + esc(g[3]) + '</small><span class="meta"><span class="pips" aria-label="Levels finished">' + pips + '</span><span class="hs">' + (hs ? hs.s + ' pts' : '') + '</span></span></a>';
     }).join('') + '</div>';
   }).join('');
-  document.querySelectorAll('.gcard').forEach(function (a) { a.addEventListener('click', function () { Sound.tone(660, .07, 'sine', .06); }); });
+  document.querySelectorAll('.gcard,.goldcard').forEach(function (a) { a.addEventListener('click', function () { Sound.tone(660, .07, 'sine', .06); }); });
 })();
 </script>
 <script src="../assets/search.js"></script>

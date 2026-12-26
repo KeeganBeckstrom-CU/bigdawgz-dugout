@@ -36,14 +36,26 @@
   /* ---- the photos ---- */
   var LST = null, loadAt = 0, off = false;
   function phs() { if (!real()) { var t = tc(); return t.ph || (t.ph = []); } if (!LST) LST = safe(function () { return JSON.parse(localStorage.getItem('bp-tcl-' + okey()) || '[]'); }, []); return LST; }
-  function keepList() { if (real()) { try { localStorage.setItem('bp-tcl-' + okey(), JSON.stringify(LST || [])); } catch (e) {} } else safe(function () { save(); }); reg(); }
+  function keepList() { if (real()) { try { localStorage.setItem('bp-tcl-' + okey(), JSON.stringify(LST || [])); } catch (e) {} } else safe(function () { save(); }); reg(); setTimeout(function () { document.dispatchEvent(new Event('bp-photos')); }, 0); }
   function load(force) {
     if (!real() || off || (!force && Date.now() - loadAt < 60000)) return Promise.resolve(); loadAt = Date.now();
     return rpc('dz_tcard_list', { p_tok: TOK }).then(function (r) { LST = (r && r.ph) || []; keepList(); draw(); },
       function (e) { if (/dz_tcard_list|PGRST202|schema cache|Could not find/i.test(String(e && e.message))) off = true; draw(); });
   }
-  function meta(ph) { var m = {}; ['n', 'k', 'num', 'pos', 'x', 'y', 'z', 'q', 'b'].forEach(function (k) { if (ph[k] != null && ph[k] !== '') m[k] = ph[k]; }); return m; }
+  function meta(ph) { var m = {}; ['n', 'k', 'num', 'pos', 'x', 'y', 'z', 'q', 'b', 'h'].forEach(function (k) { if (ph[k] != null && ph[k] !== '') m[k] = ph[k]; }); return m; }
   function push(ph, img) { return net() ? rpc('dz_tcard_put', { p_tok: TOK, p_id: ph.id, p_who: ph.who, p_meta: meta(ph), p_img: img || null }) : Promise.resolve(); }
+  /* the big picture on Today (player) and Home (parent): the newest photo, unless they picked another one or the team logo.
+     The pick is kept with the newest photo ('h'), so it follows the player to every phone, and a new upload shows by itself. */
+  function heroOf(pid) {
+    var L = phs().filter(function (p) { return p.who === 'p:' + pid; }), n = L[L.length - 1]; if (!n) return { list: [], id: '' };
+    return { list: L, id: n.h === 'logo' ? '' : L.some(function (p) { return p.id === n.h; }) ? n.h : n.id, can: canEdit(n) };
+  }
+  function heroSet(pid, v) {
+    var L = heroOf(pid).list, n = L[L.length - 1]; if (!n || !canEdit(n)) return Promise.resolve(false);
+    if (S.peek) { toast('This is a preview. Nothing is saved.'); return Promise.resolve(false); }
+    var old = n.h; n.h = v === n.id ? '' : v; keepList();
+    return push(n).then(function () { return true; }, function () { n.h = old; keepList(); toast('Couldn\u2019t save that to the team. Try again.'); return false; });
+  }
   function person(ph) {
     if (/^p:/.test(ph.who || '')) { var p = (S.players || []).filter(function (x) { return String(x.id) === ph.who.slice(2); })[0]; return p ? { n: p.n, num: p.num ? String(p.num) : '', pos: p.pos || '' } : ph.w && ph.w.n ? { n: ph.w.n, num: ph.w.num ? String(ph.w.num) : '', pos: ph.w.pos || '' } : ph.n ? { n: ph.n, num: '', pos: '' } : null; }
     if (/^u:/.test(ph.who || '')) return { n: ph.n || 'Team', num: '', pos: ph.k === 'coach' ? 'COACH' : 'FAN' };
@@ -336,7 +348,7 @@
   document.addEventListener('pointercancel', function () { D = null; });
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-a="xpdone"]') && safe(function () { return view; }, '') === 'zcards') setTimeout(draw, 30); }, true);
 
-  window.zTeamCards = { cards: cards, get: function (id) { return BY[id]; }, html: cardHTML, lock: lockHTML, tap: tap, pic: pic, extra: extra, look: function () { return Promise.all([CardArt.ready(), look()]).then(function (r) { return r[1]; }); }, draw: draw, net: net, live: real, okey: okey, roster: roster, tc: tc,
+  window.zTeamCards = { hero: heroOf, heroSet: heroSet, cards: cards, get: function (id) { return BY[id]; }, html: cardHTML, lock: lockHTML, tap: tap, pic: pic, extra: extra, look: function () { return Promise.all([CardArt.ready(), look()]).then(function (r) { return r[1]; }); }, draw: draw, net: net, live: real, okey: okey, roster: roster, tc: tc,
     person: function (id) { return have(id).then(function (ok) { return ok ? person_(id) : null; }); }, art: ART, add: addFiles, addCut: addCut, cutout: cutout, mem: MEM, reg: reg, refresh: function () { return load(true); }, photos: phs, V: V };
   reg();
 })();

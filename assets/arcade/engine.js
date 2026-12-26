@@ -143,12 +143,13 @@
     var k = G.k, lv = G.lv || 0, p = P.data, bk = bestKey(k, lv);
     if (lv === 3) xp = Math.min(xp, 120);
     xp = Math.round(xp * XPM[lv]);
+    var isGold = window.Golden && window.Golden.is(k); if (isGold) xp = window.Golden.xp(k, xp);
     p.gp[k] = (p.gp[k] || 0) + 1;
     if (typeof score === 'number' && (p.best[bk] == null || score > p.best[bk])) p.best[bk] = score;
     G.hsPts = hsPts(score, lv); G.hsNew = hsUpdate(k, lv, score);
     P.save();
     var up = P.award(xp);
-    G.done = { score: score, label: label, xp: xp };
+    G.done = { score: score, label: label, xp: xp, gold: isGold };
     sfx.win(); render();
     if (up) later(function () { toast('Level up: ' + up + '!'); }, 1400);
   }
@@ -199,6 +200,7 @@
     var g = game(k), inf = lvInfo(k), p = P.data, h = p.hs[k];
     return '<header class="ghead"><a class="gx" href="./" aria-label="Back to the arcade"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span><b>Arcade</b></span></header>' +
       '<section class="panel lvpanel"><img class="hero" src="' + ICON[k] + '" alt=""><h1>' + esc(g[2]) + '</h1><p class="sub">' + esc(g[3]) + '</p>' +
+      (window.Golden && window.Golden.is(k) ? '<p class="goldtag"><img src="../assets/img/coin.png" alt="">Golden Game of the Day: double XP today</p>' : '') +
       '<div class="hsl"><span>Your high score</span><b>' + (h ? h.s + ' pts' : '—') + '</b>' + (h ? '<small>' + LVN[h.lv] + ' · ' + h.r + ' ' + (k === 'swing' ? 'bases' : 'right') + '</small>' : '') + '</div>' +
       '<p class="hsx">Points = what you get × level: Easy ×1, Medium ×2, Hard ×3, Expert ×4.</p>' +
       '<div class="lvs">' + LVN.map(function (n, i) { var b = p.best[bestKey(k, i)]; return '<button class="lvb l' + i + '" data-a="lv:' + i + '"><span class="lvn"><b>' + n + '</b>' + (i ? '<em>+' + [0, 25, 50, 100][i] + '% XP</em>' : '') + '</span><span class="lvi">' + esc(inf[i]) + '</span><small>' + (b != null ? 'Best ' + b : 'Not played yet') + '</small></button>'; }).join('') + '</div></section>';
@@ -207,7 +209,7 @@
     var g = game(G.k), p = P.data, hs = p.hs[G.k], lv = G.lv || 0;
     return head() + '<section class="panel endp"><img class="hero" src="' + ICON[G.k] + '" alt=""><h1>' + esc(G.done.label) + '</h1>' +
       '<div class="hsend ' + (G.hsNew ? 'new' : '') + '"><small>' + LVN[lv] + ' ×' + LVW[lv] + '</small><b>' + G.hsPts + ' pts</b><span>' + (G.hsNew ? 'New high score!' : 'High score: ' + (hs ? hs.s : 0) + ' pts') + '</span></div>' +
-      '<div class="xpwon"><img src="../assets/img/coin.png" alt=""><b>+' + G.done.xp + ' XP</b></div>' +
+      '<div class="xpwon' + (G.done.gold ? ' gold' : '') + '"><img src="../assets/img/coin.png" alt=""><b>+' + G.done.xp + ' XP</b>' + (G.done.gold ? '<em>Golden Game 2×</em>' : '') + '</div>' +
       '<div class="stack">' + cta('again', 'Play again') + (lv < 3 ? cta('next', 'Try ' + LVN[lv + 1], true) : '') + '<a class="ghost" href="./">Back to the arcade</a></div></section>';
   }
   function quizHTML() {

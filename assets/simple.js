@@ -376,6 +376,7 @@
       var rq = safe(reqCount, 0), PL = (S.players || []).filter(function (p) { return !p.tmp; }), nf = (S.forms || []).length; X.staff = null;
       var sd = S.scrDef && (S.scrDef.lim || S.scrDef.bed) ? (S.scrDef.lim ? S.scrDef.lim + ' min a day' : 'Bedtime set') : 'Set a starting limit';
       return title('Team management', '', E(S.team) + ' · ' + PL.length + ' player' + (PL.length === 1 ? '' : 's')) + moneyCards(true) +
+        tiles('', [tile({ ic: 'cal', t: 'Find near you', s: 'Tournaments, fields and ways to raise money', href: ROOT + 'find/', wide: true })]) +
         tiles('Players', [tile({ ic: 'team', t: 'Players and homework', s: 'Progress and who\u2019s active', go: 'ct:players' }), tile({ ic: 'team', t: 'Team requests', s: rq ? 'Waiting on you' : 'All caught up', go: 'zreq', tag: rq ? String(rq) : '', hot: !!rq }), tile({ img: 'binder', t: 'Roster and logins', s: 'Players and parents', go: 'ct:master' }), tile({ ic: 'team', t: 'Invite families', s: 'Link and QR code', a: '" data-zx="invite' })]) +
         tiles('Schedule and families', [tile({ ic: 'cal', t: 'Attendance', s: 'Who can\u2019t make it', go: 'zatt' }), tile({ ic: 'book', t: 'Forms', s: nf ? nf + ' form' + (nf === 1 ? '' : 's') + ' sent' : 'Permission and more', go: 'zforms' }), tile({ ic: 'star', t: 'Team cards', s: 'Photos, season pass and awards', go: 'zcards', wide: true })]) +
         tiles('Team setup', [tile({ img: 'cat/star', t: 'Logo and colors', s: 'Your team\u2019s look', a: 'zlook' }), tile({ img: 'coin', t: 'Team Venmo', s: 'Where dues go', a: 'zlook:venmo' }), tile({ img: 'cat/arm', t: 'Throwing drills', s: S.throwOpen ? '\uD83D\uDD13 Players can see them' : '\uD83D\uDD12 Locked for players', a: 'tlock' }), tile({ img: 'cat/iq', t: 'Parent meetings', s: 'Private notes', go: 'ct:meet' })]) +
@@ -1151,11 +1152,13 @@
     if (page === 'play/') {
       var hub = $1('#hub'), cards = $$('.gcard', hub), key = function (a) { return (a.getAttribute('href').match(/g=(\w+)/) || [])[1]; };
       cards.forEach(function (a) { a.href = a.getAttribute('href') + '&quick=1'; });
-      var pick = ['derby', 'play', 'trivia', 'glove', 'signs', 'bases'].map(function (k) { return cards.filter(function (a) { return key(a) === k; })[0]; }).filter(Boolean);
+      var gold = $1('.goldcard', hub), goldn = $1('.goldnext', hub);   /* Dec 20: Golden Game of the Day stays on top, and Pickle! leads the picks */
+      var pick = ['pickle', 'derby', 'play', 'trivia', 'glove', 'bases'].map(function (k) { return cards.filter(function (a) { return key(a) === k; })[0]; }).filter(Boolean);
       var all = el('<details class="sm-fold"><summary>All ' + cards.length + ' games</summary><div></div></details>');
       while (hub.firstChild) all.lastChild.appendChild(hub.firstChild);
       var feat = el('<div class="cards" style="margin-top:6px"></div>'); pick.forEach(function (a) { var c = a.cloneNode(true); c.classList.remove('big'); feat.append(c); });
       hub.append(feat, all);
+      if (gold) { if (goldn) hub.prepend(goldn); hub.prepend(gold); }
       if (r !== 'parent') hub.prepend(el('<a class="sm-livecard" href="' + A('live') + '"><img src="' + IMG + 'scoreboard.png" alt=""><span><b>Basepaths Live</b><small>' + (r === 'coach' ? 'Host live team trivia on everyone\u2019s phone' : 'Coach\u2019s live team trivia. Tap to join the game.') + '</small></span><i>\u203A</i></a>'));
       if (r !== 'parent') {
         hub.append(el('<details class="sm-fold"><summary>Play a teammate</summary><div class="sm-list">' + row({ img: 'glove', t: 'Head-to-Head', s: 'Same game, same time', href: A('duel') }) + row({ img: 'bats', t: 'Challenges', s: 'Beat a teammate\u2019s score', href: A('chal') }) + row({ img: 'scoreboard', t: 'Basepaths Live', s: 'Join Coach\u2019s live game', href: A('live') }) + '</div></details>'));
@@ -1220,3 +1223,5 @@
   }
   setInterval(bugLink, 1200); setTimeout(bugLink, 400);
 })();
+/* Escape closes an open pop-up the same way its own X does (keyboard users). */
+document.addEventListener('keydown',function(e){if(e.key!=='Escape'||e.defaultPrevented)return;var x=document.querySelector('.sheet>.x[data-a="close"]');if(x&&x.offsetParent!==null){e.preventDefault();x.click()}});

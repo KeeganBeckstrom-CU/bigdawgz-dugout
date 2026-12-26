@@ -1,7 +1,7 @@
 /* Work-in-progress pages: same painted style as the park */
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#3c1e0c}
-body{font-family:Fredoka,system-ui,sans-serif;color:#fff4dc;-webkit-font-smoothing:antialiased}
+body{font-family:Archivo,system-ui,sans-serif;color:#fff4dc;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 a:focus-visible{outline:3px solid #fff4dc;outline-offset:3px;border-radius:12px}
 .app{position:relative;width:100%;max-width:480px;height:100%;height:100dvh;margin:0 auto;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top, 0px) + 20px) 18px calc(env(safe-area-inset-bottom, 0px) + 20px)}

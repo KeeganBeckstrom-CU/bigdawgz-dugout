@@ -9,8 +9,8 @@
   function on() { try { return S && S.peek && S.who === 'parent' && keegan(); } catch (e) { return false; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var css = document.createElement('style');
-  css.textContent = '.zpp{display:flex;align-items:center;gap:8px;margin:10px 16px 0;padding:8px 10px 8px 14px;border-radius:16px;background:#ffd35a;color:#3a1d06;font:600 14px Fredoka,system-ui,sans-serif;box-shadow:0 3px 0 #9a5a10}' +
-    '.zpp label{flex:none}.zpp select{flex:1;min-width:0;min-height:40px;padding:6px 10px;border:0;border-radius:12px;font:700 15px Fredoka,system-ui,sans-serif;color:#3a1d06;background:#fff4dc}';
+  css.textContent = '.zpp{display:flex;align-items:center;gap:8px;margin:10px 16px 0;padding:8px 10px 8px 14px;border-radius:16px;background:#ffd35a;color:#3a1d06;font:600 14px Archivo,system-ui,sans-serif;box-shadow:0 3px 0 #9a5a10}' +
+    '.zpp label{flex:none}.zpp select{flex:1;min-width:0;min-height:40px;padding:6px 10px;border:0;border-radius:12px;font:700 15px Archivo,system-ui,sans-serif;color:#3a1d06;background:#fff4dc}';
   document.head.appendChild(css);
   window.zPPick = function (id) {
     try {

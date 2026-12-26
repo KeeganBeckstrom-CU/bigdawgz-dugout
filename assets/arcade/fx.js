@@ -20,6 +20,12 @@
       lv: ['8 balls. The landing spot is marked.', '8 balls. Only the shadow shows where it’s going.', '10 balls. Faster, the shadow shows late, and a ball on the edge of your glove can pop out. 3 drops and you’re done.', 'Fastest, smallest glove, tight release. Keep going until your first drop.'] }
   };
 
+  /* extra games live in their own files (pickle.js) and plug in here: window.FX_EXTRA[key] = { def, run(api, lv), top(), tap(a) } */
+  var EX = window.FX_EXTRA || {};
+  Object.keys(EX).forEach(function (k) { GAMES[k] = EX[k].def; });
+  function icon(k) { return IMG + 'games/' + (GAMES[k].icon || k) + '.png'; }
+  function gold(k) { return window.Golden && window.Golden.is(k); }
+
   /* ---------- small helpers ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function R(a, b) { return a + Math.random() * (b - a); }
@@ -56,13 +62,14 @@
   var G = null, key = null;
   function hsPts(raw, lv) { return Math.round((raw || 0) * LVW[lv || 0]); }
   function header(sub, back) {
-    return '<header class="ghead">' + (back ? '<button class="gx" data-a="levels" aria-label="Back to levels">' : '<a class="gx" href="./" aria-label="Back to the arcade">') + '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' + (back ? '</button>' : '</a>') + '<img src="' + IMG + 'games/' + key + '.png" alt=""><span><b>' + esc(GAMES[key].name) + '</b><small>' + esc(sub) + '</small></span></header>';
+    return '<header class="ghead">' + (back ? '<button class="gx" data-a="levels" aria-label="Back to levels">' : '<a class="gx" href="./" aria-label="Back to the arcade">') + '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' + (back ? '</button>' : '</a>') + '<img src="' + icon(key) + '" alt=""><span><b>' + esc(GAMES[key].name) + '</b><small>' + esc(sub) + '</small></span></header>';
   }
   function levels() {
     stop();
     var g = GAMES[key], p = P.data, h = p.hs[key];
     root.className = 'app';
-    root.innerHTML = header('Pick a level') + '<section class="panel lvpanel"><img class="hero" src="' + IMG + 'games/' + key + '.png" alt=""><h1>' + esc(g.name) + '</h1><p class="sub">' + esc(g.blurb) + '</p>' +
+    root.innerHTML = header('Pick a level') + '<section class="panel lvpanel"><img class="hero" src="' + icon(key) + '" alt=""><h1>' + esc(g.name) + '</h1><p class="sub">' + esc(g.blurb) + '</p>' +
+      (gold(key) ? '<p class="goldtag"><img src="' + IMG + 'coin.png" alt="">Golden Game of the Day: double XP today</p>' : '') + (EX[key] && EX[key].top ? EX[key].top(key) : '') +
       '<div class="hsl"><span>Your high score</span><b>' + (h ? h.s + ' pts' : '—') + '</b>' + (h ? '<small>' + LVN[h.lv] + ' · ' + h.r + ' ' + g.unit + '</small>' : '') + '</div>' +
       '<p class="hsx">Points = what you get × level: Easy ×1, Medium ×2, Hard ×3, Expert ×4.</p>' +
       '<div class="lvs">' + LVN.map(function (n, i) { var b = p.best[i ? key + '_' + i : key]; return '<button class="lvb l' + i + '" data-a="lv:' + i + '"><span class="lvn"><b>' + n + '</b>' + (i ? '<em>+' + [0, 25, 50, 100][i] + '% XP</em>' : '') + '</span><span class="lvi">' + esc(g.lv[i]) + '</span><small>' + (b != null ? 'Best ' + b + ' ' + g.unit : 'Not played yet') + '</small></button>'; }).join('') + '</div></section>';
@@ -102,6 +109,7 @@
     var k = key, lv = G.lv, p = P.data, bk = lv ? k + '_' + lv : k;
     if (lv === 3) xp = Math.min(xp, 120);
     xp = Math.round(xp * XPM[lv]);
+    var isGold = gold(k); if (isGold) xp = window.Golden.xp(k, xp);
     p.gp[k] = (p.gp[k] || 0) + 1;
     if (p.best[bk] == null || raw > p.best[bk]) p.best[bk] = raw;
     var pts = hsPts(raw, lv), cur = p.hs[k], nw = pts > 0 && (!cur || pts > cur.s);
@@ -109,9 +117,9 @@
     P.save(); var up = P.award(xp);
     sfx.cheer();
     root.className = 'app';
-    root.innerHTML = header(LVN[lv], true) + '<section class="panel endp"><img class="hero" src="' + IMG + 'games/' + k + '.png" alt=""><h1>' + esc(label) + '</h1>' + (extra ? '<div class="fxscore">' + extra.map(function (e) { return '<span>' + esc(e) + '</span>'; }).join('') + '</div>' : '') +
+    root.innerHTML = header(LVN[lv], true) + '<section class="panel endp"><img class="hero" src="' + icon(k) + '" alt=""><h1>' + esc(label) + '</h1>' + (extra ? '<div class="fxscore">' + extra.map(function (e) { return '<span>' + esc(e) + '</span>'; }).join('') + '</div>' : '') +
       '<div class="hsend ' + (nw ? 'new' : '') + '"><small>' + LVN[lv] + ' ×' + LVW[lv] + '</small><b>' + pts + ' pts</b><span>' + (nw ? 'New high score!' : 'High score: ' + (p.hs[k] ? p.hs[k].s : 0) + ' pts') + '</span></div>' +
-      '<div class="xpwon"><img src="' + IMG + 'coin.png" alt=""><b>+' + xp + ' XP</b></div>' +
+      '<div class="xpwon' + (isGold ? ' gold' : '') + '"><img src="' + IMG + 'coin.png" alt=""><b>+' + xp + ' XP</b>' + (isGold ? '<em>Golden Game 2×</em>' : '') + '</div>' +
       (G.lessons && G.lessons.length ? '<div class="fact ok" style="text-align:left;margin:10px 0"><b>What you learned</b><br>' + G.lessons.slice(-3).map(esc).join('<br>') + '</div>' : '') +
       '<div class="stack"><button class="cta" data-a="again"><img src="' + IMG + 'button.png" alt=""><span>Play again</span></button>' + (lv < 3 ? '<button class="cta alt" data-a="lv:' + (lv + 1) + '"><img src="' + IMG + 'plank.png" alt=""><span>Try ' + LVN[lv + 1] + '</span></button>' : '') + '<a class="ghost" href="./">Back to the arcade</a></div></section>';
     if (up) setTimeout(function () { toast('Level up: ' + up + '!'); }, 1400);
@@ -122,8 +130,13 @@
   function start(lv) {
     stop();
     G = { lv: lv, timers: [], tok: Math.random(), over: false, lessons: [] };
+    if (EX[key]) return EX[key].run(API, lv);
     ({ derby: derby, bases: bases, glove: glove, ace: ace, corn: corn })[key](lv);
   }
+  /* what an extra game can use */
+  var API = { get G() { return G; }, P: P, S: S, IMG: IMG, FX: FX, LVN: LVN, esc: esc, R: R, RI: RI, pick: pick, el: el, wait: wait, alive: alive, sfx: sfx, fireworks: fireworks,
+    stage: stage, coach: coach, coachOff: coachOff, callout: callout, dots: dots, finish: finish, toast: toast, learn: learn,
+    crowd: function (sec, vol) { crowd(sec, vol); }, levels: function () { levels(); }, setKey: function (k) { if (GAMES[k]) { key = k; document.title = GAMES[k].name + ' · Arcade'; } }, key: function () { return key; } };
 
   /* =========================================================
      1. HOME RUN DERBY: batter's eye for the pitch, then the whole field for the ball.
@@ -721,6 +734,7 @@
   root.addEventListener('click', function (e) {
     var b = e.target.closest('[data-a]'); if (!b) return;
     var a = b.getAttribute('data-a'); sfx.tap();
+    if (EX[key] && EX[key].tap && EX[key].tap(a, API)) return;
     if (a.indexOf('lv:') === 0) return start(+a.slice(3));
     if (a === 'levels') return levels();
     if (a === 'again') return start(G ? G.lv : 0);

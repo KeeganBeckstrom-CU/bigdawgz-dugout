@@ -1,6 +1,6 @@
 /* Clubhouse room, in the painted park style */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#2a1406;color:#fff4dc;font-family:Fredoka,system-ui,sans-serif;overscroll-behavior:none}
+html,body{margin:0;background:#2a1406;color:#fff4dc;font-family:Archivo,system-ui,sans-serif;overscroll-behavior:none}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 :focus{outline:none}:focus-visible{outline:3px solid #7fd0ff;outline-offset:3px;border-radius:14px}

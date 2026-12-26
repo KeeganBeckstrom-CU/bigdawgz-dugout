@@ -43,7 +43,7 @@
     var histRows = hist.slice(0, 3).map(function (x) {
       var href = '../museum/#' + (x.kind === 'quiz' ? 'quiz=' + x.w.n : 'lesson=' + x.L.id + '@' + x.L.date + (x.L.review ? 'r' : ''));
       var title = x.kind === 'quiz' ? 'Week ' + x.w.n + ' history quiz' : x.L.t;
-      var sub = x.kind === 'quiz' ? '3 questions · earn a time capsule' : x.L.yr + ' · ' + (x.late ? '<em>catch up</em>' : 'today');
+      var sub = x.kind === 'quiz' ? '2 quick questions' : x.L.yr + ' · ' + (x.late ? '<em>catch up</em>' : 'today');
       return '<div class="hw zhw zhist" style="--c:#ffd35a"><a class="hwm" href="' + href + '"><img class="ci" src="' + I + 'museum-icon.png" alt=""><span class="dtx"><span class="zmode m-hist">' + (x.kind === 'quiz' ? 'History quiz' : 'History lesson') + '</span><b>' + esc(title) + '</b><small>' + sub + '</small></span></a>' +
         '<a class="zview" href="' + href + '" aria-label="' + (x.kind === 'quiz' ? 'Take the quiz' : 'Read: ' + esc(title)) + '">▶<small>' + (x.kind === 'quiz' ? 'Quiz' : 'Read') + '</small></a></div>';
     }).join('');
