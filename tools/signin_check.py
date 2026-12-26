@@ -67,6 +67,7 @@ with sync_playwright() as p:
         c = br.new_context(**{k: v for k, v in p.devices['iPhone 13'].items() if k != 'default_browser_type'})
         c.route(re.compile(r'https://xyteghqsegpbywmylmdz\.supabase\.co/.*'), route)
         c.route(re.compile(r'https?://(?!localhost)(?!xyteghqsegpbywmylmdz)'), lambda r: r.abort())
+        c.add_init_script("try{localStorage.setItem('bp-cardnote-1-off','1');localStorage.setItem('test:bp-cardnote-1-off','1')}catch(e){}"); 
         if real: c.add_init_script("try{localStorage.setItem('test:bp-real','1')}catch(e){}")
         g = c.new_page(); g.set_default_timeout(6000)
         g.on('pageerror', lambda e: errs.append(g.url.replace(B, '/') + ' ' + str(e)[:160])); g.on('dialog', lambda d: d.dismiss())
