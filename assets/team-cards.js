@@ -373,7 +373,7 @@
   document.addEventListener('pointercancel', function () { D = null; });
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-a="xpdone"]') && safe(function () { return view; }, '') === 'zcards') setTimeout(draw, 30); }, true);
 
-  window.zTeamCards = { pool: pool, inPk: inPk, setPk: setPk, hero: heroOf, heroSet: heroSet, cards: cards, get: function (id) { return BY[id]; }, html: cardHTML, lock: lockHTML, tap: tap, pic: pic, extra: extra, look: function () { return Promise.all([CardArt.ready(), look()]).then(function (r) { return r[1]; }); }, draw: draw, net: net, live: real, okey: okey, roster: roster, tc: tc,
+  window.zTeamCards = { inUse: function () { return !!sheet || !!G; }, pool: pool, inPk: inPk, setPk: setPk, hero: heroOf, heroSet: heroSet, cards: cards, get: function (id) { return BY[id]; }, html: cardHTML, lock: lockHTML, tap: tap, pic: pic, extra: extra, look: function () { return Promise.all([CardArt.ready(), look()]).then(function (r) { return r[1]; }); }, draw: draw, net: net, live: real, okey: okey, roster: roster, tc: tc,
     person: function (id) { return have(id).then(function (ok) { return ok ? person_(id) : null; }); }, art: ART, add: addFiles, addCut: addCut, cutout: cutout, mem: MEM, reg: reg, refresh: function () { return load(true); }, photos: phs, V: V };
   reg();
 })();

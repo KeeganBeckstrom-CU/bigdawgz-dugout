@@ -247,6 +247,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-ts]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); var s = b.dataset.ts, i = s.indexOf(':'), k = i < 0 ? s : s.slice(0, i), v = i < 0 ? '' : s.slice(i + 1), sure = V.sure; V.sure = '';
     var twice = function (key) { if (sure === key) return true; V.sure = key; if (sh) refresh(); else draw(); return false; };
+    if (k === 'noteadd') { shut(); K.V.tab = 'make'; go('zcards'); return scrollTo(0, 0); }
     if (k === 'shelf') { K.V.tab = 'packs'; go('zcards'); return scrollTo(0, 0); }
     if (k === 'reload') { V.err = ''; at = 0; load(true); return draw(); } if (k === 'close') return shut();
     if (k === 'try') return tryPack(); if (k === 'pack') return packSheet(v);
@@ -281,6 +282,24 @@
   if (typeof mergeInbox === 'function') { var _mg = mergeInbox; mergeInbox = function (p, items) { var nw = (items || []).filter(function (it) { return it && it.kind === 'tcgift' && !((p.got || {})[it.aid]); }), r = _mg.apply(this, arguments); nw.forEach(function (it) { (p.shouts = p.shouts || []).push({ t: '\uD83C\uDF81 Your coach gave you a Team Pack. Open it on Team cards.', at: it.at || today(), aid: it.aid + '-s' }); }); if (nw.length) { at = 0; setTimeout(function () { load(true); }, 400); } return r || !!nw.length; }; }
   /* finishing the day's homework: get the pack ready right away */
   if (typeof award === 'function') { var _aw = award; award = function (p) { var d = p && p.dayPack, r = _aw.apply(this, arguments); if (p && p.dayPack !== d && K.tc().pub && K.pool().length) { at = 0; setTimeout(function () { load(true); }, 900); } return r; }; }
+
+  /* ---- once, the next time someone opens the app: upload pictures, see new cards (Dec 26) ----
+     Players, parents and coaches, once per login on each phone. Waits for their first screen, and for anything
+     already open to be closed. Family members only have the schedule, so they don't get it. */
+  var NOTE = 'bp-cardnote-1';
+  function noteKey() { return NOTE + ':' + K.okey() + ':' + U.role() + ':' + safe(function () { return K.net() ? ME.id : S.who; }, ''); }
+  function noteDue() {
+    if (document.hidden || S.peek || sh || !S.who || S.who === 'pending' || !/^(player|parent|coach)$/.test(U.role() || '')) return false;
+    if (K.live() && safe(function () { return ME.status; }, '') !== 'active') return false;
+    if (safe(function () { return view !== homeView() || K.inUse(); }, true)) return false;
+    if (document.body.classList.contains('lock') || document.querySelector('[role=dialog],input:focus,textarea:focus')) return false;
+    try { return !localStorage.getItem(NOTE + '-off') && !localStorage.getItem(noteKey()); } catch (e) { return false; }   /* no storage: never, rather than every time */
+  }
+  function note() {
+    var r = U.role(); try { localStorage.setItem(noteKey(), '1'); } catch (e) { return; } open_ = '';
+    sheet('<div class="ts-note" aria-hidden="true"><img alt="" data-x="back"><img alt="" data-x="back"><img alt="" data-x="pack"></div><h2>Upload pictures and see new cards</h2><p class="ts-c">' + (r === 'parent' ? 'Add a picture of your player, or yourself, and get a set of 13 team cards.' : r === 'coach' ? 'Add a picture of yourself or a player and get a set of 13 team cards.' : 'Add a picture of yourself and get your own set of 13 team cards.') + '</p><button type="button" class="cta ts-wide" data-ts="noteadd">Upload a picture</button><button type="button" class="ts-b ts-wide ts-later" data-ts="close">Not now</button>', 'Upload pictures and see new cards');
+  }
+  var noteN = 0; setInterval(function () { noteN = noteDue() ? noteN + 1 : 0; if (noteN === 2) note(); }, 1000);   /* the first screen has been up, with nothing over it, for a second */
 
   /* ---- for team-cards.js and the menus ---- */
   function badge() { return !(ST && ST.mkt) ? 0 : ST && ST.offers ? ST.offers.filter(function (o) { return o.status === 'open' && o.to === ST.me && ST.me; }).length : 0; }

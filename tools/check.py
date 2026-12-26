@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 B='http://localhost:8765/'
 def ctx(p):
     b=p.chromium.launch(**({'executable_path':'/usr/bin/google-chrome','args':['--no-sandbox']} if os.path.exists('/usr/bin/google-chrome') else {})); c=b.new_context(**{k:v for k,v in p.devices['iPhone 13'].items() if k!='default_browser_type'})
+    c.add_init_script("try{localStorage.setItem('bp-cardnote-1-off','1');localStorage.setItem('test:bp-cardnote-1-off','1')}catch(e){}"); 
     c.route(re.compile(r'https?://(?!localhost)'),lambda r:r.abort()); return b,c
 ok=0;bad=[]
 def T(n,c):

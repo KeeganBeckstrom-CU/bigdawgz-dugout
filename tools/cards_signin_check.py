@@ -42,8 +42,9 @@ bank = lambda n: sql("select (doc->>'bank')::int from dg_players_all where id=%s
 with sync_playwright() as p:
     kw = {'executable_path': '/usr/bin/google-chrome', 'args': ['--no-sandbox']} if os.path.exists('/usr/bin/google-chrome') else {}
     br = p.chromium.launch(**kw); W = lambda g, t=600: g.wait_for_timeout(t)
-    def phone(who):
+    def phone(who, note=False):
         c = br.new_context(**{k: v for k, v in p.devices['iPhone 13'].items() if k != 'default_browser_type'}); c.route(re.compile(r'https://xyteghqsegpbywmylmdz\.supabase\.co/.*'), route); c.route(re.compile(r'https?://(?!localhost)(?!xyteghqsegpbywmylmdz)'), lambda r: r.abort())
+        if not note: c.add_init_script("try{localStorage.setItem('bp-cardnote-1-off','1');localStorage.setItem('test:bp-cardnote-1-off','1')}catch(e){}"); 
         c.add_init_script("try{localStorage.setItem('test:bp-real','1')}catch(e){}"); g = c.new_page(); g.set_default_timeout(9000); g.on('pageerror', lambda e: ERRS.append(who + ' ' + str(e)[:200])); g.on('dialog', lambda d: d.dismiss())
         g.goto(B + 'app/'); W(g, 2000); g.fill('#si-em', who + '@shop.test'); g.fill('#si-pw', 'secret1'); g.press('#si-pw', 'Enter'); W(g, 2200)
         if g.evaluate('view') == 'bphome': g.locator('.bpoopen').first.click(); W(g, 4000)
@@ -89,6 +90,12 @@ with sync_playwright() as p:
         cards(L, 'packs'); b1 = L.evaluate('me().bank'); L.locator('[data-ts="pack:mate"]').click(); W(L, 600); L.locator('#ts-mate').select_option('p:' + PID['mac']); L.locator('[data-ts="buy1:mate"]').click(); W(L, 2500); L.locator('.cp-skip').click(); W(L, 900); L.locator('.cp-done').click(); W(L, 1200); T('Pick a Player: three of Mac, 400 XP', nown('lucas') == n2 + 11 and L.evaluate('me().bank') == b1 - 400 and L.evaluate("zCardShop.state().own.slice(0,3).every(c=>zTeamCards.get(c.id).n==='Mac Moss')"))
     n0 = nown('lucas') + nown('mac'); cards(M, 'make'); M.locator('[data-tc^="rm:"]').click(); W(M, 300); M.locator('[data-tc^="rm:"]').click(); W(M, 1500); T('Mac removes his photo: every card made from it is gone', sql("select count(*) from dg_tcard where org_id=%s", (org,))[0][0] == 1 and sql("select count(*) from dg_tc_own where org_id=%s and photo not in (select id from dg_tcard)", (org,))[0][0] == 0)
     L.evaluate('netPull(false)'); W(L, 1500); L.evaluate('zTeamCards.refresh()'); W(L, 600); L.evaluate('zCardShop.load(true)'); cards(L, 'binder'); W(L, 900); T('...and Lucas\' binder still works', L.locator('.ts-prog').count() == 1 and L.locator('.ts-grid .tc-cell').count() == 13)
+    # the one-time note about pictures and new cards (Dec 26)
+    for w_ in ('lucas', 'pat', 'coach'):
+        q_ = phone(w_, True); T('note: ' + w_ + ' sees it after opening the app', wait(q_, "/Upload pictures and see new cards/.test((document.querySelector('#ts-sheet')||{}).innerText||'')"))
+        if w_ == 'lucas': q_.locator('.ts-later').click()
+        else: q_.locator('[data-ts="noteadd"]').click(); W(q_, 700); T('...the button goes to Add a photo', q_.evaluate('view') == 'zcards' and q_.locator('#tc-files').count() == 1)
+        q_.goto('about:blank'); q_.goto(B + 'app/'); W(q_, 7000); T('...and not a second time', q_.locator('#ts-sheet').count() == 0); q_.context.close()
     # the season pass, for real: coach's phone -> database -> players' phones
     for q_ in {id(x): x for x in (L, M, P, C)}.values(): q_.context.close()   # a second phone left open saves its whole copy every 15 seconds and would undo the first one's
     C = phone('coach'); HASPASS = C.evaluate('!!window.zPass')   # the live copy goes out without it (Dec 26)
