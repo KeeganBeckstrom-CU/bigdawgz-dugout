@@ -178,3 +178,38 @@ html.simple:not(#_) .zpl .zbar.hw{height:8px!important;min-height:0!important;pa
 html.simple:not(#_) div:has(>.zdp-f){min-width:0!important}
 html.simple:not(#_) .zdp-f{min-width:0!important}
 html.simple:not(#_) .zdp-f.empty{padding:10px 12px!important;border-style:solid!important;text-align:left!important;min-height:0!important}
+
+/* ---- History section (museum): same type, panels and buttons as the rest of the app; the gallery art keeps its own rooms ---- */
+html.zmus .sm-bug{display:none!important}
+html.zmus:not(#_) .shell{font-family:Archivo,system-ui,sans-serif!important}
+html.zmus:not(#_) .hd{background:none!important;border:0!important;box-shadow:none!important}
+html.zmus:not(#_) .hd :is(.ibtn,.zbk){border-radius:12px!important;background:var(--n2)!important;border:1px solid var(--nl)!important;box-shadow:none!important;color:#fff!important}
+html.zmus:not(#_) .ztt img{display:none!important}
+html.zmus:not(#_) .ztt b{font-family:inherit!important;font-weight:760!important;font-size:19px!important;text-shadow:none!important;color:#fff!important}
+html.zmus:not(#_) .ztt small{font-family:inherit!important;font-weight:500!important;font-size:13px!important;color:var(--nm)!important}
+html.zmus:not(#_) #nav{background:none!important;border:0!important;box-shadow:none!important}
+html.zmus:not(#_) #nav button{min-height:44px;font-family:inherit!important;font-weight:650!important;font-size:15px!important;border-radius:12px!important;background:var(--n2)!important;border:1px solid var(--nl)!important;box-shadow:none!important;text-shadow:none!important;color:#fff!important}
+html.zmus:not(#_) #nav button.on{background:var(--ta,#FFC93D)!important;color:var(--on)!important;border-color:transparent!important}
+html.zmus:not(#_) :is(#s-les,#s-col) .h1{font-family:inherit!important;font-size:28px!important;font-weight:760!important;font-stretch:108%;letter-spacing:-.015em!important;line-height:1.12!important;text-shadow:none!important;color:#fff!important}
+html.zmus:not(#_) :is(#s-les,#s-col) .sub{font-family:inherit!important;font-size:15.5px!important;line-height:1.4!important;color:var(--nm)!important}
+html.zmus:not(#_) #s-les :is(.zh3,.zwh b,.ztx b,.zday b){font-family:inherit!important;letter-spacing:0!important;text-shadow:none!important;color:#fff!important}
+html.zmus:not(#_) #s-les .zh3{font-size:18px!important;font-weight:720!important}
+html.zmus:not(#_) #s-les :is(.zwk2,.card){background:var(--n1)!important;border:1px solid var(--nl)!important;border-radius:16px!important;box-shadow:none!important}
+html.zmus:not(#_) #s-les .zl{background:var(--n2)!important;border:1px solid transparent!important;border-radius:12px!important;box-shadow:none!important;min-height:58px}
+html.zmus:not(#_) #s-les small{font-family:inherit!important;color:var(--nm)!important}
+html.zmus:not(#_) #s-les .zst{border-radius:9px!important;font-family:inherit!important;box-shadow:none!important}
+html.zmus:not(#_) #s-les .zst.go{background:var(--ta,#FFC93D)!important;color:var(--on)!important}
+html.zmus:not(#_) :is(.btn,.minibtn){font-family:inherit!important;font-weight:700!important;border-radius:12px!important;box-shadow:none!important;text-shadow:none!important}
+html.zmus:not(#_) .btn:not(.ghost){background:var(--ta,#FFC93D)!important;color:var(--on)!important;border:0!important}
+html.zmus:not(#_) .h-meter>div{background:rgba(16,10,28,.66)!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:14px!important;box-shadow:none!important}
+html.zmus:not(#_) .h-ext h1{font-family:inherit!important;font-weight:800!important;font-stretch:108%;font-size:38px!important;letter-spacing:-.02em!important;line-height:1!important}
+html.zmus:not(#_) .h-meter b{font-family:inherit!important;font-weight:760!important;color:#fff!important}
+html.zmus #s-les .zera{padding:0!important;overflow:hidden;margin-bottom:10px}
+.zmus .zera>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:12px 16px;margin:0;cursor:pointer;list-style:none}
+.zmus .zera>summary::-webkit-details-marker{display:none}
+.zmus .zera>summary::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform 160ms ease}
+.zmus .zera[open]>summary::after{transform:rotate(-135deg)}
+.zmus .zera>summary small{margin-left:auto;text-align:right}
+.zmus .zera>.zl{width:calc(100% - 20px);margin:0 10px 8px}
+.zmus .zera>.zl .zday{min-width:52px}
+html.zmus:not(#_) #s-les .zplanbox>.card{margin:0 10px 12px;border:0!important;background:none!important}
