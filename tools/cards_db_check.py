@@ -34,8 +34,8 @@ for n, r in (('alex', 'player'), ('ben', 'player'), ('pat', 'parent'), ('gran', 
     sql("insert into dg_members(org_id,account_id,role,status) values (%s,%s,%s,'active') on conflict (org_id,account_id) do update set role=excluded.role,status='active'", (org, uid(n), r))
 for t in (a, b, pa, fan): call('dz_org_open', p_tok=t, p_org=org)
 sql("insert into dg_links_all(org_id,parent_id,player_id,status) values (%s,%s,%s,'active')", (org, uid('pat'), P['alex']))
-IMG = 'data:image/webp;base64,AAAA'
-put = lambda t, i, who, img=IMG: call('dz_tcard_put', p_tok=t, p_id=i, p_who=who, p_meta={'n': 'X'}, p_img=img)
+IMG = 'data:image/webp;base64,AAAA'; PKALL = ['flagship', 'stickers', 'trails', 'stamp', 'print', 'panels', 'synth', 'cover', 'select', 'blueprint', 'closer', 'tagged', 'dogtag']
+put = lambda t, i, who, img=IMG: call('dz_tcard_put', p_tok=t, p_id=i, p_who=who, p_meta={'n': 'X', 'pk': PKALL}, p_img=img)
 T('player adds his own photo', put(a, 'photoalex1', 'p:' + P['alex']) == {'ok': True})
 T('player cannot add a photo of a teammate', 'not_yours' in put(a, 'photobad01', 'p:' + P['ben']))
 T('parent adds for his player', put(pa, 'photopat01', 'p:' + P['alex']) == {'ok': True})
@@ -100,6 +100,30 @@ T('never two base cards in a pack, mostly inserts', two == 0 and K['insert'] > K
 T('a case hit at least every 10 packs', worst <= 9)
 T('numbered cards never repeat a number, never pass their run', sql("select count(*) from (select d,photo,par,sn from dg_tc_own where sn>0 and org_id=%s group by 1,2,3,4 having count(*)>1) x", (org,))[0][0] == 0 and sql("select count(*) from dg_tc_own where sn>dg_tc_run(par) and org_id=%s", (org,))[0][0] == 0 and sql("select max(n) from (select count(*) n from dg_tc_own where par='black' and org_id=%s group by d,photo) x", (org,))[0][0] == 1)
 T('forty packs a day at most', 'slow_down' in [call('dz_tc_open', p_tok=a) for _ in range(41)][-1])
+# ---- Dec 26: Add to packs, five kinds of pack, homework, doubles, gifts ----
+sql("update dg_tc_log set at = at - interval '2 days'"); meta = lambda i, pk: call('dz_tcard_put', p_tok=a, p_id=i, p_who='p:' + P['alex'], p_meta={'n': 'X', 'pk': pk})
+ids = lambda t: [x['id'] for x in call('dz_tcard_list', p_tok=t)['ph']]; imgs = lambda t, i: list(call('dz_tcard_get', p_tok=t, p_ids=[i])['imgs'])
+put_ = lambda i, who, t: call('dz_tcard_put', p_tok=t, p_id=i, p_who=who, p_meta={'n': 'New'}, p_img=IMG); put_('photonew01', 'p:' + P['alex'], pa)
+T('a new photo is not in packs: teammates cannot see it, the player, parent and coach can', 'photonew01' not in ids(b) and imgs(b, 'photonew01') == [] and all('photonew01' in ids(t) and imgs(t, 'photonew01') for t in (a, pa, co)))
+op = lambda k, t=a, w=None: call('dz_tc_open', p_tok=t, p_kind=k, p_who=w); fr = lambda k, n, w=None: [c for i in range(n) for c in op(k, a, w)['cards']]; dk = lambda c: sql('select dg_tc_kind(split_part(substr(%s,4),%s,1))', (c['id'], '-'))[0][0]
+bk = S(a)['bank']; L = [op(k, a, 'p:' + P['alex'] if k == 'mate' else None) for k in ('starter', 'team', 'mate', 'color', 'hit')]
+T('five packs: right size and price', [len(r['cards']) for r in L] == [2, 4, 3, 3, 4] and [r['pay']['n'] for r in L] == [-150, -300, -400, -500, -750] and S(a)['bank'] == bk - 2100)
+T('...an unknown pack, or no player picked, is refused and costs nothing', 'bad_pack' in op('gold') and 'pick_who' in op('mate') and 'no_cards' in op('mate', a, 'u:' + uid('gran')) and S(a)['bank'] == bk - 2100)
+x = fr('color', 6); T('Color Pack: every card is numbered', all(c['par'] != 'base' and c['sn'] for c in x))
+sql("update dg_tc_log set at = at - interval '2 days'"); T('Case Hit Pack: always one', all('case' in [dk(c) for c in op('hit')['cards']] for _ in range(12)))
+T('no pack ever has a card that was not added', not any(c['id'].endswith('photonew01') for c in S(a)['own']))
+sql("update dg_tc_log set at = at - interval '2 days'"); meta('photonew01', ['stamp']); x = fr('mate', 25, 'p:' + P['alex']); y = {c['id'] for c in x if c['id'].endswith('photonew01')}; T('add one design: only that one comes out, and teammates see the photo', y == {'tc:stamp-photonew01'} and 'photonew01' in ids(b))
+meta('photonew01', []); T('taken out of packs: copies stay in the binder', any(c['id'] == 'tc:stamp-photonew01' for c in S(a)['own'])); x = fr('mate', 10, 'p:' + P['alex']); T('...and no more come out', not any(c['id'].endswith('photonew01') for c in x))
+hw = lambda t: call('dz_tc_hw', p_tok=t); day_ = lambda d: sql("update dg_players_all set doc = doc || %s where id=%s", (json.dumps({'dayPack': d}), P['alex'])); td = sql('select current_date::text, (current_date-1)::text, (current_date-9)::text')[0]
+T('homework pack: none without finished homework', S(a)['hw'] is None and 'had_it' in hw(a)); day_(td[0]); bk = S(a)['bank']; r = hw(a); T('homework pack: free, once a day', S(a)['hw'] is None and len(r['cards']) == 4 and S(a)['bank'] == bk and 'had_it' in hw(a)); day_(td[2]); T('...old days do not count', S(a)['hw'] is None and 'had_it' in hw(a)); day_('x'); T('...nor made-up ones', S(a)['hw'] is None)
+own = S(a)['own']; g_ = collections.defaultdict(list); [g_[c['id']].append(c['u']) for c in own if c['par'] == 'base']; five = [u for v in g_.values() for u in v[1:]][:5]; one = next(v for v in g_.values() if len(v) > 5)
+sw = lambda u, t=a: call('dz_tc_swap', p_tok=t, p_u=u); nm = next((c['u'] for c in own if c['par'] != 'base'))
+T('doubles: five different, mine, plain, and never the last copy', 'need_five' in sw(five[:4]) and 'need_five' in sw(five[:4] + five[:1]) and 'not_yours' in sw(five, b) and 'not_double' in sw(five[:4] + [nm]) and len(S(a)['own']) == len(own))
+bk = S(a)['bank']; r = sw(five); T('five doubles make a pack', len(r['cards']) == 4 and len(S(a)['own']) == len(own) - 1 and S(a)['bank'] == bk and 'not_yours' in sw(five))
+one = next(v for v in [[c["u"] for c in S(a)["own"] if c["par"] == "base" and c["id"] == i] for i in {c["id"] for c in S(a)["own"]}] if len(v) >= 5); sql("delete from dg_tc_own where player_id=%s and photo||d in (select photo||d from dg_tc_own where u=%s) and not u=any(%s::uuid[])", (P['alex'], one[0], one[:5])); T('...not when it would take every copy', 'not_double' in sw(one[:5]))
+gv = lambda t, who=None: call('dz_tc_give', p_tok=t, p_player=who); T('gift: only a coach, only his own team', 'coach_only' in gv(a) and 'coach_only' in gv(pa) and 'ERR' in str(gv(out, P['alex'])))
+T('gift: the whole team gets one', gv(co)['n'] == 2 and len(S(a)['gifts']) == 1 and len(S(b)['gifts']) == 1); gid = S(a)['gifts'][0]['id']; T('...opens once, only for him', 'bad_gift' in call('dz_tc_gift', p_tok=b, p_aid=gid) and len(call('dz_tc_gift', p_tok=a, p_aid=gid)['cards']) == 4 and 'had_it' in call('dz_tc_gift', p_tok=a, p_aid=gid) and S(a)['gifts'] == [])
+team({'pub': False}); T('packs off: homework, doubles and gifts wait too', 'packs_off' in hw(a) and 'packs_off' in sw(five) and 'packs_off' in gv(co)); team({'pub': True})
 # the photo goes away
 hb = S(b); lose = [x for x in hb['own'] if x['id'].endswith('photoalex1')]; pay = sum(W(x) for x in lose); keep = len(hb['own']) - len(lose)
 T('a teammate cannot remove my photo', 'not_yours' in call('dz_tcard_del', p_tok=b, p_id='photoalex1'))

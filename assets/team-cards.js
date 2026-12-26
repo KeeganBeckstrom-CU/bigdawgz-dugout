@@ -42,7 +42,7 @@
     return rpc('dz_tcard_list', { p_tok: TOK }).then(function (r) { LST = (r && r.ph) || []; keepList(); draw(); },
       function (e) { if (/dz_tcard_list|PGRST202|schema cache|Could not find/i.test(String(e && e.message))) off = true; draw(); });
   }
-  function meta(ph) { var m = {}; ['n', 'k', 'num', 'pos', 'x', 'y', 'z', 'q', 'b', 'h'].forEach(function (k) { if (ph[k] != null && ph[k] !== '') m[k] = ph[k]; }); return m; }
+  function meta(ph) { var m = {}; ['n', 'k', 'num', 'pos', 'x', 'y', 'z', 'q', 'b', 'h', 'pk'].forEach(function (k) { if (ph[k] != null && ph[k] !== '') m[k] = ph[k]; }); return m; }
   function push(ph, img) { return net() ? rpc('dz_tcard_put', { p_tok: TOK, p_id: ph.id, p_who: ph.who, p_meta: meta(ph), p_img: img || null }) : Promise.resolve(); }
   /* the big picture on Today (player) and Home (parent): the newest photo, unless they picked another one or the team logo.
      The pick is kept with the newest photo ('h'), so it follows the player to every phone, and a new upload shows by itself. */
@@ -81,7 +81,14 @@
   function cards() {
     var out = []; phs().forEach(function (ph) { out = out.concat(cardsOf(ph)); });
     out.sort(function (a, b) { return a.di - b.di || (+a.num || 999) - (+b.num || 999) || a.n.localeCompare(b.n) || (a.ph.id < b.ph.id ? -1 : 1); });
-    out.forEach(function (c, i) { c.no = i + 1; }); return out;
+    var no = 0; out.forEach(function (c) { c.no = inPk(c.ph).indexOf(c.d) >= 0 ? ++no : ''; }); return out;
+  }
+  /* Dec 26: a card can come out of a pack only after someone taps "Add to packs". ph.pk = the designs that are in. */
+  function inPk(ph) { return Array.isArray(ph.pk) ? ph.pk.filter(function (k) { return DES.some(function (d) { return d[0] === k; }); }) : []; }
+  function pool(who) { return cards().filter(function (c) { return (!who || c.ph.who === who) && inPk(c.ph).indexOf(c.d) >= 0; }); }
+  function setPk(ph, L) {
+    var old = ph.pk, had = inPk(ph).length; ph.pk = L; keepList();
+    return push(ph).then(function () { toast(L.length ? L.length + ' card' + (L.length === 1 ? ' is' : 's are') + ' in packs now' : had ? 'Taken out of packs' : 'Nothing added'); }, function () { ph.pk = old; keepList(); toast('Couldn\u2019t save that to the team. Try again.'); draw(); });
   }
   var BY = {};
   /* the app's pack screen looks cards up in CARD: put ours there too (not in CARDS, so other packs never draw them) */
@@ -215,11 +222,11 @@
     }
     throw new Error('big');
   }
-  var V = { edit: '', busy: '', rm: '', note: '', who: '', ed: 0 };
-  function addCut(who, img, by, bg) {
+  var V = { pk: '', sel: [], edit: '', busy: '', rm: '', note: '', who: '', ed: 0 };
+  function addCut(who, img, by, bg, pk) {
     var P = people().filter(function (x) { return x.who === who; })[0] || { who: who, n: '' }, id = rid(), ph = { id: id, who: who, by: by || myId(), x: 0, y: 0, z: 1 };
     if (/^u:/.test(who)) { ph.n = P.n || myName(); ph.k = P.k || role(); }
-    if (bg) ph.b = bg; MEM[id] = img; idbPut(id, img); phs().push(ph); keepList();
+    if (bg) ph.b = bg; if (pk) ph.pk = DES.map(function (d) { return d[0]; }); MEM[id] = img; idbPut(id, img); phs().push(ph); keepList();
     return push(ph, img).catch(function (e) {
       var m = String(e && e.message);
       if (/dz_tcard_put|PGRST202|schema cache|Could not find/i.test(m)) V.note = 'Team cards aren\u2019t switched on in the team database yet, so this photo is only on this phone for now.';
@@ -235,7 +242,7 @@
       try { var img = await cutout(files[i]); await addCut(who, img, '', cutout.bg); ok++; }
       catch (e) { V.note = e && e.message === 'noperson' ? 'Couldn\u2019t find a person in that photo. Try one where you\u2019re closer and easy to see.' : e && e.message === 'bad' ? 'Couldn\u2019t open that photo.' : 'The cut-out tool didn\u2019t load. Check your connection and try again.'; }
     }
-    V.busy = ''; if (ok) toast((ok === 1 ? 'Your ' : '') + ok * NC + ' cards are ready'); draw();
+    V.busy = ''; if (ok) toast((ok === 1 ? 'Your ' : '') + ok * NC + ' cards are ready. Tap \u201cAdd to packs\u201d when you like them.'); draw();
   }
   function dropPhoto(id) {
     var L = phs(), i = L.findIndex(function (p) { return p.id === id; }); if (i < 0) return; L.splice(i, 1); delete MEM[id]; idbPut(id, ''); keepList();
@@ -258,13 +265,14 @@
   function page() {
     var r = role(), t = tc(), P = people(), mw = mineWho(), all = phs();
     if (V.edit) { var ep = all.filter(function (p) { return p.id === V.edit; })[0]; if (ep && canEdit(ep)) return editPage(ep); V.edit = ''; }
+    if (V.pk) { var pp = all.filter(function (p) { return p.id === V.pk; })[0]; if (pp && canEdit(pp)) return packPage(pp); V.pk = ''; }
     if (!V.who || !P.some(function (x) { return x.who === V.who; })) V.who = (P[0] || {}).who || '';
     reg(); load(false);
     var SP = !!(window.zPass && zPass.on()), mk = (t.pub || SP) && t.mkt !== false, TB = window.zCardShop ? { player: [SP && ['pass', 'Season pass'], ['make', 'My cards'], t.pub && ['packs', 'Packs'], (t.pub || SP) && ['binder', 'Binder'], mk && ['market', 'Market'], mk && ['trades', 'Trades']].filter(Boolean), coach: [window.zPass && ['pass', 'Season pass'], ['make', 'Photos'], ['packs', 'Packs'], ['market', 'Market']].filter(Boolean), parent: SP ? [['make', 'Cards'], ['pass', 'Season pass']] : null }[r] : null, bd = TB && r === 'player' ? zCardShop.badge() : 0; if (TB && TB.length < 2) TB = null;
     if (TB && !TB.some(function (x) { return x[0] === V.tab; })) V.tab = r === 'player' && SP ? 'pass' : r === 'player' && t.pub && all.length ? 'packs' : 'make';
     var h = U.title('Team cards', r === 'coach' ? 'zteam' : r === 'parent' ? 'zpm' : 'me', E(S.team) + ' \u00b7 ' + E(t.yr) + ' set');
     if (TB) { h += '<div class="sm-seg tc-tabs" role="group" aria-label="Team cards">' + TB.map(function (x) { var on = V.tab === x[0]; return '<button type="button" data-tc="tab:' + x[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + x[1] + (x[0] === 'trades' && bd ? '<em>' + bd + '</em>' : '') + '</button>'; }).join('') + '</div>'; if (V.tab !== 'make') return h + (r === 'parent' ? zPass.parent() : zCardShop.html(V.tab)); }
-    h += '<div class="sm-card tc-make"><div class="sm-card-h"><b>Make your own cards</b></div><small class="tc-sub">Add a photo of ' + (r === 'parent' ? 'your player (or yourself)' : r === 'coach' ? 'yourself or any player' : 'yourself') + '. The app cuts you out of it and builds ' + NC + ' cards.</small>' +
+    h += '<div class="sm-card tc-make"><div class="sm-card-h"><b>Make your own cards</b></div><small class="tc-sub">Add a photo of ' + (r === 'parent' ? 'your player (or yourself)' : r === 'coach' ? 'yourself or any player' : 'yourself') + '. The app cuts you out of it and builds ' + NC + ' cards. They go into packs only when you tap \u201cAdd to packs\u201d.</small>' +
       (P.length > 1 ? '<label class="sm-lbl" for="tc-who">Who is in the photo?</label><div class="sm-dd"><select id="tc-who">' + P.map(function (x) { return '<option value="' + E(x.who) + '"' + (x.who === V.who ? ' selected' : '') + '>' + E(x.label) + '</option>'; }).join('') + '</select></div>' : '') +
       '<label class="cta tc-add' + (V.busy ? ' busy' : '') + '">\uD83D\uDCF7 ' + (V.busy ? 'Working\u2026' : 'Add a photo') + '<input type="file" id="tc-files" accept="image/*" multiple hidden' + (V.busy ? ' disabled' : '') + '></label>' +
       (V.busy ? '<p class="sm-fine" role="status">' + E(V.busy) + '</p>' : '') + (V.note ? '<p class="sm-fine tc-warn" role="alert">' + E(V.note) + '</p>' : '') +
@@ -280,7 +288,7 @@
       if (none.length && all.length) h += '<p class="sm-fine">No cards yet: ' + E(none.map(function (p) { return p.n; }).join(', ')) + '.</p>';
       return h;
     }
-    if (r === 'parent' && (t.pub || SP)) { var rest = all.filter(function (p) { return !mw[p.who]; }); h += rest.length ? '<h2 class="sm-sec">The team\u2019s set <span class="tc-n">' + C.length + ' cards</span></h2>' + grid(rest, function (p) { var c = cardsOf(p)[0]; c.no = (BY[c.id] || {}).no || ''; return '<div class="tc-cell">' + tap(c, cardHTML(c)) + '</div>'; }) : ''; }
+    if (r === 'parent' && (t.pub || SP)) { var rest = all.filter(function (p) { return !mw[p.who] && inPk(p).length; }); h += rest.length ? '<h2 class="sm-sec">The team\u2019s set <span class="tc-n">' + rest.reduce(function (n, p) { return n + inPk(p).length; }, 0) + ' cards</span></h2>' + grid(rest, function (p) { var c = cardsOf(p)[0]; c.no = (BY[c.id] || {}).no || ''; return '<div class="tc-cell">' + tap(c, cardHTML(c)) + '</div>'; }) : ''; }
     if (r === 'parent' && (t.pub || SP)) h += '<p class="sm-fine">Players earn packs by finishing homework and drills. No real money is used.</p>';
     return h;
   }
@@ -290,7 +298,7 @@
   function bigCard(v) {
     var m = v.match(/^(tc:[^:]+):([^:]*):(.*)$/), c = m && BY[m[1]]; if (!c) return; var from = document.activeElement, d = document.createElement('div'); d.id = 'tc-view'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', c.dn + ' card');
     var lv = !m[2] && window.zPass ? zPass.lvl(c) : 0, bk = window.zPass ? zPass.back(c) : '';
-    d.innerHTML = '<div class="tc-vw"><div class="tc-fl"><div class="tc-fr">' + cardHTML(c, { big: 1, par: m[2], sn: m[3], cls: lv ? 'up' + lv : '' }) + '</div>' + (bk ? '<div class="tc-bk" aria-hidden="true">' + bk + '</div>' : '') + '</div></div><p><b>' + E(c.dn) + '</b> ' + c.kn + ' \u00b7 No. ' + (c.no || '') + '</p><div class="tc-vb">' + (bk ? '<button type="button" class="ts-b tc-flip" aria-pressed="false">See the back</button>' : '') + '<button type="button" class="cta">Close</button></div>';
+    d.innerHTML = '<div class="tc-vw"><div class="tc-fl"><div class="tc-fr">' + cardHTML(c, { big: 1, par: m[2], sn: m[3], cls: lv ? 'up' + lv : '' }) + '</div>' + (bk ? '<div class="tc-bk" aria-hidden="true">' + bk + '</div>' : '') + '</div></div><p><b>' + E(c.dn) + '</b> ' + c.kn + (c.no ? ' \u00b7 No. ' + c.no : '') + '</p><div class="tc-vb">' + (bk ? '<button type="button" class="ts-b tc-flip" aria-pressed="false">See the back</button>' : '') + '<button type="button" class="cta">Close</button></div>';
     var flip = function () { var on = d.querySelector('.tc-fl').classList.toggle('on'), fb = $('.tc-flip', d); fb.textContent = on ? 'See the front' : 'See the back'; fb.setAttribute('aria-pressed', on); $('.tc-bk', d).setAttribute('aria-hidden', !on); };
     var shut = function () { d.remove(); document.removeEventListener('keydown', key, true); if (from && from.isConnected) from.focus(); }, key = function (e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } if (e.key === 'Tab') { e.preventDefault(); var fb = $('.tc-flip', d); if (fb) (document.activeElement === fb ? $('.cta', d) : fb).focus(); } };
     d.addEventListener('click', function (e) { e.stopPropagation(); if (bk && e.target.closest('.tc-vw,.tc-flip')) return flip(); if (!e.target.closest('.tc-vw')) shut(); }); document.addEventListener('keydown', key, true); addEventListener('hashchange', shut, { once: true }); document.body.appendChild(d); $('.cta', d).focus();
@@ -298,7 +306,18 @@
   function setHTML(ph) {
     var C = cardsOf(ph); if (!C.length) return ''; C.forEach(function (c) { c.no = (BY[c.id] || {}).no || ''; });
     return '<div class="tc-set"><div class="tc-seth"><b>' + E(C[0].n) + '</b>' + (canEdit(ph) ? '<span><button type="button" class="lnk" data-tc="edit:' + E(ph.id) + '">Adjust</button><button type="button" class="lnk" data-tc="rm:' + E(ph.id) + '">' + (V.rm === ph.id ? 'Tap again. Its cards leave every binder' : 'Remove') + '</button></span>' : '') + '</div>' +
-      '<div class="tc-strip">' + C.map(function (c) { var lv = window.zPass ? zPass.lvl(c) : 0; return '<div class="tc-cell">' + tap(c, cardHTML(c, { cls: lv ? 'up' + lv : '' })) + '<small class="tc-kn">' + (lv ? ['', 'Color', 'Gold', 'Diamond'][lv] : c.kn) + '</small></div>'; }).join('') + '</div></div>';
+      '<div class="tc-strip">' + C.map(function (c) { var lv = window.zPass ? zPass.lvl(c) : 0; return '<div class="tc-cell">' + tap(c, cardHTML(c, { cls: lv ? 'up' + lv : '' })) + '<small class="tc-kn">' + (lv ? ['', 'Color', 'Gold', 'Diamond'][lv] : c.kn) + '</small></div>'; }).join('') + '</div>' + packRow(ph) + '</div>';
+  }
+  function packRow(ph) {
+    var n = inPk(ph).length; if (!canEdit(ph)) return '';
+    return '<div class="tc-pk' + (n ? ' in' : '') + '"><span><b>' + (n ? n + ' of ' + NC + ' in packs' : 'Not in packs yet') + '</b><small>' + (n ? 'Teammates can pull ' + (n === 1 ? 'it' : 'them') + (tc().pub ? '.' : ' once Coach turns packs on.') : 'Only you, family and coaches see these.') + '</small></span><button type="button" class="' + (n ? 'ts-b' : 'cta') + '" data-tc="pk:' + E(ph.id) + '">' + (n ? 'Change' : 'Add to packs') + '</button></div>';
+  }
+  /* pick which of the cards go into packs: all of them unless you say otherwise */
+  function packPage(ph) {
+    var C = cardsOf(ph), was = inPk(ph).length, n = V.sel.length;
+    return U.title('Add to packs', '', E(C[0].n) + '. Tap a card to leave it out.') + '<div class="tc-grid three ts-pick tc-pick">' + C.map(function (c) { var on = V.sel.indexOf(c.d) >= 0; return '<div class="tc-cell"><button type="button" class="tc-tap' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-tc="pks:' + c.d + '">' + cardHTML(c) + '</button><small class="tc-kn">' + E(c.dn) + '</small></div>'; }).join('') + '</div>' +
+      '<p class="sm-fine">Everyone on the team can see and pull the cards you add. If you take one out later, players keep the copies they already have.</p>' +
+      '<div class="ts-stick tc-pkgo"><button type="button" class="cta ts-wide" data-tc="pkgo"' + (n || was ? '' : ' aria-disabled="true"') + '>' + (n ? (was ? 'Save: ' + n + ' card' + (n === 1 ? '' : 's') + ' in packs' : 'Add ' + n + ' card' + (n === 1 ? '' : 's') + ' to packs') : was ? 'Take them all out of packs' : 'Pick at least one card') + '</button><div class="sm-two"><button type="button" class="ts-b" data-tc="pkall">' + (n === NC ? 'Pick none' : 'Pick all ' + NC) + '</button><button type="button" class="ts-b" data-tc="pkx">Cancel</button></div></div>';
   }
   function editPage(ph) {
     setTimeout(live, 0);
@@ -311,6 +330,8 @@
       '<label class="sm-lbl" for="tc-q">Cover Star line</label><div class="sm-dd"><select id="tc-q"><option value="">None: \u201cReady for ' + E(tc().yr) + '\u201d</option>' + LINES.map(function (x) { return '<option' + (x === ph.q ? ' selected' : '') + '>' + E(x) + '</option>'; }).join('') + '</select></div>' +
       '<button type="button" class="cta" style="margin-top:14px;width:100%" data-tc="ok">\u2713 Looks good</button></div>';
   }
+  if (typeof go === 'function') { var _go = go; go = function () { V.pk = ''; return _go.apply(this, arguments); }; }
+  addEventListener('hashchange', function () { V.pk = ''; });
   U.view('zcards', 'coach parent player', { coach: 'team', parent: 'pay', player: 'me' }, page);
 
   /* ---- taps ---- */
@@ -338,6 +359,10 @@
     if (k === 'tab') { V.tab = v; draw(); scrollTo(0, 0); return; }
     if (S.peek) return toast('This is a preview. Nothing is saved.');
     if (k === 'rm') { if (V.rm !== v) { V.rm = v; draw(); return; } V.rm = ''; dropPhoto(v); toast('Removed'); draw(); }
+    if (k === 'pk') { var pq = phs().filter(function (p) { return p.id === v; })[0]; if (!pq) return; V.pk = v; V.y = scrollY; V.sel = inPk(pq).length ? inPk(pq) : DES.map(function (d) { return d[0]; }); draw(); return scrollTo(0, 0); }
+    if (k === 'pks') { var si = V.sel.indexOf(v); if (si >= 0) V.sel.splice(si, 1); else V.sel.push(v); return draw(); }
+    if (k === 'pkall') { V.sel = V.sel.length === NC ? [] : DES.map(function (d) { return d[0]; }); return draw(); }
+    if (k === 'pkx' || k === 'pkgo') { var pg = phs().filter(function (p) { return p.id === V.pk; })[0]; if (k === 'pkgo') { if (!pg || (!V.sel.length && !inPk(pg).length)) return toast('Pick at least one card'); setPk(pg, V.sel.slice()); if (window.zCardShop) zCardShop.fresh(); } V.pk = ''; draw(); return scrollTo(0, V.y || 0); }
     if (k === 'edit') { V.edit = v; V.ed = 0; V.rm = ''; draw(); scrollTo(0, 0); }
     if (k === 'ok') { var ph = cur(); V.edit = ''; if (ph) { keepList(); push(ph).catch(function () { toast('Couldn\u2019t save that to the team. Try again.'); }); } toast('Saved'); draw(); }
   }, true);
@@ -348,7 +373,7 @@
   document.addEventListener('pointercancel', function () { D = null; });
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-a="xpdone"]') && safe(function () { return view; }, '') === 'zcards') setTimeout(draw, 30); }, true);
 
-  window.zTeamCards = { hero: heroOf, heroSet: heroSet, cards: cards, get: function (id) { return BY[id]; }, html: cardHTML, lock: lockHTML, tap: tap, pic: pic, extra: extra, look: function () { return Promise.all([CardArt.ready(), look()]).then(function (r) { return r[1]; }); }, draw: draw, net: net, live: real, okey: okey, roster: roster, tc: tc,
+  window.zTeamCards = { pool: pool, inPk: inPk, setPk: setPk, hero: heroOf, heroSet: heroSet, cards: cards, get: function (id) { return BY[id]; }, html: cardHTML, lock: lockHTML, tap: tap, pic: pic, extra: extra, look: function () { return Promise.all([CardArt.ready(), look()]).then(function (r) { return r[1]; }); }, draw: draw, net: net, live: real, okey: okey, roster: roster, tc: tc,
     person: function (id) { return have(id).then(function (ok) { return ok ? person_(id) : null; }); }, art: ART, add: addFiles, addCut: addCut, cutout: cutout, mem: MEM, reg: reg, refresh: function () { return load(true); }, photos: phs, V: V };
   reg();
 })();
