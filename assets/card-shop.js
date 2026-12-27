@@ -297,7 +297,7 @@
   }
   function note() {
     var r = U.role(); try { localStorage.setItem(noteKey(), '1'); } catch (e) { return; } open_ = '';
-    sheet('<div class="ts-note" aria-hidden="true"><img alt="" data-x="back"><img alt="" data-x="back"><img alt="" data-x="pack"></div><h2>Upload pictures and see new cards</h2><p class="ts-c">' + (r === 'parent' ? 'Add a picture of your player, or yourself, and get a set of 13 team cards.' : r === 'coach' ? 'Add a picture of yourself or a player and get a set of 13 team cards.' : 'Add a picture of yourself and get your own set of 13 team cards.') + '</p><button type="button" class="cta ts-wide" data-ts="noteadd">Upload a picture</button><button type="button" class="ts-b ts-wide ts-later" data-ts="close">Not now</button>', 'Upload pictures and see new cards');
+    sheet('<div class="ts-note" aria-hidden="true"><img alt="" data-x="back"><img alt="" data-x="back"><img alt="" data-x="pack"></div><h2>Upload pictures and see new cards</h2><p class="ts-c">' + (r === 'parent' ? 'Add a picture of your player, or yourself, and get a set of 13 team cards.' : r === 'coach' ? 'Add a picture of yourself or a player and get a set of 13 team cards.' : 'Add a picture of yourself and get your own set of 13 team cards.') + ' The first one is best on Wi\u2011Fi.</p><button type="button" class="cta ts-wide" data-ts="noteadd">Upload a picture</button><button type="button" class="ts-b ts-wide ts-later" data-ts="close">Not now</button>', 'Upload pictures and see new cards');
   }
   var noteN = 0; setInterval(function () { noteN = noteDue() ? noteN + 1 : 0; if (noteN === 2) note(); }, 1000);   /* the first screen has been up, with nothing over it, for a second */
 
