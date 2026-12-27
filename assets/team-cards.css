@@ -50,4 +50,4 @@
 /* Add to packs */
 .tc-pk{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14)}.tc-pk b,.tc-pk small{display:block}.tc-pk b{font-size:16px}.tc-pk small{margin-top:2px;opacity:.82;line-height:1.3}.tc-pk button{flex:none;width:auto;min-height:46px;margin:0;padding:8px 16px;font-size:15px}
 .tc-grid.tc-pick{max-height:none;overflow:visible;gap:18px 14px}.tc-pick .tc-tap:not(.on){opacity:.42;filter:grayscale(.8)}.tc-pkgo{display:grid;gap:10px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--n1,#160c2b) 94%,transparent)}.tc-pkgo .cta{margin:0}
-.tc-tips{margin:14px 0 0;padding-left:20px;line-height:1.4;font-size:15px}.tc-tips li{margin:7px 0}.tc-tips li b{display:inline}.tc-who{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}.tc-who p{margin:4px 0 0;font-size:15px;line-height:1.4}
+.tc-who{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}.tc-who p{margin:4px 0 0;font-size:15px;line-height:1.4}
