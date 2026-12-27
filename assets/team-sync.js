@@ -51,10 +51,73 @@
     }
     return loc;
   }
+  /* Dec 27: a player's record, combined when two devices changed it. dst = what the database has, base = what this
+     device last had in common with it, loc = this device now. XP and counts from both sides add up, high scores and
+     streaks keep the best, new items from both are kept, and what one side deleted stays deleted.
+     items = the player's inbox: XP that both devices picked up from the same note is counted once. */
+  function canon(x) { return Array.isArray(x) ? '[' + x.map(canon).join() + ']' : isObj(x) ? '{' + Object.keys(x).sort().filter(function (k) { return x[k] !== undefined; }).map(function (k) { return JSON.stringify(k) + ':' + canon(x[k]); }).join() + '}' : JSON.stringify(x === undefined ? null : x); }
+  function eq(a, b) { return a === b || canon(a) === canon(b); }
+  function copy(x) { return x === undefined ? x : JSON.parse(JSON.stringify(x)); }
+  var COUNT = /^(xp|bank|freePacks|cats|done|act|scr|scrf|gp|earn|xtxp|opened)$/, BEST = /^(streak|best|hs|q)$/, DAY = /^\d{4}-\d\d-\d\d/;
+  function m3(dst, base, loc, path) {
+    if (eq(loc, base)) return dst;
+    if (eq(loc, dst) && !path.some(function (k) { return COUNT.test(k) || k === 'log' || k === 'tri'; }) && (path.length || !isObj(loc))) return dst;
+    if (eq(dst, base)) return loc;
+    if (loc === undefined || dst === undefined || loc === null || dst === null) return loc === undefined || loc === null ? dst : base === undefined ? loc : dst;
+    var top = path[path.length - 1] || '';
+    if (typeof loc === 'number' && typeof dst === 'number') {
+      if (path.some(function (k) { return BEST.test(k); }) || Math.max(loc, dst) > 1e11) return Math.max(loc, dst);
+      if (typeof base === 'number') return dst + (loc - base);
+      return path.some(function (k) { return COUNT.test(k); }) ? dst + loc : Math.max(dst, loc);
+    }
+    if (Array.isArray(loc) && Array.isArray(dst)) return arr(dst, Array.isArray(base) ? base : [], loc, path);
+    if (isObj(loc) && isObj(dst)) {
+      if (top === 'earn') { if (dst.d !== loc.d) return (dst.d || '') > (loc.d || '') ? dst : loc; if (!base || base.d !== loc.d) base = { d: loc.d }; }   /* today's tally: starts over each day */
+      var r = {}, b = isObj(base) ? base : {};
+      Object.keys(Object.assign({}, dst, loc)).forEach(function (k) { var v = m3(dst[k], b[k], loc[k], path.concat(k)); if (v !== undefined) r[k] = v; });
+      return r;
+    }
+    if (typeof loc === 'string' && typeof dst === 'string' && DAY.test(loc) && DAY.test(dst)) return loc > dst ? loc : dst;
+    return loc;
+  }
+  function arr(dst, base, loc, path) {
+    var all = [dst, base, loc], num = function (A) { return A.length && A.every(function (x) { return typeof x === 'number'; }); };
+    if (path[path.length - 1] === 'tri' && num(dst) && num(loc)) return dst.map(function (n, i) { return n + (loc[i] || 0) - (base[i] || 0); });
+    var uniq = function (f) { return all.every(function (A) { var s = {}; return A.every(function (x) { var k = isObj(x) && f(x); if (!k || s[k]) return false; return (s[k] = 1); }); }); };
+    var kf = [function (x) { return x.aid; }, function (x) { return x.u; }, function (x) { return x.id; }].filter(uniq)[0];
+    var key = kf ? function (x) { return String(kf(x)); } : function (x) { return isObj(x) && x.aid ? 'a:' + x.aid : canon(x); };
+    var idx = function (A) { var o = {}; A.forEach(function (x) { var k = key(x); (o[k] = o[k] || { n: 0, x: x }).n++; }); return o; }, sum = path[path.length - 1] === 'log';
+    var B = idx(base), L = idx(loc), D = idx(dst), left = {}, add = [], used = {};
+    /* how many of each line are new here. The drill log adds up (a set on each device is two sets); other lists hold a thing once. */
+    loc.forEach(function (x) { var k = key(x); used[k] = (used[k] || 0) + 1; if (used[k] > (B[k] ? B[k].n : 0) && (sum || !D[k])) add.push(x); });
+    Object.keys(B).forEach(function (k) { left[k] = B[k].n - (L[k] ? L[k].n : 0); });   /* taken out here */
+    var keep = dst.filter(function (x) { var k = key(x); if (left[k] > 0) { left[k]--; return false; } return true; }).map(function (x) { var k = key(x); return L[k] && isObj(x) ? m3(x, B[k] && B[k].x, L[k].x, path.concat('[]')) : x; });
+    return add.length && loc[0] === add[0] && loc.length > add.length ? add.concat(keep) : keep.concat(add);
+  }
+  function merge3(dst, base, loc, items) {
+    dst = dst || {}; base = base || {}; var out = copy(m3(copy(dst), copy(base), copy(loc), [])) || {}, both = function (f, a) { return (dst[f] || {})[a] && (loc[f] || {})[a] && !(base[f] || {})[a]; };
+    (items || []).forEach(function (it) {
+      if (!it || !it.aid) return; var n = 0, x = 0;
+      if (it.kind === 'tcx' && both('tcg', it.aid)) n = Math.round(+it.n || 0);
+      else if (it.kind === 'coins' && both('got', it.aid)) n = x = Math.max(0, Math.min(5000, +it.n || 0));
+      else if (it.kind === 'subfb' && both('got', it.aid)) x = 25;
+      if (n) out.bank = (out.bank || 0) - n; if (x) out.xp = (out.xp || 0) - x;
+    });
+    if (typeof out.bank === 'number') out.bank = Math.max(0, out.bank); if (typeof out.xp === 'number') out.xp = Math.max(0, out.xp);
+    if (dst._r === undefined) delete out._r; else out._r = dst._r; if (dst._s) out._s = dst._s; else delete out._s; return out;
+  }
+  /* Every save also carries a short id (_s, the last 8). If a save went through but the answer got lost, its id is already
+     in the database's copy, so the same XP isn't added a second time. */
+  function sid(t) { var h = 5381, g = 52711; for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); h = (h * 33 ^ c) >>> 0; g = (g * 31 + c) >>> 0; } return h.toString(36) + g.toString(36); }
+  function mark(doc, id) { doc._s = (doc._s || []).filter(function (x) { return x !== id; }).concat(id).slice(-8); return doc; }
+  function has(doc, id) { return !!(doc && Array.isArray(doc._s) && doc._s.indexOf(id) >= 0); }
+  var SENT = 'dz-sent';
+  /* the copy to compare with: what a page last sent, if that did arrive */
+  function sentBase(doc, B) { var t = get(SENT); return t && has(doc, sid(t)) ? J(t) || B : B; }
   function meOf(S) { return S && S.players && S.who ? S.players.filter(function (p) { return p.id === S.who; })[0] || null : null; }
   function role(S) { return !S || !S.who ? '' : S.who === 'coach' ? 'coach' : S.who === 'parent' ? 'parent' : 'player'; }
 
-  var TS = window.zTeamSync = { merge: merge, cfg: CFG };
+  var TS = window.zTeamSync = { merge: merge, merge3: merge3, copy: copy, eq: eq, mark: mark, has: has, cfg: CFG };
   /* keep what was made in the on-device test copy (no account) before the real team's copy replaces it */
   (function () {
     var raw = get(TEAM); if (!raw || get(WHO) || get('dz-test-backup')) return;
@@ -112,23 +175,24 @@
       if (typeof NET === 'undefined' || !NET) return;
       if (!ME || !S || S.peek || S.who === 'pending') return;
       if (TS.recording && role(S) === 'player' && get(WHO) === ME.id) { var B0 = J(get(BASE)); if (B0) stamp(meOf(S), meOf(B0)); }
-      var s = JSON.stringify(S); put(TEAM, s); put(BASE, s); put(WHO, ME.id); if (typeof TOK !== 'undefined' && TOK) put('dz-mirror-tok', TOK); del(STALE);
+      var s = JSON.stringify(S); put(TEAM, s); put(BASE, s); put(WHO, ME.id); var tk = TS.tok && TS.tok(); if (tk) put('dz-mirror-tok', tk); del(STALE);
     };
     /* bring in anything the pages changed but couldn't send yet */
     TS.adopt = function () {
       if (typeof NET === 'undefined' || !NET || !ME || !S) return false;
       if (get(WHO) !== ME.id) return false;
       var L = J(get(TEAM)), B = J(get(BASE)); if (!L || !B || same(L, B)) return false;
+      if (role(S) === 'player') { B = sentBase(meOf(S), B); if (same(L, B)) return false; }
       var ch = false, r = role(S);
       if (r === 'player') {
         var me = meOf(S), lp = meOf(L), bp = meOf(B);
         if (me && lp && bp && !same(lp, bp)) {
-          var lp2 = JSON.parse(JSON.stringify(lp)); stamp(lp2, bp); var m = merge(me, bp, lp2); S.players[S.players.indexOf(me)] = m; ch = true;
+          var lp2 = JSON.parse(JSON.stringify(lp)); stamp(lp2, bp); var m = merge3(me, bp, lp2); S.players[S.players.indexOf(me)] = m; ch = true;
         }
       } else if (r === 'coach' && !same(L.hist, B.hist)) { S.hist = merge(S.hist || null, B.hist, L.hist); ch = true; }
       return ch;
     };
-    TS.forget = function () { del(TEAM); del(BASE); del(WHO); del(STALE); del('dz-mirror-tok'); };
+    TS.forget = function () { del(TEAM); del(BASE); del(WHO); del(STALE); del(SENT); del('dz-mirror-tok'); };
     return;
   }
 
@@ -155,7 +219,7 @@
     return;
   }
 
-  tok = get('dz-mirror-tok') || tok;   /* the account the team app actually had open (a kid's profile on a parent's phone) */
+  var mt = get('dz-mirror-tok'); if (mt && mt !== TOK) tok = mt;   /* the account the team app actually had open (a kid's profile on a parent's phone) */
   var R = role(L0); if (R !== 'player' && R !== 'coach') return;
   var timer = 0, busy = false, again = false;
 
@@ -165,10 +229,15 @@
     busy = true;
     try {
       if (R === 'player') {
-        var lp = meOf(L), bp = meOf(B); if (!lp || !bp || same(lp, bp)) { put(BASE, ls); return; } stamp(lp, bp);
+        var lp = meOf(L), bp = meOf(B); if (!lp || !bp || same(lp, bp)) { put(BASE, ls); return; } var lp0 = copy(lp); stamp(lp, bp);
         var r = await rpc('dz_sync', { p_tok: tok });
-        var doc = merge(r && r.doc ? r.doc : bp, bp, lp);
-        await rpc('dz_sync', { p_tok: tok, p_doc: doc }, keep);
+        var bq = meOf(sentBase(r && r.doc, B)) || bp; if (same(lp0, bq)) { put(BASE, ls); put(STALE, '1'); return; }   /* it did arrive last time */
+        put(SENT, ls);
+        for (var i = 0; i < 5; i++) {   /* somebody else saved in between: take theirs, add ours, try again */
+          var doc = merge3(r && r.doc ? r.doc : bq, bq, lp, r && r.inbox); if (doc._r == null) doc._r = 0; mark(doc, sid(ls));
+          r = await rpc('dz_sync', { p_tok: tok, p_doc: doc }, keep); if (!r || !r.stale) break;
+        }
+        if (r && r.stale) throw new Error('busy');
       } else {
         if (same(L.hist, B.hist)) { put(BASE, ls); return; }
         var c = await rpc('dz_sync', { p_tok: tok }), T = (c && c.team) || {};
@@ -177,7 +246,7 @@
       }
       put(BASE, ls); put(STALE, '1');   /* the team app reloads fresh next time it's opened */
     } catch (e) {
-      if (/signed_out/.test(e.message)) { del(TOK); return; }
+      if (/signed_out/.test(e.message)) { if (get(TOK) === tok) del(TOK); return; }
       /* offline etc.: the change stays in the mirror and the team app sends it next time */
     } finally { busy = false; if (again) { again = false; later(); } }
   }
@@ -193,6 +262,7 @@
 /* team app: hook the engine (this file loads after it) */
 (function () {
   var TS = window.zTeamSync; if (!TS || !TS.mirror || typeof save !== 'function') return;
+  TS.tok = function () { return typeof TOK !== 'undefined' ? TOK : null; };   /* the real sign-in. Inside the part above, TOK is only the name it's stored under (that mix-up kept pages from saving until Dec 27) */
   var sv = save; save = function () { try { TS.recording = true; TS.mirror(); } catch (e) {} TS.recording = false; sv.apply(this, arguments); };
   var as = applyServer; applyServer = function (r) { var d = as.apply(this, arguments); try { if (TS.adopt()) d = true; TS.mirror(); } catch (e) {} return d; };
   var no = netOut; netOut = async function () { var x = await no.apply(this, arguments); try { TS.forget(); } catch (e) {} return x; };
@@ -200,4 +270,40 @@
   function stale() { try { return !!localStorage.getItem('dz-stale'); } catch (e) { return false; } }
   var nf = netFlush; netFlush = async function () { if (NET && stale()) { location.reload(); return; } return nf.apply(this, arguments); };
   addEventListener('pageshow', function (e) { if (e.persisted && NET && stale()) location.reload(); });
+})();
+
+/* team app (Dec 27): two devices on one player.
+   Every saved record has a number (_r) that goes up by one with each save. A device that sends an older number gets the
+   newer record back instead of overwriting it; it adds its own changes to that and saves again. */
+(function () {
+  var TS = window.zTeamSync; if (!TS || !TS.mirror || typeof rpc !== 'function' || typeof applyServer !== 'function') return;
+  var base = null, sent = [], raw = rpc, line = Promise.resolve();
+  function cur() { try { return NET && ME && ME.role === 'player' && S && !S.peek && S.players && S.players[0] && S.players[0].id === S.who ? S.players[0] : null; } catch (e) { return null; } }
+  function fill(p, m) { Object.keys(p).forEach(function (k) { if (!(k in m)) delete p[k]; }); Object.assign(p, m); }
+  async function put(a) {
+    var r, mixed = false, tok = a.p_tok;
+    for (var i = 0; i < 6; i++) {
+      var p = cur(); if (!p) return raw('dz_sync', a);
+      var id = p.id, snap = TS.copy(p); if (snap._r == null) snap._r = 0; var no = Math.random().toString(36).slice(2, 10); TS.mark(snap, no); sent = sent.concat({ no: no, id: id, doc: snap }).slice(-8);
+      r = await raw('dz_sync', { p_tok: tok, p_doc: snap }); p = cur();
+      if (!r || !r.player || !p || p.id !== id || r.player.id !== id) return r;
+      if (!r.stale) { base = { id: id, doc: TS.copy(r.doc || snap) }; p._r = base.doc._r; p._s = base.doc._s; sent = []; if (mixed) setTimeout(show, 0); return r; }
+      var b = base && base.id === id ? base.doc : snap; sent.forEach(function (x) { if (x.id === id && TS.has(r.doc, x.no)) b = x.doc; });
+      fill(p, TS.merge3(r.doc, b, p, r.inbox)); p._r = (r.doc || {})._r || 0; base = { id: id, doc: TS.copy(r.doc || {}) }; mixed = true;
+    }
+    throw new Error('busy');
+  }
+  function show() { try { if (!sheet && !G && !document.querySelector('input:focus,textarea:focus,select:focus,[role=dialog]')) render(); } catch (e) {} }
+  rpc = function (fn, a) {
+    if (fn !== 'dz_sync' || !a || !a.p_doc || !cur()) return raw.apply(this, arguments);
+    var go = line.then(function () { return put(a); }); line = go.catch(function () {}); return go;   /* one at a time */
+  };
+  var as = applyServer; applyServer = function (r) {
+    var me_ = cur(), srv = r && r.player && r.user && r.user.role === 'player' ? r : null, ch = false;
+    if (srv && me_ && me_.id === r.player.id && base && base.id === me_.id) {   /* keep what was tapped while the save was on its way */
+      var m = TS.merge3(r.doc, base.doc, me_, r.inbox); ch = !TS.eq(m, r.doc || {}); var full = TS.copy(r.doc || {}); r = Object.assign({}, r, { doc: m });
+      base = { id: me_.id, doc: full };
+    } else if (srv) base = { id: r.player.id, doc: TS.copy(r.doc || {}) }; else base = null;
+    return as.call(this, r) || ch;
+  };
 })();

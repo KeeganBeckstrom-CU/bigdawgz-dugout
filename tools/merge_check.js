@@ -1,0 +1,14 @@
+global.window={localStorage:{getItem(){return null}},}; global.localStorage=window.localStorage; global.Storage=function(){};Storage.prototype.setItem=function(){};global.sessionStorage={setItem(){},getItem(){}};global.location={pathname:'/app/'};
+require('vm').runInThisContext(require('fs').readFileSync('assets/team-sync.js','utf8'));
+const M=window.zTeamSync.merge3;let bad=0;const T=(n,a,b)=>{const ok=window.zTeamSync.eq(a,b);if(!ok)bad++;console.log(ok?'PASS':'FAIL',n,ok?'':JSON.stringify(a))};
+const b={xp:100,bank:50,_r:3,streak:2,last:'2026-12-26',cats:{hit:2},done:{},act:{},log:[{id:'a',d:'1'}],hw:[{aid:'1',id:'x'},{aid:'2',id:'x'}],badges:['first'],got:{},tcg:{},best:{sw:5},earn:{d:'2026-12-26',coins:40},tri:[3,5],shouts:[{t:'q',at:'1'}]};
+const C=x=>JSON.parse(JSON.stringify(x));
+let A=C(b),B=C(b);A._r=4;A.xp+=30;A.bank+=30;A.cats.hit=3;A.done.a=1;A.act['27']=1;A.log.unshift({id:'a',d:'2'});A.hw[0].done='27';A.badges.push('s3');A.streak=3;A.last='2026-12-27';A.best.sw=9;A.earn={d:'2026-12-27',coins:30};A.tri=[4,6];
+B.xp+=20;B.bank+=20;B.cats.run=1;B.done.a=1;B.act['27']=1;B.log.unshift({id:'a',d:'2'});B.hw[1].done='27';B.badges.push('hw5');B.streak=3;B.last='2026-12-27';B.best.sw=7;B.earn={d:'2026-12-27',coins:20};B.tri=[3,6];B.shouts=[];
+let r=M(A,b,B);
+T('xp adds',[r.xp,r.bank],[150,100]);T('counts',[r.cats,r.done,r.act],[{hit:3,run:1},{a:2},{27:2}]);T('log keeps both',r.log.length,3);T('hw both done',r.hw.map(h=>h.done),['27','27']);T('badges',r.badges.sort(),['first','hw5','s3']);T('streak/best',[r.streak,r.last,r.best.sw],[3,'2026-12-27',9]);T('today tally',r.earn,{d:'2026-12-27',coins:50});T('tri',r.tri,[4,7]);T('deleted stays deleted',r.shouts,[]);T('number from db',r._r,4);
+A=C(b);B=C(b);A.bank=250;A.tcg.k='1';B.bank=250;B.tcg.k='1';A.got.c=1;B.got.c=1;A.xp+=5;A.bank+=5;B.xp+=5;B.bank+=5;r=M(A,b,B,[{aid:'k',kind:'tcx',n:200},{aid:'c',kind:'coins',n:5}]);T('same note on both: once',[r.bank,r.xp],[255,105]);
+A=C(b);A.xp=0;A.bank=0;T('reset wins over old copy',[M(A,b,C(b)).xp,M(A,b,C(b)).bank],[0,0]);B=C(b);B.xp+=10;B.bank+=10;r=M(A,b,B);T('reset, then only new XP',[r.xp,r.bank],[10,10]);
+T('nothing changed here',M(A,b,C(b)),A);T('no db copy yet',M(null,{},{xp:5}).xp,5);
+A=C(b);B=C(b);A.act={27:1};B.act={27:1};T('first of the day on both',M(A,b,B).act,{27:2});A.xp=B.xp=110;T('equal gains add',M(A,b,B).xp,120);
+console.log(bad?'BAD '+bad:'ALL OK');
