@@ -29,7 +29,7 @@
       if (who) out.push({ k: 'out:' + e.id + ':' + who, ic: 'out', t: who, s: e.t + (e.d === t ? ', today' : ', tomorrow'), go: 'ct:cal' });
     });
     var a = safe(function () { return (S.ann || []).slice(-1)[0]; }, null);
-    if (a && a.t && (!a.at || a.at >= plus(t, -7))) out.push({ k: 'ann:' + (a.id || '') + ':' + String(a.t).slice(0, 24), ic: 'ann', t: 'From Coach: ' + a.t, s: safe(function () { return nice(a.at); }, ''), go: r === 'parent' ? 'sched' : HOME[r] });
+    if (a && a.t && (!a.at || a.at >= plus(t, -7))) out.push({ k: 'ann:' + (a.id || '') + ':' + String(a.t).slice(0, 24), ic: 'ann', t: 'From Coach: ' + a.t, s: safe(function () { return nice(a.at); }, ''), go: 'znews' });
     if (r === 'player') {
       var p = safe(function () { return me(); }, null);
       if (p) {
@@ -90,6 +90,8 @@
   }
   function body(L, S0, s0) {
     var r = role(), h = '<button type="button" class="sm-bell-x" data-bell="x" aria-label="Close">\u2715</button><h2>Notifications</h2>';
+    var NSX = window.zNotifSettings, need = NSX && safe(function () { return NSX.need(); }, false);   /* Dec 28: turning them on comes first until it's done */
+    if (need) h += safe(function () { return NSX.html(); }, '');
     h += '<h3 class="sm-bell-h">Right now</h3>' + (L.length ? L.map(function (x, i) { return '<button type="button" class="sm-bell-r' + (S0[x.k] ? '' : ' new') + '" data-bell="go:' + i + '"><i style="background:' + (DOT[x.ic] || '#fff') + '"></i><span><b>' + E(x.t) + '</b>' + (x.s ? '<small>' + E(x.s) + '</small>' : '') + '</span><em aria-hidden="true">\u203A</em></button>'; }).join('')
       : '<p class="sm-bell-e">Nothing for today or tomorrow. You\u2019re all caught up.</p>');
     if (!IN.off) {
@@ -99,7 +101,7 @@
       else if (!IN.rows.length) h += '<p class="sm-bell-e">Nothing yet. Announcements, team chat, ' + (r === 'coach' ? 'join requests and families who can\u2019t make it' : r === 'parent' ? 'forms and schedule changes' : 'homework and schedule changes') + ' show up here.</p>';
       else h += IN.rows.map(function (x, i) { return '<button type="button" class="sm-bell-r' + (x.id > s0 ? ' new' : '') + '" data-bell="in:' + i + '"><i style="background:' + (DOT[{ ann: 'ann', chat: 'ann', hw: 'hw', form: 'hw', sched: 'cal', join: 'req', out: 'out', arm: 'arm' }[x.kind]] || '#fff') + '"></i><span><b>' + E(x.title) + '</b><small>' + E(x.body) + '</small><small class="sm-bell-t">' + E(ago(x.at)) + '</small></span><em aria-hidden="true">\u203A</em></button>'; }).join('');
     }
-    h += '<h3 class="sm-bell-h">Settings</h3>' + (window.zNotifSettings ? safe(function () { return zNotifSettings.html(); }, '') : '');
+    if (!need) h += '<h3 class="sm-bell-h">Settings</h3>' + (window.zNotifSettings ? safe(function () { return zNotifSettings.html(); }, '') : '');
     return h;
   }
   var SHOWN = null;

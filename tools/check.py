@@ -131,9 +131,9 @@ with sync_playwright() as p:
     g.locator('#zcsheet .zc-tp2 [data-tap="am"]').first.click(); W(g,300); T('...AM switches it',g.locator('#zcsheet .zc-tp2 [data-tap="am"].on').count()>=1); g.locator('#zcsheet .zc-tp2 [data-tap="pm"]').first.click(); W(g,300)
     b.close()
     for who in ['parent','p3']:
-        b,g=new(who); g.goto(B+'parents-chat/'); W(g,1200); t=g.inner_text('body')
+        b,g=new(who); g.goto(B+'parents-chat/'); W(g,1200); T(who+' chat: Announcements first, read only','Only coaches post here' in g.inner_text('body') and not g.is_visible('#tx')); g.click('[data-room=%s]'%('cp' if who=='parent' else 'all')); W(g,500); t=g.inner_text('body')
         T(who+' chat: not locked','Sign in to' not in t and g.is_visible('#tx'))
-        T(who+' chat: rooms',g.is_visible('#rooms')==(who=='parent') and ('whole team' in g.inner_text('#sub')) == (who=='p3'))
+        T(who+' chat: rooms',g.is_visible('[data-room=cp]')==(who=='parent') and ('whole team' in g.inner_text('#sub')) == (who=='p3'))
         g.fill('#tx','hi '+who); g.click('#send'); W(g,400); T(who+' chat: send works','hi '+who in g.inner_text('#msgs'))
         b.close()
     b,g=new('p3'); g.evaluate("go('me')"); W(g,500); T('player Me has Team chat','Team chat' in g.inner_text('#app')); b.close()
@@ -298,13 +298,13 @@ with sync_playwright() as p:
         b,g=new(who); W(g,1200)
         T(f'{who}: bell on the first screen with a count',g.locator('.sm-bell').count()==1 and g.locator('.sm-bell i').count()==1 and g.evaluate("view")==home)
         g.click('.sm-bell'); W(g,400); t=g.inner_text('#sm-bellsh')
-        T(f'{who}: bell is Notifications: Right now (Coach\'s announcement, today/tomorrow), Recent, Settings','Notifications' in t and 'From Coach' in t and 'RIGHT NOW' in t.upper() and 'RECENT' in t.upper() and 'SETTINGS' in t.upper() and 'What to tell you about' in t)
+        T(f'{who}: bell is Notifications: Right now (Coach\'s announcement, today/tomorrow), Recent, Settings','Notifications' in t and 'From Coach' in t and 'RIGHT NOW' in t.upper() and 'RECENT' in t.upper() and 'SETTINGS' in t.upper() and 'Pick what you get' in t)
         if who=='p3': T('player bell: homework to do','homework drill' in t)
         if who=='coach': T('coach bell: team requests waiting','team request' in t)
         g.click('#sm-bellsh [data-bell=x]'); W(g,300); T(f'{who}: opening it clears the count',g.locator('.sm-bell i').count()==0 and g.locator('#sm-bellsh').count()==0)
-        g.click('.sm-bell'); W(g,300); g.locator('#sm-bellsh .sm-bell-r').first.click(); W(g,900); T(f'{who}: tapping a line goes there and closes the bell',g.locator('#sm-bellsh').count()==0 and g.evaluate("view") in ('sched','team','home','fam','ztoday'))
+        g.click('.sm-bell'); W(g,300); g.locator('#sm-bellsh .sm-bell-r').first.click(); W(g,900); T(f'{who}: tapping a line goes there and closes the bell',g.locator('#sm-bellsh').count()==0 and g.evaluate("view") in ('sched','team','home','fam','ztoday') if '/app/' in g.url else 'parents-chat' in g.url)
         b.close()
-    b,g=new('p3'); g.goto(B+'parents-chat/'); W(g,1800)
+    b,g=new('p3'); g.goto(B+'parents-chat/'); W(g,1800); g.click('[data-room=all]'); W(g,500)
     T('chat: Report on a message, rules line shown',g.locator('#msgs .rep').count()>=1 and 'Be kind' in g.inner_text('.rules'))
     g.fill('#tx','my number is 248 555 1234'); g.click('#send'); W(g,600); T('practice chat: a player\'s phone number is refused','phone numbers' in g.inner_text('#toast'))
     b.close()
@@ -315,7 +315,7 @@ with sync_playwright() as p:
             g.set_viewport_size({'width':w,'height':h}); g.goto(B+'app/?w%d#%s'%(w,r)); W(g,1500); T(f'{w}px {r} no sideways scroll',g.evaluate("document.documentElement.scrollWidth<=innerWidth+1")); T(f'{w}px {r} tabs fit',g.evaluate("[...document.querySelectorAll('#zbar b')].every(b=>b.scrollWidth<=b.parentNode.clientWidth)"))
     b.close()
     # Dec 20: notifications
-    for who,home,kinds in [('coach','zmore','Coach alerts,Team chat'),('parent','zmore','Announcements and team chat,Forms to sign,Schedule changes'),('p3','me','Announcements and team chat,New homework,Schedule changes')]:
+    for who,home,kinds in [('coach','zmore','Coach alerts,Announcements,Team chat'),('parent','zmore','Announcements,Schedule changes,Forms to sign,Team chat'),('p3','me','Announcements,New homework,Schedule changes,Team chat')]:
         b,g=new(who); g.evaluate("v=>go(v)",home); W(g,600); g.locator('[data-sm="znotif"]').first.click(); W(g,900)
         T(who+': Notifications page with the right switches',g.evaluate('view')=='znotif' and g.evaluate("[...document.querySelectorAll('.sm-nk b')].map(e=>e.innerText).join(',')")==kinds)
         g.locator('.sm-title button').click(); W(g,500); T(who+': Notifications back goes to '+home,g.evaluate('view')==home); b.close()

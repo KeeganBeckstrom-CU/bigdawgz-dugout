@@ -2,7 +2,8 @@
 -- Basepaths: phone notifications (Dec 20, 2026; the bell's Recent list added the same night)
 --
 -- Phones that turn on notifications are saved in dg_push. Each person picks
--- which kinds they want (dg_push_prefs): ann = announcements and team chat,
+-- which kinds they want (dg_push_prefs): ann = announcements, chat = team chat
+-- (split from ann on Dec 28; until someone picks, chat follows what they had for ann),
 -- hw = homework and forms, sched = schedule changes the coach sends,
 -- coach = coach alerts (someone asks to join, can't make it, sore arm).
 --
@@ -102,7 +103,7 @@ declare u dg_users; k jsonb := '{}'::jsonb; x text;
 begin
   u := dg_user(p_tok);
   if p_kinds is not null then
-    for x in select unnest(array['ann','hw','sched','coach']) loop
+    for x in select unnest(array['ann','chat','hw','sched','coach']) loop
       if p_kinds ? x then k := k || jsonb_build_object(x, (p_kinds->>x)::boolean); end if;
     end loop;
     insert into dg_push_prefs(account_id, kinds) values (u.id, k)
@@ -122,13 +123,30 @@ begin
     from (select * from dg_push_inbox where account_id = a.id and org_id = dg_org() and at > now() - interval '30 days' order by id desc limit 40) i), '[]'::jsonb));
 end $$;
 
+-- the coach's "Who gets notifications" page (Dec 28): each parent on the team, which players are theirs,
+-- whether any phone of theirs is on, and whether they left Announcements on. Coaches of this team only.
+create or replace function dz_push_who(p_tok text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a dg_accounts; org uuid;
+begin
+  a := dg_me(p_tok); org := dg_org();
+  if a.status <> 'active' or a.role <> 'coach' then raise exception 'not_coach'; end if;
+  return jsonb_build_object('people', coalesce((select jsonb_agg(jsonb_build_object('id', m.account_id, 'name', u.name,
+      'on', exists (select 1 from dg_push s where s.account_id = m.account_id),
+      'ann', coalesce((select (p.kinds->>'ann')::boolean from dg_push_prefs p where p.account_id = m.account_id), true),
+      'kids', coalesce((select jsonb_agg(l.player_id) from dg_links l join dg_players pl on pl.id = l.player_id and pl.org_id = org
+                        where l.parent_id = m.account_id and l.status = 'active'), '[]'::jsonb)) order by u.name)
+    from dg_members m join dg_users u on u.id = m.account_id
+    where m.org_id = org and m.role = 'parent' and m.status = 'active'), '[]'::jsonb));
+end $$;
+
 -- ---------- what the push function calls (service role only) ----------
 create or replace function dg_push_plan(p_tok text, p_kind text, p_data jsonb default '{}'::jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
   a dg_accounts; u dg_users; o dg_orgs; org uuid; pk text; title text; body text; path text := 'app/';
   who uuid[] := '{}'; roles text[]; n int; tag text; kid uuid; pn text; c dg_pchat; d jsonb := coalesce(p_data, '{}'::jsonb);
-  t text := left(regexp_replace(coalesce(p_data->>'text', ''), '\s+', ' ', 'g'), 140);
+  t text := left(regexp_replace(coalesce(p_data->>'text', ''), '\s+', ' ', 'g'), case when p_kind = 'ann' then 280 else 140 end);
 begin
   if p_kind = 'join' then
     u := dg_user(p_tok);
@@ -154,7 +172,8 @@ begin
     pk := ''; who := array[a.id]; title := 'Basepaths'; body := 'Notifications are on for this phone.'; tag := 'test';
   elsif p_kind = 'ann' then
     if t = '' then raise exception 'nothing_to_send'; end if;
-    pk := 'ann'; roles := array['player','parent','coach']; title := '📣 ' || a.name; body := t; tag := 'ann';
+    pk := 'ann'; roles := array['player','parent','coach']; title := '📣 ' || a.name; body := t; path := 'app/#go=znews';
+    tag := 'ann-' || floor(extract(epoch from clock_timestamp()))::bigint;   -- a second announcement doesn't replace the first on the phone
   elsif p_kind = 'sched' then
     if t = '' then raise exception 'nothing_to_send'; end if;
     pk := 'sched'; roles := array['player','parent','fan']; title := '📅 Schedule change'; body := t; path := 'app/#go=sched'; tag := 'sched';
@@ -168,9 +187,14 @@ begin
   elsif p_kind = 'chat' then
     select * into c from dg_pchat where org_id = org and by_id = a.id and at > now() - interval '3 minutes' order by id desc limit 1;
     if c.id is null then raise exception 'nothing_to_send'; end if;
-    pk := 'ann'; roles := case when c.room = 'all' then array['player','parent','coach'] else array['parent','coach'] end;
+    if c.room = 'ann' then   -- posted in Chat > Announcements (basepaths-announcements.sql): an announcement, not chat
+      if a.role <> 'coach' then raise exception 'not_coach'; end if;
+      pk := 'ann'; roles := array['player','parent','coach']; title := '📣 ' || a.name; body := left(regexp_replace(c.body, '\s+', ' ', 'g'), 280); path := 'app/#go=znews'; tag := 'ann-' || c.id;
+    else
+    pk := 'chat'; roles := case when c.room = 'all' then array['player','parent','coach'] else array['parent','coach'] end;
     title := '💬 ' || c.name || case when c.room = 'all' then ' · Everyone' else ' · Coaches & parents' end;
     body := left(regexp_replace(c.body, '\s+', ' ', 'g'), 140); path := 'parents-chat/'; tag := 'chat-' || c.room;
+    end if;
   elsif p_kind = 'join' then
     pk := 'coach'; roles := array['coach']; title := '✋ Team request';
     body := a.name || ' asked to join as a ' || coalesce((select case m.role when 'fan' then 'family member' else m.role end from dg_members m where m.org_id = org and m.account_id = a.id), 'member');
@@ -199,17 +223,17 @@ begin
   -- the bell's list gets it whether or not their phone is on (not test ones)
   if p_kind <> 'test' and coalesce(array_length(who, 1), 0) > 0 then
     insert into dg_push_inbox(account_id, org_id, kind, title, body, path)
-      select x, org, p_kind, left(title, 80), left(body, 180), path from unnest(who) x;
+      select x, org, p_kind, left(title, 80), left(body, 300), path from unnest(who) x;
     if random() < 0.05 then delete from dg_push_inbox where at < now() - interval '30 days'; end if;
   end if;
   if pk <> '' then
     who := array(select x from unnest(who) x
-      where coalesce((select (p.kinds->>pk)::boolean from dg_push_prefs p where p.account_id = x), true));
+      where coalesce((select coalesce(p.kinds->>pk, case when pk = 'chat' then p.kinds->>'ann' end)::boolean from dg_push_prefs p where p.account_id = x), true));
   end if;
 
   insert into dg_push_log(sender, kind, org_id, sent) values (a.id, p_kind, org, coalesce(array_length(who, 1), 0));
   return jsonb_build_object(
-    'title', left(title, 80), 'body', left(body, 180), 'path', path, 'tag', tag,
+    'title', left(title, 80), 'body', left(body, 300), 'path', path, 'tag', tag,
     'team', case when o.id is null then '' else trim(o.name || ' ' || o.age) end,
     'subs', coalesce((select jsonb_agg(jsonb_build_object('endpoint', s.endpoint, 'keys', jsonb_build_object('p256dh', s.p256dh, 'auth', s.auth)))
                       from dg_push s where s.account_id = any(who)), '[]'::jsonb));
@@ -222,4 +246,4 @@ language sql security definer set search_path = public as $$ delete from dg_push
 revoke execute on function dg_push_plan(text, text, jsonb), dg_push_gone(text) from public, anon, authenticated;
 grant execute on function dg_push_plan(text, text, jsonb), dg_push_gone(text) to service_role;
 grant select, insert on dg_push_keys to service_role;
-grant execute on function dz_push_sub(text, jsonb, text), dz_push_unsub(text, text), dz_push_prefs(text, jsonb), dz_push_inbox(text) to anon, authenticated;
+grant execute on function dz_push_sub(text, jsonb, text), dz_push_unsub(text, text), dz_push_prefs(text, jsonb), dz_push_inbox(text), dz_push_who(text) to anon, authenticated;

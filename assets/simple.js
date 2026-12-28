@@ -54,9 +54,9 @@
     coach: [['today', 'Today', A('ztoday'), 'ztoday'], ['cal', 'Calendar', A('team&a=ct:cal'), 'ct:cal'], ['team', 'Team management', A('zteam'), 'zteam'], ['chat', 'Chat', ROOT + 'parents-chat/'], ['more', 'More', A('zmore'), 'zmore']]
   };
   var VTAB = {
-    player: { znotif: 'me', home: 'today', sched: 'today', me: 'me', xp: 'me', cards: 'me', cguide: 'me', locker: 'me', trade: 'me', osp: 'me', acct: 'me', hsp: 'play', boards: 'play', duel: 'play', chal: 'play', live: 'play', game: 'play', reels: 'drills', path: 'drills' },
-    parent: { fam: 'today', sched: 'cal', money: 'pay', zpm: 'pay', zpforms: 'pay', zuse: 'pay', acct: 'more', live: 'more', znotif: 'more' },
-    coach: { ztoday: 'today', assign: 'today', plans: 'cal', zteam: 'team', zreq: 'team', zstaff: 'team', zatt: 'team', zforms: 'team', zscrt: 'team', live: 'more', znotif: 'more' }
+    player: { znotif: 'me', znews: 'today', home: 'today', sched: 'today', me: 'me', xp: 'me', cards: 'me', cguide: 'me', locker: 'me', trade: 'me', osp: 'me', acct: 'me', hsp: 'play', boards: 'play', duel: 'play', chal: 'play', live: 'play', game: 'play', reels: 'drills', path: 'drills' },
+    parent: { fam: 'today', sched: 'cal', money: 'pay', zpm: 'pay', zpforms: 'pay', zuse: 'pay', acct: 'more', live: 'more', znotif: 'more', znews: 'today' },
+    coach: { ztoday: 'today', assign: 'today', plans: 'cal', zteam: 'team', zreq: 'team', zstaff: 'team', zatt: 'team', zforms: 'team', zscrt: 'team', live: 'more', znotif: 'more', znews: 'today', zwho: 'team' }
   };
   /* Dec 20: pages opened from a Team/Player management tile that aren't management pages themselves get a back button to it */
   var MGV = /^(acct|pguide|bplook|fam|sched)$/;
@@ -137,7 +137,7 @@
   if (APP) {
     var _home = homeView; homeView = function () { return isCoach() ? 'ztoday' : _home(); };
     tutMark = function () {};                                /* no step-by-step checklist, so no pop-ups about it */
-    var MINE = { ztoday: 'coach', zmore: 'coach parent', zreq: 'coach', zteam: 'coach', zpm: 'parent', zstaff: 'coach', zatt: 'coach', zforms: 'coach', zscrt: 'coach', zpforms: 'parent', zuse: 'parent', znotif: 'coach parent player' };
+    var MINE = { ztoday: 'coach', zmore: 'coach parent', zreq: 'coach', zteam: 'coach', zpm: 'parent', zstaff: 'coach', zatt: 'coach', zforms: 'coach', zscrt: 'coach', zpforms: 'parent', zuse: 'parent', znotif: 'coach parent player', znews: 'coach parent player', zwho: 'coach' };
     /* Dec 20: other files can add a screen of their own (assets/team-cards.js): zUI.view(name, roles, tab, draw) */
     var XV = {};
     window.zUI = { title: title, tile: tile, tiles: tiles, row: row, sec: sec, E: E, svg: svg, role: role, el: el,
@@ -149,7 +149,7 @@
       if (MINE[view] && MINE[view].indexOf(r || '-') < 0) view = r ? homeView() : view;
       var ready = safe(function () { return S.who && !(NET && (!ME || BP.out)); }, false);
       if (MINE[view] && r && ready) {
-        $1('#app').innerHTML = topbar() + '<main class="zmain">' + (XV[view] ? safe(XV[view], '') : view === 'ztoday' ? coachToday() : view === 'zreq' ? reqPage() : view === 'zteam' ? teamMgmt() : view === 'zpm' ? playerMgmt() : view === 'zstaff' ? staffPage() : view === 'zatt' ? attPage() : view === 'zforms' ? formsPage() : view === 'zscrt' ? scrTeamPage() : view === 'zpforms' ? pFormsPage() : view === 'zuse' ? usePage() : view === 'znotif' ? notifPage() : r === 'coach' ? coachMore() : parentMore()) + '</main>';
+        $1('#app').innerHTML = topbar() + '<main class="zmain">' + (XV[view] ? safe(XV[view], '') : view === 'ztoday' ? coachToday() : view === 'zreq' ? reqPage() : view === 'zteam' ? teamMgmt() : view === 'zpm' ? playerMgmt() : view === 'zstaff' ? staffPage() : view === 'zatt' ? attPage() : view === 'zforms' ? formsPage() : view === 'zscrt' ? scrTeamPage() : view === 'zpforms' ? pFormsPage() : view === 'zuse' ? usePage() : view === 'znotif' ? notifPage() : view === 'znews' ? newsPage() : view === 'zwho' ? whoPage() : r === 'coach' ? coachMore() : parentMore()) + '</main>';
         /* a drill, player or video sheet opened from here is drawn by the app's own code */
         if (typeof sheet !== 'undefined' && sheet) {
           var keep = $1('#app').innerHTML, v0 = view; view = 'team'; _r(); view = v0; $1('#app').innerHTML = keep;
@@ -378,7 +378,7 @@
       return title('Team management', '', E(S.team) + ' · ' + PL.length + ' player' + (PL.length === 1 ? '' : 's')) + moneyCards(true) +
         tiles('', [tile({ ic: 'cal', t: 'Find near you', s: 'Tournaments, fields and ways to raise money', href: ROOT + 'find/', wide: true })]) +
         tiles('Players', [tile({ ic: 'team', t: 'Players and homework', s: 'Progress and who\u2019s active', go: 'ct:players' }), tile({ ic: 'team', t: 'Team requests', s: rq ? 'Waiting on you' : 'All caught up', go: 'zreq', tag: rq ? String(rq) : '', hot: !!rq }), tile({ img: 'binder', t: 'Roster and logins', s: 'Players and parents', go: 'ct:master' }), tile({ ic: 'team', t: 'Invite families', s: 'Link and QR code', a: '" data-zx="invite' })]) +
-        tiles('Schedule and families', [tile({ ic: 'cal', t: 'Attendance', s: 'Who can\u2019t make it', go: 'zatt' }), tile({ ic: 'book', t: 'Forms', s: nf ? nf + ' form' + (nf === 1 ? '' : 's') + ' sent' : 'Permission and more', go: 'zforms' }), tile({ ic: 'star', t: 'Team cards', s: (window.zPass ? 'Photos, season pass and awards' : 'Photos and the team set'), go: 'zcards', wide: true })]) +
+        tiles('Schedule and families', [tile({ ic: 'bell', t: 'Who gets notifications', s: 'See which parents you can reach', go: 'zwho', wide: true }), tile({ ic: 'cal', t: 'Attendance', s: 'Who can\u2019t make it', go: 'zatt' }), tile({ ic: 'book', t: 'Forms', s: nf ? nf + ' form' + (nf === 1 ? '' : 's') + ' sent' : 'Permission and more', go: 'zforms' }), tile({ ic: 'star', t: 'Team cards', s: (window.zPass ? 'Photos, season pass and awards' : 'Photos and the team set'), go: 'zcards', wide: true })]) +
         tiles('Team setup', [tile({ img: 'cat/star', t: 'Logo and colors', s: 'Your team\u2019s look', a: 'zlook' }), tile({ img: 'coin', t: 'Team Venmo', s: 'Where dues go', a: 'zlook:venmo' }), tile({ img: 'cat/arm', t: 'Throwing drills', s: S.throwOpen ? '\uD83D\uDD13 Players can see them' : '\uD83D\uDD12 Locked for players', a: 'tlock' }), tile({ img: 'cat/iq', t: 'Parent meetings', s: 'Private notes', go: 'ct:meet' })]) +
         tiles('Coaches and rules', [tile({ ic: 'team', t: 'Coaches and roles', s: 'Titles and access', go: 'zstaff' }), tile({ ic: 'gear', t: 'Team screen time', s: sd, go: 'zscrt' })]);
     }
@@ -503,11 +503,13 @@
         NS.busy = false; NS.st = a[0]; NS.kinds = (a[1] && a[1].kinds) || {}; if (view === 'znotif') render(); bellRe();
       });
     }
+    var KANN = ['ann', 'Announcements', 'Messages from your coach to the whole team'], KCHAT = ['chat', 'Team chat', 'Every new message in the team chat'], KSCH = ['sched', 'Schedule changes', 'When a practice or game is added, moved or canceled'];
     var NKIND = {
-      coach: [['coach', 'Coach alerts', 'Someone asks to join, a family can\u2019t make it, or a parent flags a sore arm'], ['ann', 'Team chat', 'New messages in the team chats']],
-      parent: [['ann', 'Announcements and team chat', 'When Coach posts an announcement or someone writes in the team chat'], ['hw', 'Forms to sign', 'When Coach sends a form'], ['sched', 'Schedule changes', 'When Coach sends one about a practice, game or tournament']],
-      player: [['ann', 'Announcements and team chat', 'When Coach posts an announcement or someone writes in the team chat'], ['hw', 'New homework', 'When Coach sends you something to work on'], ['sched', 'Schedule changes', 'When Coach sends one about a practice, game or tournament']]
+      coach: [['coach', 'Coach alerts', 'Someone asks to join, a family can\u2019t make it, or a parent flags a sore arm'], ['ann', 'Announcements', 'When another coach posts one'], KCHAT],
+      parent: [KANN, KSCH, ['hw', 'Forms to sign', 'When your coach needs your signature'], KCHAT],
+      player: [KANN, ['hw', 'New homework', 'When your coach sends you something to work on'], KSCH, KCHAT]
     };
+    function kOn(k) { var K = NS.kinds || {}, v = K[k]; if (v == null && k === 'chat') v = K.ann; return v !== false; }   /* chat was part of ann before Dec 28 */
     var NERRS = { blocked: 'Notifications are blocked for Basepaths on this phone. Turn them on in your phone\u2019s settings, then come back.', not_now: 'Nothing changed. Tap the button again and pick Allow.', offline: 'You\u2019re offline. Try again when you have signal.', 'ios-home': 'On iPhone, add Basepaths to your Home Screen first (see below).', slow_down: 'That\u2019s a lot of test notifications. Try again in a bit.' };
     function notifPage() {
       var r = role(), back = r === 'player' ? 'me' : 'zmore', st = NS.st;
@@ -515,39 +517,105 @@
       return title('Notifications', back, 'What this phone tells you about') + notifInner(r);
     }
     function bellRe() { if (window.zBellRefresh) safe(function () { zBellRefresh(); }); }
+    /* Dec 28: big numbered steps with a picture of each button, for parents who don't do this often */
+    var SI = {
+      dots: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></g></svg>',
+      share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M7 10H5v11h14V10h-2"/></svg>',
+      add: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
+      app: '<img src="' + ROOT + 'icon-192.png?v=3" alt="">', key: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>',
+      bell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>',
+      check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19.5 7"/></svg>',
+      gear: '<em>\u2699\uFE0F</em>'
+    };
+    function steps(L) { return '<ol class="sm-big-steps">' + L.map(function (x) { return '<li><i>' + SI[x[0]] + '</i><span><b>' + x[1] + '</b>' + (x[2] ? '<small>' + x[2] + '</small>' : '') + '</span></li>'; }).join('') + '</ol>'; }
+    function iosSteps(any) {   /* any: shown on some other device, so go by a current iPhone */
+      var u = any ? 'iPhone Version/26.0 Safari/' : navigator.userAgent, v = parseFloat((u.match(/Version\/(\d+\.\d+)/) || [])[1]) || 0, chrome = /CriOS/.test(u), pad = !/iPhone|iPod/.test(u);
+      if (/FBAN|FBAV|Instagram|Line\//.test(u) || !/Safari\//.test(u)) return '<p>You opened this inside another app. Copy the link, open <b>Safari</b> and paste it into the web address box.</p><button type="button" class="cta" data-zn="copy">Copy the link</button><p class="sm-fine">Then come back to this page in Safari for the next steps.</p>';
+      var L = chrome ? [['share', 'Tap the Share button', 'It\u2019s at the top, next to the web address']]
+        : v >= 26 && !pad ? [['dots', 'Tap the three dots', 'Next to the web address. If you see the Share button instead, skip to step 2.'], ['share', 'Tap Share', '']]
+        : [['share', 'Tap the Share button', pad ? 'At the top of the screen, next to the web address' : 'At the bottom of the screen. Don\u2019t see it? Scroll up a little.']];
+      return steps(L.concat([['add', 'Tap Add to Home Screen', 'Scroll down the list to find it. Then tap Add. If you see \u201cOpen as Web App\u201d, leave it on.'], ['app', 'Open Basepaths from its new icon', 'It\u2019s on your Home Screen with your other apps. Use it from now on.'], ['key', 'Sign in if it asks', 'Same email and password as before'], ['bell', 'Tap Turn on, then Allow', 'You\u2019ll see the button on the first screen']]));
+    }
+    var DROID = /Android/.test(navigator.userAgent);
+    function droidHome() { return [['dots', 'Tap the three dots', 'At the top right of Chrome'], ['add', 'Tap Add to Home screen', 'Then tap Install or Add'], ['app', 'Open Basepaths from its new icon', 'Sign in if it asks']]; }
+    function droidSteps() { return steps([['app', 'Open Basepaths in Chrome', 'Sign in with your email and password'], ['bell', 'Tap Turn on', 'The yellow button on the first screen'], ['check', 'Tap Allow', 'Your phone asks if Basepaths can send notifications']]) + '<h3>Want it to open like an app? (optional)</h3>' + steps(droidHome()); }
+    function droidBlocked() { return zPush.standalone ? steps([['app', 'Press and hold the Basepaths icon', 'On your Home screen'], ['gear', 'Tap App info', 'It may be a small \u201ci\u201d in a circle'], ['bell', 'Tap Notifications, then turn them on', '']])
+      : steps([['gear', 'Tap the small icon next to the web address', 'At the top of Chrome, on the left'], ['bell', 'Tap Permissions, then Notifications', ''], ['check', 'Turn them on', '']]); }
+    function bothPhones() { return '<details class="sm-help"><summary>Steps for iPhone</summary>' + iosSteps(true) + '</details><details class="sm-help"><summary>Steps for Android</summary>' + droidSteps() + '</details>'; }
     function notifInner(r) {
       var st = NS.st, h = '';
       if (!st && !NS.busy) nsLoad();
-      if (NS.err) h += '<div class="sm-note">' + E(NS.err) + '</div>';
-      if (NS.msg) h += '<div class="sm-note sm-ok">' + E(NS.msg) + '</div>';
+      if (NS.err) h += '<div class="sm-note" role="alert">' + E(NS.err) + '</div>';
+      if (NS.msg && (!NS.msgAt || Date.now() - NS.msgAt > 60000 || (st && st !== 'on'))) { if (NS.msgAt) { NS.msg = ''; NS.msgAt = 0; } else NS.msgAt = Date.now(); }   /* a good-news note goes away after a minute */
+      if (NS.msg) h += '<div class="sm-note sm-ok" role="status">' + E(NS.msg) + '</div>';
       if (!st) return h + '<div class="sm-note">Checking this phone\u2026</div>';
       if (st === 'sample') return h + '<div class="sm-note">Notifications work with real sign-in. On a real team this is where you turn them on for this phone and pick what you hear about.</div>' + nkinds(r, true);
-      var offK = (NKIND[r] || []).filter(function (k) { return (NS.kinds || {})[k[0]] === false; }).map(function (k) { return k[1]; });
-      var card = '';
-      if (st === 'on') card = '<div class="sm-card sm-nst on"><div class="sm-card-h"><b>\u2705 On for this phone</b></div><p class="sm-fine">You\u2019ll get the kinds you leave on below.</p><div class="sm-two"><button type="button" class="ghost sm" data-zn="test">Send me a test</button><button type="button" class="ghost sm" data-zn="off">Turn off on this phone</button></div></div>';
-      else if (st === 'off') card = '<div class="sm-card sm-nst"><div class="sm-card-h"><b>Off on this phone</b></div><p class="sm-fine">Your phone will ask once. Pick Allow.</p><button type="button" class="cta" data-zn="on">\uD83D\uDD14 Turn on notifications</button></div>';
-      else if (st === 'blocked') card = '<div class="sm-card sm-nst"><div class="sm-card-h"><b>Turned off in your phone\u2019s settings</b></div><p class="sm-fine">The app can\u2019t ask again once they\u2019re blocked. Turn them back on here:</p><ol class="sm-steps">' +
-        (zPush.iOS ? '<li>Open your iPhone\u2019s <b>Settings</b> app.</li><li>Tap <b>Notifications</b>, then <b>Basepaths</b>.</li><li>Turn on <b>Allow Notifications</b>.</li><li>Come back here and tap <b>Check again</b>.</li>'
-          : '<li>Long-press the Basepaths icon \u2192 <b>App info</b> \u2192 <b>Notifications</b> \u2192 turn them on.</li><li>Or in Chrome: tap the icon next to the web address (or \u22EE \u2192 Settings \u2192 Site settings) \u2192 <b>Notifications</b> \u2192 <b>Allow</b>.</li><li>Come back here and tap <b>Check again</b>.</li>') +
-        '</ol><button type="button" class="ghost sm" data-zn="check">Check again</button></div>';
-      else if (st === 'ios-home') card = '<div class="sm-card sm-nst"><div class="sm-card-h"><b>One step first on iPhone</b></div><ol class="sm-steps"><li>In Safari, tap the Share button (the square with the arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open Basepaths from the new icon on your Home Screen.</li><li>Come back here (More \u2192 Notifications) and turn them on.</li></ol><p class="sm-fine">Apple only lets apps on the Home Screen send notifications. You need iOS 16.4 or newer.</p></div>';
-      else card = '<div class="sm-card sm-nst"><div class="sm-card-h"><b>This browser can\u2019t get notifications</b></div><p class="sm-fine">Try Chrome or Safari on your phone. On iPhone, add Basepaths to your Home Screen first.</p></div>';
-      if (offK.length && st === 'on') card += '<div class="sm-note">You turned off: ' + E(offK.join(', ')) + '. Switch them back On below to get those again.</div>';
-      return h + card + nkinds(r, false);
+      function card(cls, t, b) { return '<div class="sm-card sm-nst ' + cls + '"><h2>' + t + '</h2>' + b + '</div>'; }
+      if (st === 'on') return h + card('on', '\u2705 Notifications are on', '<p>This phone will tell you when something happens. You don\u2019t need to do anything else.</p><button type="button" class="ghost" data-zn="test">Send me a test</button>') + nkinds(r, false) +
+        '<details class="sm-help"><summary>Not getting them?</summary>' + steps([['bell', 'Tap \u201cSend me a test\u201d above', 'It should show up in a few seconds'], ['gear', 'Check your phone\u2019s settings', 'Settings \u2192 Notifications \u2192 Basepaths. Make sure they\u2019re allowed.'], ['gear', 'Turn off Do Not Disturb or Focus', 'Those hide notifications until you turn them off']]) + '</details>' +
+        (r === 'coach' ? '<h2 class="sm-sec">Helping a parent?</h2>' + bothPhones() : '') +
+        '<button type="button" class="sm-nlink" data-zn="off">Turn off notifications on this phone</button>';
+      if (st === 'off') h += card('', 'Turn on notifications', '<p>Tap the button below. Your phone will ask you a question. Tap <b>Allow</b>.</p><button type="button" class="cta" data-zn="on">\uD83D\uDD14 Turn on</button>') + (DROID && !zPush.standalone ? '<details class="sm-help"><summary>Make it open like an app (optional)</summary>' + steps(droidHome()) + '</details>' : '');
+      else if (st === 'blocked') h += card('', 'Your phone is blocking them', '<p>You can fix this in your phone\u2019s settings:</p>' +
+        (zPush.iOS ? steps([['gear', 'Open the Settings app', 'The gray gear on your iPhone'], ['bell', 'Tap Notifications', ''], ['app', 'Tap Basepaths', 'Scroll down to find it'], ['bell', 'Turn on Allow Notifications', '']])
+          : droidBlocked()) +
+        '<button type="button" class="cta" data-zn="check">I did it, check again</button>');
+      else if (st === 'ios-home') h += card('', 'Put Basepaths on your Home Screen first', '<p>iPhones only allow notifications from apps on your Home Screen. This takes about a minute, and you only do it once.</p>' + iosSteps());
+      else h += zPush.iOS ? card('', 'Your iPhone needs an update', '<p>Notifications need iOS 16.4 or newer.</p>' + steps([['gear', 'Open the Settings app', ''], ['gear', 'Tap General, then Software Update', ''], ['app', 'Update, then open Basepaths again', '']]))
+        : card('', 'This browser can\u2019t get notifications', '<p>Copy the link, open <b>Chrome</b> on your phone and paste it into the web address box.</p><button type="button" class="cta" data-zn="copy">Copy the link</button>');
+      if (r === 'coach') h += '<h2 class="sm-sec">Helping a parent?</h2>' + bothPhones();
+      return h;   /* the choices show once notifications are on, so there's only one thing to do here */
     }
-    window.zNotifSettings = { html: function () { return notifInner(role()); }, load: function () { NS.st = ''; nsLoad(); } };
+    window.zNotifSettings = { html: function () { return notifInner(role()); }, load: function () { NS.st = ''; nsLoad(); }, need: function () { return !!NS.st && NS.st !== 'on' && NS.st !== 'sample'; } };
     function nkinds(r, sample) {
-      var K = NS.kinds || {};
-      return '<h2 class="sm-sec">What to tell you about</h2><div class="sm-list">' + (NKIND[r] || []).map(function (k) {
-        var onv = K[k[0]] !== false;
-        return '<div class="sm-card sm-nk"><div class="sm-card-h"><b>' + k[1] + '</b></div><small>' + k[2] + '</small>' + seg('znk:' + k[0], [['1', 'On'], ['0', 'Off']], onv ? '1' : '0') + '</div>';
-      }).join('') + '</div>' + (sample ? '' : '<p class="sm-fine">These follow you to any phone you turn notifications on.</p>');
+      return '<h2 class="sm-sec">Pick what you get</h2><div class="sm-list">' + (NKIND[r] || []).map(function (k) {
+        var onv = kOn(k[0]), must = k[0] === 'ann' && r !== 'coach';
+        return '<div class="sm-card sm-nk' + (must ? ' must' : '') + '"><div class="sm-card-h"><b>' + k[1] + '</b></div><small>' + k[2] + '</small>' +
+          (must ? (onv ? '<p class="sm-keep">Please keep this one on. It\u2019s how your coach reaches you.</p>' : '<p class="sm-keep off" role="status">This is off, so you could miss important team news. Please turn it back on.</p>') : '') +
+          seg('znk:' + k[0], [['1', 'On'], ['0', 'Off']], onv ? '1' : '0') + '</div>';
+      }).join('') + '</div>' + (sample ? '' : '<p class="sm-fine">Changes save by themselves.' + (r === 'parent' ? ' Your coach can see if your notifications and announcements are on.' : '') + '</p>');
     }
+    /* ---- Dec 28: Announcements: every one in full, newest first. A tap on an announcement notification opens this ---- */
+    function newsPage() {
+      var r = role(), L = (S.ann || []).slice().reverse();
+      return title('Announcements', r === 'coach' ? 'ztoday' : r === 'parent' ? 'fam' : 'home', 'Messages from your coach to the whole team') +
+        (L.length ? '<div class="sm-list">' + L.map(function (a, i) { return '<div class="sm-card sm-news' + (i ? '' : ' first') + '"><small>' + E(safe(function () { return nice(a.at); }, '')) + (i ? '' : ' \u00B7 Newest') + '</small><p>' + E(a.t) + '</p></div>'; }).join('') + '</div>' : '<div class="sm-note">Nothing yet. When your coach posts something, it shows up here.</div>');
+    }
+    /* ---- Dec 28: coach: who gets notifications (dz_push_who) ---- */
+    var NW = { L: null, err: '', busy: false, at: 0 };
+    function whoLoad() {
+      if (NW.busy) return; NW.busy = true;
+      rpc('dz_push_who', { p_tok: TOK }).then(function (r) { NW.L = (r && r.people) || []; NW.err = ''; }, function (e) { NW.err = /dz_push_who|PGRST202|schema cache|Could not find/i.test(String(e && e.message)) ? 'This page isn\u2019t switched on yet.' : 'Couldn\u2019t load the list. Check your connection.'; })
+        .then(function () { NW.busy = false; NW.at = Date.now(); if (view === 'zwho') render(); });
+    }
+    function whoPage() {
+      var h = title('Who gets notifications', 'zteam', 'Which parents your announcements reach');
+      if (!realNet()) return h + '<div class="sm-note">With real sign-in, this shows which parents have notifications on and who still needs a nudge.</div>';
+      if (Date.now() - NW.at > 30000 && !NW.busy) whoLoad();
+      if (NW.err) return h + '<div class="sm-note">' + E(NW.err) + '</div>';
+      if (!NW.L) return h + '<div class="sm-note">Loading\u2026</div>';
+      var PL = realPlayers(), nm = {}; (S.players || []).forEach(function (p) { nm[p.id] = p.n; });
+      var ok = NW.L.filter(function (x) { return x.on && x.ann; }), off = NW.L.filter(function (x) { return !x.on; }), mute = NW.L.filter(function (x) { return x.on && !x.ann; });
+      var has = function (L, p) { return L.some(function (x) { return (x.kids || []).indexOf(p.id) >= 0; }); }, none = PL.filter(function (p) { return !has(NW.L, p); }), good = PL.filter(function (p) { return has(ok, p); }).length;
+      function who(x) { var k = (x.kids || []).map(function (i) { return nm[i]; }).filter(Boolean).join(', '); return '<li><b>' + E(x.name) + '</b><small>' + (k ? 'Parent of ' + E(k) : 'Not linked to a player yet') + '</small></li>'; }
+      function grp(t, s, L) { return L.length ? '<h2 class="sm-sec">' + t + ' (' + L.length + ')</h2><div class="sm-card sm-who"><small>' + s + '</small><ul>' + L.join('') + '</ul></div>' : ''; }
+      return h + '<div class="sm-card sm-nst' + (PL.length && good === PL.length ? ' on' : '') + '"><h2>' + good + ' of ' + PL.length + ' players</h2><p>have a parent who gets your announcements on their phone.</p>' + (off.length || none.length || mute.length ? '<button type="button" class="cta" data-zn="nudge">Copy a reminder to text</button>' : '') + '</div>' +
+        grp('No parent signed up', 'Nobody is linked to these players. Text these families yourself.', none.map(function (p) { return '<li><b>' + E(p.n) + '</b></li>'; })) +
+        grp('Not turned on yet', 'They have an account but no phone set up.', off.map(who)) + grp('Announcements turned off', 'Their phone is on, but they switched announcements off.', mute.map(who)) + grp('All set', 'They get your announcements.', ok.map(who)) + '<h2 class="sm-sec">Helping a parent?</h2>' + bothPhones();
+    }
+    function copyText(t, okMsg) {
+      var bad = function () { window.prompt('Copy this:', t); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast(okMsg); }, bad); else bad();
+    }
+    function appLink(join) { var o = safe(function () { return BP.org; }, null); return new URL(ROOT + 'app/', location.href).href.split(/[?#]/)[0] + (join && o && o.id ? '#join=' + o.id + '&t=' + encodeURIComponent(o.name || '') : ''); }
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-zn]'); if (!b || !window.zPush) return; e.preventDefault(); e.stopImmediatePropagation();
-      var k = b.dataset.zn; NS.err = ''; NS.msg = '';
+      var k = b.dataset.zn;
+      if (k === 'copy') { copyText(appLink(false), 'Link copied'); return; }
+      if (k === 'nudge') { copyText('Hi! Please open Basepaths and turn on notifications so you don\u2019t miss team news from me: ' + appLink(true) + '\n\nSign in, then tap the notifications box on the first screen. On an iPhone it shows you how to add the app to your Home Screen first. On an Android, tap Turn on, then Allow.', 'Copied. Paste it into a text.'); return; }
+      NS.err = ''; NS.msg = ''; NS.msgAt = 0;
       var done = function (s) { NS.st = s || NS.st; render(); bellRe(); }, fail = function (x) { NS.err = NERRS[x && x.message] || ('That didn\u2019t work. Send Coach Keegan this: ' + String((x && x.message) || x).slice(0, 160)); nsLoad(); render(); bellRe(); };
-      if (k === 'on') { b.disabled = true; zPush.on().then(function (s) { NS.msg = 'Notifications are on. Tap \u201cSend me a test\u201d to see one.'; done(s); }, function (x) { if (x && x.message === 'blocked') NS.st = 'blocked'; fail(x); }); }
+      if (k === 'on') { b.disabled = true; zPush.on().then(function (s) { firstTest(); done(s); }, function (x) { if (x && x.message === 'blocked') NS.st = 'blocked'; fail(x); }); }
       if (k === 'off') zPush.off().then(function (s) { NS.msg = 'Turned off on this phone.'; done(s); }, fail);
       if (k === 'test') zPush.test().then(function (r) { NS.msg = r && r.sent ? 'Sent. It should show up in a few seconds.' : 'This phone isn\u2019t saved yet. Turn notifications off and on again.'; render(); bellRe(); }, fail);
       if (k === 'check') { NS.st = ''; nsLoad(); render(); bellRe(); }
@@ -556,8 +624,13 @@
       var b = e.target.closest && e.target.closest('[data-zx^="znk:"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
       var a = b.dataset.zx.split(':'), k = a[1], v = a[2] === '1', o = {}; o[k] = v;
       NS.kinds = Object.assign({}, NS.kinds || {}, o); render(); bellRe();
-      if (window.zPush && safe(function () { return !!(NET && TOK); }, false)) zPush.prefs(o).then(function (r) { if (r && r.kinds) NS.kinds = r.kinds; }, function () { toast('Didn\u2019t save. Check your connection.'); });
+      if (window.zPush && safe(function () { return !!(NET && TOK); }, false)) zPush.prefs(o).then(function (r) { if (r && r.kinds) { NS.kinds = r.kinds; if (r.kinds[k] !== v) { toast('Didn\u2019t save. Try again in a minute.'); render(); bellRe(); } } }, function () { toast('Didn\u2019t save. Check your connection.'); });
     }, true);
+    /* right after turning on: send one by itself, so they see it work */
+    function firstTest() {
+      NS.msgAt = 0; NS.msg = 'You\u2019re all set. A test notification is on its way.';
+      zPush.test().then(function (r) { if (!(r && r.sent)) throw 0; }).catch(function () { NS.msg = 'Notifications are on. Tap \u201cSend me a test\u201d to see one.'; if (view === 'znotif') render(); bellRe(); });
+    }
     function usePage() {
       var K = safe(kidsOf, []) || [], t = today(), days = []; for (var i = 6; i >= 0; i--) days.push(addDays(t, -i));
       var h = title('Usage this week', 'zpm', 'Time in the app and practice, last 7 days');
@@ -618,8 +691,9 @@
     /* ---- parent: More ---- */
     function parentMore() {
       return title('More') +
+        sec('Messages from your coach', [row({ ic: 'bell', t: 'Notifications', s: 'Turn them on and pick what you get', go: 'znotif' }), row({ ic: 'book', t: 'Announcements', s: 'Read every one again', go: 'znews' })]) +
         sec('For your player', [row({ ic: 'drills', t: 'Drills', s: 'Every drill, with videos', href: ROOT + 'bullpen/' }), row({ ic: 'star', t: 'Leaderboards', s: 'Team top scores', go: 'boards' }), row({ img: 'scoreboard', t: 'Basepaths Live', s: 'Watch the team\u2019s live trivia game', a: 'xlive' })]) +
-        sec('Help and account', [row({ ic: 'bell', t: 'Notifications', s: 'Announcements, forms and schedule changes', go: 'znotif' }), row({ ic: 'book', t: 'Parent guide', s: 'How the app works', go: 'pguide' }), row({ ic: 'gear', t: 'Account and players', s: 'Passwords, add a player, sign out', go: 'acct' })]);
+        sec('Help and account', [row({ ic: 'book', t: 'Parent guide', s: 'How the app works', go: 'pguide' }), row({ ic: 'gear', t: 'Account and players', s: 'Passwords, add a player, sign out', go: 'acct' })]);
     }
     /* Players don't pick their name from the roster (Dec 17). They wait; the coach matches them in Roster and logins. */
     if (typeof claimHTML === 'function') claimHTML = function () {
@@ -734,29 +808,33 @@
       var b = el('<button type="button" class="sm-mgb" data-sm="' + to + '">' + svg('back') + '<b>' + (to === 'zpm' ? 'Player management' : 'Team management') + '</b></button>');
       m.insertBefore(b, m.firstChild);
     }
-    /* Dec 20: the first screen asks once whether to turn on notifications (phones only show "Allow?" after a tap).
-       "Not now" hides it for 14 days; a phone that's on, blocked or can't get them never sees it. */
+    /* The first screen asks to turn on notifications (phones only show "Allow?" after a tap). "Not now" hides it for
+       14 days (3 for parents, since it's how the coach reaches them). Dec 28: also when the phone is blocking them,
+       and for a parent who switched Announcements off. */
     function pushAsk(m, r) {
       if (!window.zPush || !r || S.peek || !safe(function () { return !!(NET && TOK); }, false)) return;
       if (!(r === 'coach' ? view === 'ztoday' : r === 'parent' ? view === 'fam' : view === 'home')) return;
-      var t = +safe(function () { return localStorage.getItem('bp-push-ask'); }, 0) || 0; if (Date.now() - t < 14 * 864e5) return;
+      var t = +safe(function () { return localStorage.getItem('bp-push-ask'); }, 0) || 0; if (Date.now() - t < (r === 'parent' ? 3 : 14) * 864e5) return;
       zPush.state().then(function (st) {
-        if ((st !== 'off' && st !== 'ios-home') || !m.isConnected || $1('.sm-pask', m)) return;
-        var c = el('<div class="sm-card sm-pask" role="region" aria-label="Notifications"><div class="sm-card-h"><b>\uD83D\uDD14 Get notifications on this phone?</b></div><small>' +
-          (r === 'coach' ? 'Join requests, families who can\u2019t make it, sore arms and team chat.' : r === 'parent' ? 'Coach\u2019s announcements, forms to sign, schedule changes and team chat.' : 'New homework, Coach\u2019s announcements and schedule changes.') + '</small>' +
-          '<div class="sm-two"><button type="button" class="cta sm" data-zpa="' + (st === 'ios-home' ? 'how' : 'on') + '">' + (st === 'ios-home' ? 'Show me how' : 'Turn on') + '</button><button type="button" class="ghost sm" data-zpa="no">Not now</button></div></div>');
-        var after = $1('.sm-title', m) || $1('.sm-teams', m); if (after && after.parentNode === m) after.after(c); else m.insertBefore(c, m.firstChild);
+        if (st === 'on') { if (r === 'parent' && !NS.kinds && !NS.busy) nsLoad(); if (r === 'parent' && NS.kinds && !kOn('ann')) st = 'annoff'; }
+        if (!/^(off|ios-home|blocked|annoff)$/.test(st) || !m.isConnected || $1('.sm-pask', m)) return;
+        var par = r === 'parent', b = st === 'off' ? ['on', 'Turn on'] : st === 'annoff' ? ['ann', 'Turn back on'] : ['how', 'Show me how'];
+        var c = el('<div class="sm-card sm-pask" role="region" aria-label="Notifications"><h2>\uD83D\uDD14 ' + (st === 'annoff' ? 'Your announcements are off' : st === 'blocked' ? 'Your phone is blocking notifications' : 'Turn on notifications') + '</h2><p>' +
+          (r === 'coach' ? 'Join requests, families who can\u2019t make it, sore arms and team chat.' : par ? 'This is how your coach reaches you about practices, games and team news.' : 'New homework, announcements and schedule changes.') + (st === 'off' ? ' When your phone asks, tap <b>Allow</b>.' : '') + '</p>' +
+          '<button type="button" class="cta" data-zpa="' + b[0] + '">' + b[1] + '</button><button type="button" class="sm-nlink" data-zpa="no">Not now</button></div>');
+        var after = $1('.sm-title', m) || $1('.sm-toprow', m) || $1('.sm-teams', m); if (after && after.parentNode === m) after.after(c); else m.insertBefore(c, m.firstChild);
       });
     }
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-zpa]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
       var k = b.dataset.zpa, card = b.closest('.sm-pask');
       if (k === 'no') { safe(function () { localStorage.setItem('bp-push-ask', String(Date.now())); }); if (card) card.remove(); return; }
-      if (k === 'how') { go('znotif'); return; }
+      if (k === 'how') { NS.st = ''; go('znotif'); return; }
+      if (k === 'ann') { b.disabled = true; zPush.prefs({ ann: true }).then(function (r) { NS.kinds = (r && r.kinds) || {}; if (card) card.remove(); toast('Announcements are back on'); }, function () { b.disabled = false; toast('Didn\u2019t save. Check your connection.'); }); return; }
       b.disabled = true;
-      zPush.on().then(function () { if (card) card.remove(); toast('Notifications are on. More \u2192 Notifications to pick what you get.'); },
+      zPush.on().then(function () { if (card) card.remove(); NS.err = ''; NS.st = 'on'; firstTest(); go('znotif'); nsLoad(); },
         function (x) { b.disabled = false; var w = x && x.message;
-          if (w === 'blocked') { if (card) card.remove(); toast('Notifications are blocked for Basepaths. Turn them on in your phone\u2019s settings.'); }
+          if (w === 'blocked') { NS.st = 'blocked'; go('znotif'); }
           else if (w === 'not_now') toast('No problem. Tap Turn on any time, or More \u2192 Notifications.');
           else { NS.err = 'That didn\u2019t work. Send Coach Keegan this: ' + String(w || x).slice(0, 160); go('znotif'); } });
     }, true);
