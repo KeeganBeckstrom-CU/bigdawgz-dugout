@@ -4,7 +4,7 @@
      dg_push_plan) decides who gets it and what it says; the app only says what just happened.
    - Hooks here: coach announcement (annAdd), "Can't make it" (dz_rsvp_set), a parent's sore-arm flag
      (parentPush kind 'pain'), a join request (dz_org_join). Homework and schedule changes are in coach-cal.js,
-     forms in simple.js, chat in parents-chat/. Kinds: ann, hw, sched, coach (see dz_push_prefs).
+     forms in simple.js, chat in parents-chat/. Kinds: ann, chat, hw, sched, coach (see dz_push_prefs).
    Loads before simple.js. Does nothing with sample data (no NET) except draw the page. */
 (function () {
   var SITE = /\/bigdawgz-dugout-next\//.test(location.pathname) ? 'test' : 'live';
@@ -90,7 +90,7 @@
   var refreshed = '';
   setInterval(function () { var t = safe(function () { return TOK; }, ''); if (t && t !== refreshed) { refreshed = t; refresh(); } }, 4000);
 
-  window.zPush = { send: send, state: state, on: on, off: off, prefs: prefs, test: function () { return send('test', {}); }, log: LOG, site: SITE, iOS: iOS };
+  window.zPush = { send: send, state: state, on: on, off: off, prefs: prefs, test: function () { return send('test', {}); }, log: LOG, site: SITE, iOS: iOS, standalone: standalone };
 
   /* ---- hooks: things that just happened ---- */
   if (typeof annAdd === 'function') {
@@ -98,7 +98,10 @@
     annAdd = function () {
       var t = safe(function () { return (document.getElementById('annt').value || '').trim(); }, ''), n = (S.ann || []).length;
       var r = _ann.apply(this, arguments);
-      if (t && (S.ann || []).length > n) send('ann', { text: t });
+      if (t && (S.ann || []).length > n) send('ann', { text: t }).then(function (x) {   /* tell the coach how it went */
+        if (!net() || peek()) return;
+        toast(!x ? 'Posted in the app, but phone notifications didn\u2019t go out.' : x.sent ? 'Posted. Sent to ' + x.sent + ' phone' + (x.sent === 1 ? '' : 's') + '.' : 'Posted. No phones have notifications on yet.');
+      });
       return r;
     };
   }

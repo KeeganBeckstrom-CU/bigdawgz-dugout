@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script src="../assets/net.js"></script><meta name="bp-build" content="20261227154812">
+<head><script src="../assets/net.js"></script><meta name="bp-build" content="20261228172757">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3c1e0c">
@@ -108,6 +108,20 @@ html.simple body .bar textarea{min-height:44px;padding:11px 16px;border-radius:2
 html.simple body .bar button{position:relative;min-width:44px;width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;background:var(--ta,#3D8BFF);color:transparent;font-size:0;overflow:hidden}
 html.simple body .bar button::before{content:"";position:absolute;inset:0;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5 12 5l6.5 6.5'/%3E%3C/svg%3E") center/22px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5 12 5l6.5 6.5'/%3E%3C/svg%3E") center/22px no-repeat}
 html.simple body .bar button:disabled{opacity:.4}
+
+/* Dec 28: Announcements room; the room tabs stay in view while you scroll */
+html.simple body .panel{overflow:visible!important}html.simple body .rooms{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:15;background:#241a3f;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.rooms button[hidden],.annro[hidden],.rules[hidden]{display:none!important}
+html.simple body .rooms button{font-size:14px;line-height:1.15;padding:6px 4px;position:relative;min-height:48px}
+html.simple body .rooms button[data-room=ann]{flex:1.35}html.simple body .rooms button i{position:absolute;top:-5px;right:-2px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#E5484D;color:#fff;font:800 12px/20px Inter,system-ui,sans-serif;text-align:center}html.simple body .rooms button i[hidden]{display:none}
+html.simple.annroom body .sub{font-size:15px;color:rgba(255,255,255,.88);margin-bottom:12px}
+html.simple.annroom body #msgs{border-top:0}
+html.simple.annroom body .m,html.simple.annroom body .m.me{align-self:stretch;max-width:none;padding:14px 16px 10px;border-radius:16px;background:rgba(0,0,0,.3);border-left:4px solid var(--ta,#FFC93D);color:#fff!important}
+html.simple.annroom body .m .tx{font-size:18px;line-height:1.45}html.simple.annroom body .m .tm{font-size:13px;opacity:.85;text-align:left}
+html.simple.annroom body .m .by{font-size:14px;color:#fff;opacity:.9}
+.annro{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);z-index:20;margin:0 8px;padding:10px 14px;border-radius:14px;background:rgba(12,14,22,.94);color:#fff;font:500 15px/1.4 Inter,-apple-system,system-ui,sans-serif;text-align:center}
+.annro button{min-height:44px;border:0;background:none;color:inherit;font:700 15px Inter,-apple-system,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+html.simple.annroom body .app{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 170px)!important}
 </style>
 <link rel="stylesheet" href="../assets/simple.css"><link rel="stylesheet" href="../assets/night.css">
 <style>/* Dec 18 audit: easier to tap */.del{min-height:36px;padding:8px 8px!important;font-size:13px!important}</style></head>
@@ -117,9 +131,9 @@ html.simple body .bar button:disabled{opacity:.4}
   <a class="back" id="back" href="../app/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</a>
   <section class="panel">
     <h1>Team chat</h1>
-    <div class="rooms" id="rooms" role="tablist" aria-label="Which chat" hidden><button type="button" role="tab" data-room="cp">Coaches &amp; parents</button><button type="button" role="tab" data-room="all">Everyone</button></div>
+    <div class="rooms" id="rooms" role="tablist" aria-label="Which chat" hidden><button type="button" role="tab" data-room="ann">Announcements<i hidden></i></button><button type="button" role="tab" data-room="cp">Coaches &amp; parents</button><button type="button" role="tab" data-room="all">Everyone</button></div>
     <p class="sub" id="sub"></p>
-    <p class="rules">Be kind. Tap Report on a message that isn’t okay and the coaches will see it.</p>
+    <p class="rules" id="rules">Be kind. Tap Report on a message that isn’t okay and the coaches will see it.</p>
     <button type="button" class="flag" id="flag" hidden></button>
     <div id="rev" hidden></div>
     <button type="button" class="hid" id="hid" hidden></button>
@@ -130,6 +144,7 @@ html.simple body .bar button:disabled{opacity:.4}
   <textarea id="tx" rows="1" maxlength="1000" placeholder="Message" aria-label="Message"></textarea>
   <button type="submit" id="send" aria-label="Send">Send</button>
 </form>
+<p class="annro" id="annro" hidden>Only coaches post here. Have a question? <button type="button" id="ask">Ask in chat</button></p>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 /* Team chat (Dec 17, 2026): two rooms. "Coaches & parents" (room cp, players can't see it) and "Everyone" (room all:
@@ -144,8 +159,8 @@ html.simple body .bar button:disabled{opacity:.4}
   var team = J('dugout12u-v3') || {}, who = team.who, role = !who ? '' : who === 'coach' ? 'coach' : who === 'parent' ? 'parent' : 'player';
   var M = [], last = 0, me = null, timer = null, busy = false, room = '';
   var box = document.getElementById('msgs'), bar = document.getElementById('bar'), tx = document.getElementById('tx'), toast = document.getElementById('toast'), rooms = document.getElementById('rooms'), sub = document.getElementById('sub');
-  var SUB = { cp: 'Coaches and parents. Players can\u2019t see this chat.', all: 'The whole team: players, parents and coaches.' };
-  var PH = { cp: 'Message coaches and parents', all: 'Message the whole team' };
+  var SUB = { ann: 'Messages from your coach. Nothing else goes in here, so you won\u2019t miss one.', cp: 'Coaches and parents. Players can\u2019t see this chat.', all: 'The whole team: players, parents and coaches.' };
+  var PH = { ann: 'Write an announcement to everyone', cp: 'Message coaches and parents', all: 'Message the whole team' };
   function say(s) { toast.textContent = s; toast.classList.add('on'); setTimeout(function () { toast.classList.remove('on'); }, 2600); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -154,6 +169,8 @@ html.simple body .bar button:disabled{opacity:.4}
   function demo(fn, a) {
     var all = J(DK) || { n: 3, m: [{ id: 1, room: 'cp', by: 'Pat Smith (Jake)', uid: 'x1', body: 'Is practice still at 6 Saturday?', at: new Date(Date.now() - 864e5).toISOString() }, { id: 2, room: 'cp', by: 'Coach (Coach)', uid: 'coach', body: 'Yes! Bring both gloves.', at: new Date(Date.now() - 8e7).toISOString() }, { id: 3, room: 'all', by: 'Coach (Coach)', uid: 'coach', body: 'Great work this week, team!', at: new Date(Date.now() - 36e5).toISOString() }] };
     var uid = role === 'coach' ? 'coach' : role === 'parent' ? 'parent' : 'player', nm = role === 'coach' ? 'Coach (Coach)' : role === 'parent' ? 'You (Parent)' : 'You (Player)';
+    if (!all.m.some(function (x) { return x.room === 'ann'; }) && !all.a) { all.a = 1; all.m.push({ id: ++all.n, room: 'ann', by: 'Coach (Coach)', uid: 'coach', body: 'Practice Saturday is at 8 AM. Please be there 15 minutes early, in full gear.', at: new Date(Date.now() - 72e5).toISOString() }); }
+    if (fn === 'dz_pchat_send' && a.p_room === 'ann' && role !== 'coach') return Promise.reject(new Error('coach_only'));
     if (role === 'player' && a.p_room === 'cp') return Promise.reject(new Error('parents_only'));
     if (fn === 'dz_pchat_send') { all.m.push({ id: ++all.n, room: a.p_room, by: nm, uid: uid, body: a.p_body, at: new Date().toISOString() }); }
     if (fn === 'dz_pchat_del') { all.m = all.m.filter(function (x) { return !(x.id === a.p_id && (x.uid === uid || role === 'coach')); }); }
@@ -189,14 +206,14 @@ html.simple body .bar button:disabled{opacity:.4}
   function draw() {
     var HL = hidden(), nh = M.filter(function (m) { return !m.mine && HL[m.u || m.by]; }).length;
     hid.hidden = !nh; if (nh) hid.textContent = nh + (nh === 1 ? ' message' : ' messages') + ' hidden from people you chose to hide. Tap to show them again.';
-    if (!M.length) { box.innerHTML = '<p class="empty">No messages yet. Say hi 👋</p>'; return; }
+    if (!M.length) { box.innerHTML = '<p class="empty">' + (room === 'ann' ? 'No announcements yet. When your coach posts one, it shows up here.' : 'No messages yet. Say hi 👋') + '</p>'; return; }
     var nearBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 120, h = '', cur = '';
     M.forEach(function (m) {
       if (!m.mine && HL[m.u || m.by]) return;
       var d = dayOf(m.at); if (d !== cur) { cur = d; h += '<div class="day">' + d + '</div>'; }
       var t = new Date(m.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-      h += '<div class="m' + (m.mine ? ' me' : '') + '">' + (m.mine ? '' : '<span class="by">' + esc(m.by) + '</span>') + '<span class="tx">' + esc(m.body) + '</span>' +
-        '<span class="tm">' + t + ((m.mine || (me && me.coach)) ? '<button class="del" type="button" data-id="' + m.id + '">Delete</button>' : '') + (m.mine || !SAFE ? '' : '<button class="rep" type="button" data-rep="' + m.id + '">Report</button>') + '</span>' +
+      h += '<div class="m' + (m.mine && room !== 'ann' ? ' me' : '') + '">' + (m.mine && room !== 'ann' ? '' : '<span class="by">' + esc(m.by) + '</span>') + '<span class="tx">' + esc(m.body) + '</span>' +
+        '<span class="tm">' + t + ((m.mine || (me && me.coach)) ? '<button class="del" type="button" data-id="' + m.id + '">Delete</button>' : '') + (m.mine || !SAFE || room === 'ann' ? '' : '<button class="rep" type="button" data-rep="' + m.id + '">Report</button>') + '</span>' +
         (OPEN === m.id ? '<div class="acts"><button type="button" class="warn" data-do="report:' + m.id + '">Report to the coaches</button>' + (/\(Coach\)\s*$/.test(m.by) ? '' : '<button type="button" data-do="hide:' + m.id + '">Hide messages from ' + esc(String(m.by).replace(/\s*\(.*$/, '')) + '</button>') + '<button type="button" data-do="no:' + m.id + '">Cancel</button></div>' : '') + '</div>';
     });
     box.innerHTML = h;
@@ -229,22 +246,29 @@ html.simple body .bar button:disabled{opacity:.4}
     try {
       var r = await rpc('dz_pchat_get', { p_after: full ? 0 : last });
       if (r0 !== room) { busy = false; return; }
-      me = r.me; bar.hidden = false; SAFE = !!r.safety; flagSet(r.reports || 0);
+      me = r.me; gate(); SAFE = !!r.safety; flagSet(r.reports || 0);
       if (me && me.muted) { tx.disabled = true; tx.placeholder = 'A coach paused your chat for now'; } else if (tx.disabled) { tx.disabled = false; tx.placeholder = PH[room]; }
       if (full) M = r.msgs || []; else M = M.concat(r.msgs || []);
       if (M.length) last = M[M.length - 1].id;
       if (full || (r.msgs || []).length) draw();
-      try { localStorage.setItem('bd_pchat_seen', String(last)); } catch (e) {}
+      try { if (room === 'ann') { localStorage.setItem('bp-ann-seen', String(Math.max(last, +ls('bp-ann-seen') || 0))); dot(0); } else localStorage.setItem('bd_pchat_seen', String(last)); } catch (e) {}
     } catch (e) {
       if (/parents_only/.test(e.message)) { if (room === 'cp') return pick('all'); stop('Ask your coach to approve you on the team first.'); }
       else if (/signed_out|no_team|not_on_team/.test(e.message)) stop('Sign in to Basepaths, then open the chat from the app.');
+      else if (room === 'ann' && /bad_room/.test(e.message)) { rooms.querySelector('[data-room=ann]').hidden = true; if (role === 'player') rooms.hidden = true; return pick(role === 'player' ? 'all' : 'cp'); }   /* the database update hasn't run yet */
       else if (/dz_pchat_get|PGRST202|bad_room|p_room/.test(e.message + ' ' + e.code) || e.code === 404) stop('The new team chats aren\u2019t switched on yet. Your coach needs to run the chat update in Supabase.');
       else if (!M.length) stop('Can\u2019t reach the chat right now. Check your connection.');
     }
     busy = false;
   }
+  /* Announcements: everyone reads, coaches write */
+  var ro = document.getElementById('annro');
+  function gate() { var no = room === 'ann' && role !== 'coach' && !(me && me.coach); bar.hidden = no; ro.hidden = !no; }
+  function dot(n) { var i = rooms.querySelector('[data-room=ann] i'); i.hidden = !n; i.textContent = n > 9 ? '9+' : n || ''; }
+  function annCount() { if (room === 'ann') return; rpc('dz_pchat_get', { p_room: 'ann', p_after: +ls('bp-ann-seen') || 0 }).then(function (r) { if (room !== 'ann') dot((r.msgs || []).filter(function (m) { return !m.mine; }).length); }, function () {}); }
+  document.getElementById('ask').addEventListener('click', function () { pick(role === 'player' ? 'all' : 'cp'); });
   function pick(r) {
-    room = r; M = []; last = 0; draw.first = true; busy = false;
+    room = r; bar.hidden = true; ro.hidden = true; tx.value = ''; document.documentElement.classList.toggle('annroom', r === 'ann'); document.getElementById('rules').hidden = r === 'ann'; M = []; last = 0; draw.first = true; busy = false;
     [].forEach.call(rooms.querySelectorAll('button'), function (b) { b.setAttribute('aria-selected', String(b.dataset.room === r)); });
     sub.textContent = SUB[r]; tx.placeholder = PH[r]; tx.setAttribute('aria-label', PH[r]);
     try { sessionStorage.setItem('bp-chat-room', r); } catch (e) {}
@@ -256,7 +280,7 @@ html.simple body .bar button:disabled{opacity:.4}
     var v = tx.value.trim(); if (!v) return;
     var b = document.getElementById('send'); b.disabled = true;
     try { await rpc('dz_pchat_send', { p_body: v }); ping(); tx.value = ''; tx.style.height = ''; draw.first = true; await pull(DEMO); }
-    catch (x) { say(/slow_down/.test(x.message) ? 'Slow down a little' : /bad_words/.test(x.message) ? 'Not sent. Keep it clean: that word isn\u2019t allowed in team chat.' : /no_contact/.test(x.message) ? 'Not sent. Players can\u2019t share phone numbers, emails or links here.' : /muted/.test(x.message) ? 'A coach paused your chat for now.' : 'Not sent. Check your connection.'); }
+    catch (x) { say(/coach_only/.test(x.message) ? 'Only coaches can post announcements.' : /slow_down/.test(x.message) ? 'Slow down a little' : /bad_words/.test(x.message) ? 'Not sent. Keep it clean: that word isn\u2019t allowed in team chat.' : /no_contact/.test(x.message) ? 'Not sent. Players can\u2019t share phone numbers, emails or links here.' : /muted/.test(x.message) ? 'A coach paused your chat for now.' : 'Not sent. Check your connection.'); }
     b.disabled = false;
   });
   tx.addEventListener('input', function () { tx.style.height = 'auto'; tx.style.height = Math.min(140, tx.scrollHeight) + 'px'; });
@@ -280,10 +304,11 @@ html.simple body .bar button:disabled{opacity:.4}
   if (DEMO && role) { var d = document.createElement('p'); d.className = 'demo'; d.textContent = 'Practice chat (sample data): messages stay on this phone.'; sub.after(d); }
   if (!DEMO && (!tok || location.protocol === 'file:')) { stop('Sign in to Basepaths, then open the chat from the app.'); return; }
   if (DEMO && !role) { stop('Pick Player, Parent or Coach in the gold tag first.'); return; }
-  /* players only have Everyone; grown-ups pick a room (last one used this visit) */
-  var start = 'cp'; try { start = sessionStorage.getItem('bp-chat-room') || 'cp'; } catch (e) {}
-  if (role === 'player') start = 'all'; else rooms.hidden = false;
-  pick(start);
+  /* a link to #ann opens Announcements; otherwise the last room used this visit, or Announcements the first time */
+  var start = 'ann'; try { start = sessionStorage.getItem('bp-chat-room') || 'ann'; } catch (e) {}
+  if (/ann/.test(location.hash)) { start = 'ann'; history.replaceState(null, '', location.pathname); }
+  if (role === 'player') { rooms.querySelector('[data-room=cp]').hidden = true; if (start === 'cp') start = 'all'; }
+  rooms.hidden = false; pick(start); annCount(); setInterval(function () { if (!document.hidden && !DEMO) annCount(); }, 30000);
   var n = 0; timer = setInterval(function () { if (!document.hidden && !DEMO) pull(++n % 12 === 0); }, 5000);   /* a full refresh every minute picks up deleted messages */
   document.addEventListener('visibilitychange', function () { if (!document.hidden && !DEMO) pull(false); });
 })();

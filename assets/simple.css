@@ -328,3 +328,26 @@ body.pv .sm-tile{background:var(--pvs,#171522);font-family:Inter,system-ui,sans-
 .sm-bell-h{margin:16px 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
 .sm-bell-c .sm-bell-t{opacity:.6;font-size:12px}
 .sm-bell-c .sm-card{margin:8px 0}.sm-bell-c .sm-nst .cta{width:100%}
+
+/* Dec 28: notifications made simple: bigger words and buttons, numbered steps with a picture of each button */
+.sm-nst h2,.sm-pask h2{margin:0 0 6px;font:800 21px/1.25 Inter,system-ui,sans-serif;color:inherit;text-transform:none;letter-spacing:0}
+.sm-nst p,.sm-pask p{margin:0 0 12px;font-size:16.5px;line-height:1.45}
+.sm-nst .cta,.sm-nst .ghost,.sm-pask .cta{width:100%;min-height:54px;font-size:18px}
+.sm-nst.on{border-color:rgba(120,220,150,.6)}
+.sm-big-steps{list-style:none;counter-reset:s;margin:4px 0 14px;padding:0;display:grid;gap:10px}
+.sm-big-steps li{counter-increment:s;display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(0,0,0,.24)}
+.sm-big-steps li::before{content:counter(s);flex:none;width:26px;font:800 22px Inter,system-ui,sans-serif;text-align:center;color:var(--ta,#FFC93D)}
+.sm-big-steps i{flex:none;width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.13);display:grid;place-items:center;overflow:hidden}
+.sm-big-steps i svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sm-big-steps i img{width:100%;height:100%;object-fit:cover}
+.sm-big-steps span{flex:1;min-width:0}.sm-big-steps b{display:block;font-size:17px;line-height:1.3}.sm-big-steps small{display:block;margin-top:3px;font-size:14.5px;line-height:1.4;opacity:.88}
+.sm-nk .sm-card-h b{font-size:18px}.sm-nk small{font-size:15px;line-height:1.4;opacity:.88}.sm-nk .sm-seg button{min-height:48px;font-size:16px}
+.sm-nk.must{border-color:rgba(255,211,90,.55)}.sm-keep{margin:0 0 10px;font-size:15px;line-height:1.4;font-weight:700}.sm-keep.off{padding:10px 12px;border-radius:10px;background:#8E1F24;color:#fff}
+.sm-help{margin:14px 0 0}.sm-help summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-size:16.5px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.sm-nlink{display:block;width:100%;min-height:48px;margin-top:6px;border:0;background:none;color:inherit;font:600 16px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.sm-news small{font-size:14px;opacity:.85}.sm-news p{margin:6px 0 0;font-size:18px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}.sm-news.first{border-color:rgba(255,211,90,.55)}
+.sm-who small{font-size:14px;opacity:.85}.sm-who ul{list-style:none;margin:8px 0 0;padding:0}.sm-who li{padding:10px 0;border-top:1px solid rgba(255,255,255,.14)}.sm-who li b{display:block;font-size:16.5px}
+.sm-big-steps small,.sm-nk small,.sm-who small,.sm-news small{opacity:1!important;color:rgba(255,255,255,.88)!important}
+.sm-big-steps em{font-style:normal;font-size:27px;line-height:1}
+.sm-nlink{width:fit-content;min-width:120px;margin:8px auto 0;text-align:center;justify-self:center}.sm-pask .sm-nlink{margin-bottom:-6px}
+.sm-nst .cta + .sm-fine{margin:12px 0 0}
+.sm-help h3{margin:14px 0 8px;font:700 17px Inter,system-ui,sans-serif;color:inherit}

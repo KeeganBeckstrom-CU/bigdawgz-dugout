@@ -293,6 +293,7 @@
     if (K.live() && safe(function () { return ME.status; }, '') !== 'active') return false;
     if (safe(function () { return view !== homeView() || K.inUse(); }, true)) return false;
     if (document.body.classList.contains('lock') || document.querySelector('[role=dialog],input:focus,textarea:focus')) return false;
+    if (document.querySelector('.sm-pask')) return false;   /* Dec 28: turning on notifications comes first; this waits until that card is answered */
     try { return !localStorage.getItem(NOTE + '-off') && !localStorage.getItem(noteKey()); } catch (e) { return false; }   /* no storage: never, rather than every time */
   }
   function note() {
