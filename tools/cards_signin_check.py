@@ -44,8 +44,8 @@ with sync_playwright() as p:
     br = p.chromium.launch(**kw); W = lambda g, t=600: g.wait_for_timeout(t)
     def phone(who, note=False):
         c = br.new_context(**{k: v for k, v in p.devices['iPhone 13'].items() if k != 'default_browser_type'}); c.route(re.compile(r'https://xyteghqsegpbywmylmdz\.supabase\.co/.*'), route); c.route(re.compile(r'https?://(?!localhost)(?!xyteghqsegpbywmylmdz)'), lambda r: r.abort())
-        if not note: c.add_init_script("try{localStorage.setItem('bp-cardnote-1-off','1');localStorage.setItem('test:bp-cardnote-1-off','1')}catch(e){}"); 
-        c.add_init_script("try{localStorage.setItem('test:bp-real','1')}catch(e){}"); g = c.new_page(); g.set_default_timeout(9000); g.on('pageerror', lambda e: ERRS.append(who + ' ' + str(e)[:200])); g.on('dialog', lambda d: d.dismiss())
+        if not note: c.add_init_script("try{localStorage.setItem('bp-cardnote-1-off','1');localStorage.setItem('test:bp-cardnote-1-off','1');localStorage.setItem('testreal:bp-cardnote-1-off','1')}catch(e){}"); 
+        c.add_init_script("try{localStorage.setItem('test:bp-real','1');for(const k of ['bp-push-ask','test:bp-push-ask','testreal:bp-push-ask'])localStorage.setItem(k,String(Date.now()))}catch(e){}"); g = c.new_page(); g.set_default_timeout(9000); g.on('pageerror', lambda e: ERRS.append(who + ' ' + str(e)[:200])); g.on('dialog', lambda d: d.dismiss())
         g.goto(B + 'app/'); W(g, 2000); g.fill('#si-em', who + '@shop.test'); g.fill('#si-pw', 'secret1'); g.press('#si-pw', 'Enter'); W(g, 2200)
         if g.evaluate('view') == 'bphome': g.locator('.bpoopen').first.click(); W(g, 4000)
         return g

@@ -1,5 +1,5 @@
 /* Team cards (Dec 20, 2026; new designs Dec 22): anyone on the team uploads a photo of themselves and gets their
-   own set of cards. A parent can also do it for their player; a coach can do it for anyone.
+   own set of cards. A parent makes them for their player, not themselves (Dec 29); a coach can do it for anyone.
    - The phone cuts the person out of the photo (assets/seg: MediaPipe image segmenter, runs on the phone, the
      original photo never leaves it). card-art.js then draws the cut-out onto every design Keegan picked.
    - One photo = one card of each design in CardArt.list: 1 base, then inserts, rares and case hits. KIND turns the
@@ -66,7 +66,7 @@
     var r = role(), me1 = { who: 'u:' + myId(), label: 'Me (' + myName() + ')', n: myName(), k: r };
     if (r === 'player') { var p = safe(function () { return me(); }, null); return p ? [{ who: 'p:' + p.id, label: p.n, n: p.n }] : []; }
     var kids = (r === 'parent' ? safe(function () { return kidsOf(); }, []) || [] : roster()).map(function (p) { return { who: 'p:' + p.id, label: p.n + (p.num ? ' #' + p.num : ''), n: p.n }; });
-    return r === 'parent' ? kids.concat([me1]) : [me1].concat(kids);
+    return r === 'parent' ? kids : [me1].concat(kids);   /* Dec 29: parents make cards for their kids only */
   }
   function mineWho() { var m = {}; people().forEach(function (x) { m[x.who] = 1; }); return m; }
   function canEdit(ph) { return role() === 'coach' || String(ph.by) === myId() || !!mineWho()[ph.who]; }
@@ -234,7 +234,7 @@
     });
   }
   async function addFiles(files) {
-    var who = V.who || (people()[0] || {}).who; if (!who) return toast('Join the team first');
+    var who = V.who || (people()[0] || {}).who; if (!who) return toast(role() === 'parent' ? 'Ask your coach to link you to your player first' : 'Join the team first');
     V.note = ''; var ok = 0;
     for (var i = 0; i < files.length; i++) {
       if (phs().filter(function (p) { return p.who === who; }).length >= 4) { V.note = 'That\u2019s the most photos one person can have (4). Remove one first.'; break; }
@@ -272,14 +272,16 @@
     if (TB && !TB.some(function (x) { return x[0] === V.tab; })) V.tab = r === 'player' && SP ? 'pass' : r === 'player' && t.pub && all.length ? 'packs' : 'make';
     var h = U.title('Team cards', r === 'coach' ? 'zteam' : r === 'parent' ? 'zpm' : 'me', E(S.team) + ' \u00b7 ' + E(t.yr) + ' set');
     if (TB) { h += '<div class="sm-seg tc-tabs" role="group" aria-label="Team cards">' + TB.map(function (x) { var on = V.tab === x[0]; return '<button type="button" data-tc="tab:' + x[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + x[1] + (x[0] === 'trades' && bd ? '<em>' + bd + '</em>' : '') + '</button>'; }).join('') + '</div>'; if (V.tab !== 'make') return h + (r === 'parent' ? zPass.parent() : zCardShop.html(V.tab)); }
-    h += '<div class="sm-card tc-make"><div class="sm-card-h"><b>Make your own cards</b></div><small class="tc-sub">Add a photo of ' + (r === 'parent' ? 'your player (or yourself)' : r === 'coach' ? 'yourself or any player' : 'yourself') + '. The app cuts you out of it and builds ' + NC + ' cards. They go into packs only when you tap \u201cAdd to packs\u201d.</small>' +
-      (P.length > 1 ? '<label class="sm-lbl" for="tc-who">Who is in the photo?</label><div class="sm-dd"><select id="tc-who">' + P.map(function (x) { return '<option value="' + E(x.who) + '"' + (x.who === V.who ? ' selected' : '') + '>' + E(x.label) + '</option>'; }).join('') + '</select></div>' : '') +
+    var kid1 = r === 'parent' && P.length === 1 ? E(String(P[0].n).split(' ')[0]) : 'your player';
+    if (r === 'parent' && !P.length) h += '<div class="sm-note">Cards are for the players. Once your coach links you to your player, you can add their photo here.</div>';
+    else h += '<div class="sm-card tc-make"><div class="sm-card-h"><b>' + (r === 'parent' ? 'Make cards for ' + kid1 : 'Make your own cards') + '</b></div><small class="tc-sub">Add a photo of ' + (r === 'parent' ? kid1 : r === 'coach' ? 'yourself or any player' : 'yourself') + '. The app cuts ' + (r === 'parent' ? 'them' : 'you') + ' out of it and builds ' + NC + ' cards. They go into packs only when you tap \u201cAdd to packs\u201d.</small>' +
+      (P.length > 1 ? '<label class="sm-lbl" for="tc-who">' + (r === 'parent' ? 'Which player is in the photo?' : 'Who is in the photo?') + '</label><div class="sm-dd"><select id="tc-who">' + P.map(function (x) { return '<option value="' + E(x.who) + '"' + (x.who === V.who ? ' selected' : '') + '>' + E(x.label) + '</option>'; }).join('') + '</select></div>' : '') +
       '<label class="cta tc-add' + (V.busy ? ' busy' : '') + '">\uD83D\uDCF7 ' + (V.busy ? 'Working\u2026' : 'Add a photo') + '<input type="file" id="tc-files" accept="image/*" multiple hidden' + (V.busy ? ' disabled' : '') + '></label>' +
       (V.busy ? '<p class="sm-fine" role="status">' + E(V.busy) + '</p>' : '') + (V.note ? '<p class="sm-fine tc-warn" role="alert">' + E(V.note) + '</p>' : '') +
       '<div class="tc-who"><b>Who can see it?</b><p>Only ' + (r === 'coach' ? 'that person, their family and coaches' : r === 'parent' ? 'your family and the coaches' : 'you, your family and your coaches') + ', until someone taps \u201cAdd to packs\u201d. Then the whole team can. \u201cRemove\u201d deletes the photo and every card made from it.</p></div></div>';
-    var mineP = r === 'coach' ? all.filter(function (p) { return p.who === 'u:' + myId(); }) : all.filter(function (p) { return mw[p.who]; });
-    if (mineP.length) h += '<h2 class="sm-sec">Your cards <span class="tc-n">' + mineP.length * NC + '</span></h2>' + mineP.map(setHTML).join('');
-    else h += '<div class="tc-empty"><div class="tc-sil"></div><b>No cards yet</b><small>Add a photo and your set shows up here.</small></div>';
+    var mineP = r === 'coach' ? all.filter(function (p) { return p.who === 'u:' + myId(); }) : all.filter(function (p) { return mw[p.who] || p.who === 'u:' + myId(); });   /* a parent's own from before Dec 29 stay, so they can remove them */
+    if (mineP.length) h += '<h2 class="sm-sec">' + (r === 'parent' ? 'Your player\u2019s cards' : 'Your cards') + ' <span class="tc-n">' + mineP.length * NC + '</span></h2>' + mineP.map(setHTML).join('');
+    else if (P.length) h += '<div class="tc-empty"><div class="tc-sil"></div><b>No cards yet</b><small>Add a photo and your set shows up here.</small></div>';
     var C = cards();
     if (r === 'coach') {
       var oth = all.filter(function (p) { return p.who !== 'u:' + myId(); });
