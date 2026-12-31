@@ -54,15 +54,15 @@ async function vapid() {
 // the rest: no emoji, no "(Coach)", nothing twice. A sore arm is never spelled out on a lock screen.
 const bare = (s: string) => s.replace(/^[^\p{L}\p{N}"'(]+/u, "").trim();
 const who = (s: string) => s.replace(/ \([^()]*\)$/, "").trim();
-type Words = { title: string; body: string; line?: string; chat?: boolean };
+type Words = { title: string; body: string; chat?: boolean };
 function words(kind: string, title: string, body: string): Words {
   const t = bare(title || ""), b = (body || "").trim();
   let m: RegExpMatchArray | null;
   if (kind === "chat" && title.startsWith("💬")) {
     const i = t.indexOf(" · "), name = who(i < 0 ? t : t.slice(0, i)), room = i < 0 ? "" : t.slice(i + 3);
-    if (!room) return { title: name, body: b, line: b, chat: true };
+    if (!room) return { title: name, body: b, chat: true };
     const line = /^Sent a /.test(b) ? `${name} ${b[0].toLowerCase()}${b.slice(1)}` : `${name}: ${b}`;
-    return { title: room, body: line, line, chat: true };
+    return { title: room, body: line, chat: true };
   }
   if (title.startsWith("📣")) return { title: `Announcement from ${who(t)}`, body: b };
   if (kind === "sched") return { title: "Schedule change", body: b.replace(/^Changed: /, "") };
@@ -96,7 +96,7 @@ async function deliver(plan: Plan, kind: string, site: string) {
   const many = plan.team && kind !== "test" ? await manyTeams(subs.map((s) => s.endpoint)) : new Set<string>();
   // one alert per chat (sw.js folds the older one in). Anything else stands alone, so a second one never hides the first.
   const tag = w.chat || kind === "test" ? plan.tag || kind : `${plan.tag || kind}-${Date.now()}`;
-  const pack = (team: string) => JSON.stringify({ title: w.title, body: w.body, line: w.line, team, url: (SITES[site] ?? SITES.live) + (plan.path || "app/"), tag, chat: !!w.chat });
+  const pack = (team: string) => JSON.stringify({ title: w.title, body: w.body, team, url: (SITES[site] ?? SITES.live) + (plan.path || "app/"), tag, chat: !!w.chat });
   const plain = pack(""), named = pack(plan.team || "");
   let sent = 0;
   await Promise.all(subs.map(async (s) => {
