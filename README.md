@@ -30,3 +30,11 @@ Every link is relative, so the whole folder works at any address.
 When it's ready, copy everything in this repo into `bigdawgz-dugout` (replacing what's there) and push.
 The address stays https://keeganbeckstrom-cu.github.io/bigdawgz-dugout/, so players just reload.
 Bring over any Supabase sign-in and data code you still want from the old app before you replace it.
+
+## Chat, notifications and joining (Dec 31, 2026)
+
+- `parents-chat/` (`chat.js`, `chat.css`): a Messages list, then one chat. Copied from the test site (`bigdawgz-dugout-next/test/`).
+- `assets/bell.js`, `assets/bell.css`: "Needs you" first, clear one or all. `assets/join.js`: one Approve lets a family in and connects them to their player.
+- Until `supabase/basepaths-chat-joining.sql` is run, the chat uses the older calls (three chats, text only), the coach taps the player by hand, and clearing works on one phone.
+- To switch the rest on: run that SQL file, deploy `supabase/functions/chat-files`, and redeploy `supabase/functions/push`.
+- `tools/signin_check.py` covers joining, chat, reports and pausing against a local copy of the database.
