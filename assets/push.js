@@ -90,7 +90,14 @@
   var refreshed = '';
   setInterval(function () { var t = safe(function () { return TOK; }, ''); if (t && t !== refreshed) { refreshed = t; refresh(); } }, 4000);
 
-  window.zPush = { send: send, state: state, on: on, off: off, prefs: prefs, test: function () { return send('test', {}); }, log: LOG, site: SITE, iOS: iOS, standalone: standalone };
+  /* Dec 31: opening the app clears the number on its icon; opening the bell or a chat clears those alerts off the lock screen */
+  function icon0() { safe(function () { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {}); }); }
+  function tidy() {
+    icon0(); safe(function () { navigator.serviceWorker.getRegistration('./').then(function (r) { return r && r.getNotifications ? r.getNotifications() : []; }).then(function (L) { L.forEach(function (n) { n.close(); }); }).catch(function () {}); });
+  }
+  icon0(); document.addEventListener('visibilitychange', function () { if (!document.hidden) icon0(); });
+
+  window.zPush = { tidy: tidy, send: send, state: state, on: on, off: off, prefs: prefs, test: function () { return send('test', {}); }, log: LOG, site: SITE, iOS: iOS, standalone: standalone };
 
   /* ---- hooks: things that just happened ---- */
   if (typeof annAdd === 'function') {
