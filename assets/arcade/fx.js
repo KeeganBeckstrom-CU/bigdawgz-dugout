@@ -104,8 +104,8 @@
   }
   function timerBar(ms) { var t = el('div', 'timer', '<i></i>'); G.st.appendChild(t); t.firstChild.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: ms, fill: 'forwards' }); return t; }
 
-  function finish(raw, xp, label, extra) {
-    if (!G || G.over) return; G.over = true; stop(true);
+  /* count one play: XP, bests and the high score. A game that keeps going on its own screen can call it after each round. */
+  function tally(raw, xp) {
     var k = key, lv = G.lv, p = P.data, bk = lv ? k + '_' + lv : k;
     if (lv === 3) xp = Math.min(xp, 120);
     xp = Math.round(xp * XPM[lv]);
@@ -114,7 +114,11 @@
     if (p.best[bk] == null || raw > p.best[bk]) p.best[bk] = raw;
     var pts = hsPts(raw, lv), cur = p.hs[k], nw = pts > 0 && (!cur || pts > cur.s);
     if (nw) p.hs[k] = { s: pts, lv: lv, r: raw, d: P.today() };
-    P.save(); var up = P.award(xp);
+    P.save(); return { xp: xp, up: P.award(xp), gold: isGold, pts: pts, best: nw };
+  }
+  function finish(raw, xp, label, extra) {
+    if (!G || G.over) return; G.over = true; stop(true);
+    var k = key, lv = G.lv, p = P.data, r = tally(raw, xp), up = r.up, isGold = r.gold, pts = r.pts, nw = r.best; xp = r.xp;
     sfx.cheer();
     root.className = 'app';
     root.innerHTML = header(LVN[lv], true) + '<section class="panel endp"><img class="hero" src="' + icon(k) + '" alt=""><h1>' + esc(label) + '</h1>' + (extra ? '<div class="fxscore">' + extra.map(function (e) { return '<span>' + esc(e) + '</span>'; }).join('') + '</div>' : '') +
@@ -134,7 +138,7 @@
     ({ derby: derby, bases: bases, glove: glove, ace: ace, corn: corn })[key](lv);
   }
   /* what an extra game can use */
-  var API = { get G() { return G; }, P: P, S: S, IMG: IMG, FX: FX, LVN: LVN, esc: esc, R: R, RI: RI, pick: pick, el: el, wait: wait, alive: alive, sfx: sfx, fireworks: fireworks,
+  var API = { get G() { return G; }, P: P, S: S, IMG: IMG, FX: FX, LVN: LVN, esc: esc, R: R, RI: RI, pick: pick, el: el, wait: wait, alive: alive, tally: tally, sfx: sfx, fireworks: fireworks,
     stage: stage, coach: coach, coachOff: coachOff, callout: callout, dots: dots, finish: finish, toast: toast, learn: learn,
     crowd: function (sec, vol) { crowd(sec, vol); }, levels: function () { levels(); }, setKey: function (k) { if (GAMES[k]) { key = k; document.title = GAMES[k].name + ' · Arcade'; } }, key: function () { return key; } };
 

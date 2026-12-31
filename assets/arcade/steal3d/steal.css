@@ -1,0 +1,111 @@
+@font-face{font-family:Archivo;src:url(../../fonts/ui/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+/* Steal or Stay 3D: what's different from the derby's screens (derby3d/derby.css). */
+.s3 .d3c{cursor:default}
+.s3 .d3hr small{font-size:17px}.s3 .d3who b{font-size:19px}.s3 .d3who small{font-size:16px}
+/* reading the coach */
+.s3sign{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + var(--dn,0px) + 72px);text-align:center;opacity:0;transition:opacity .15s}
+.s3sign.on{opacity:1}
+.s3book{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;margin:0;padding:8px 14px;border-radius:12px;background:rgba(12,10,28,.84);font-size:19px;line-height:1.2}
+.s3book b{color:var(--ac)}
+.s3touch{display:block;margin-top:10px;font-weight:800;font-style:italic;font-size:clamp(34px,11vw,54px);line-height:1;text-shadow:0 3px 0 rgba(20,8,40,.75),0 6px 22px rgba(0,0,0,.6)}
+.s3two{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);max-width:460px;margin:0 auto;display:none;grid-template-columns:2fr 3fr;gap:8px}
+.s3two.on{display:grid;pointer-events:auto}.s3two .d3go{margin:0;font-size:24px!important}
+.s3 .d3b2{border:0;border-radius:14px;background:rgba(12,10,28,.84);font-size:20px;cursor:pointer}
+/* the foot that tells you everything */
+.s3foot{position:absolute;left:-19px;top:-15px;width:38px;height:30px;border:3px solid var(--ac);border-radius:50%;opacity:0;transition:opacity .2s}
+.s3foot.s3rear{border-color:#fff}
+.s3foot.on{opacity:.8}
+.s3foot.on.hot{opacity:1;border-width:5px;margin:-2px}
+/* thumbs */
+.s3pad{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;visibility:hidden}
+.s3pad.on{visibility:visible}
+.s3b{border:0;opacity:0;pointer-events:none;touch-action:none;cursor:pointer;transition:opacity .1s,transform .08s;font-weight:800!important;color:#fff}
+.s3pad.on .s3b.on{opacity:1;pointer-events:auto}.s3b:active{transform:scale(.94)}
+.s3b.back,.s3b.go,.s3b.slide{width:clamp(108px,31vw,136px);height:clamp(108px,31vw,136px);border-radius:50%;font-size:31px!important;font-style:italic}
+.s3b.back{background:#f4f1e8;color:#1c1030!important}.s3b.go,.s3b.slide{background:var(--ac);color:#1c1030!important}
+.s3b.slide{position:absolute;right:0;bottom:0}.s3b.slide:disabled{background:rgba(12,10,28,.72);color:#cdc7e2!important}.s3b.slide.now{box-shadow:0 0 0 7px #5dff9b}
+.s3mid{position:relative;flex:1;max-width:150px;display:grid;gap:8px}
+.s3mid .s3b{min-height:50px;border-radius:14px;background:rgba(12,10,28,.84);font-size:20px!important}
+.s3mid .out{min-height:62px;background:var(--tm)}.s3mid .shuf{position:absolute;inset:0;background:var(--tm);font-size:24px!important}
+.s3pad.quick .s3mid{display:none}.s3pad.quick .back,.s3pad.quick .go{width:calc(50% - 5px);height:128px;border-radius:24px;font-size:42px!important}
+/* the lead */
+.s3tip{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 158px);margin:0;text-align:center;font-size:22px;line-height:1.15;text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.6)}
+.s3tip b{color:var(--ac)}
+/* after the rep */
+.s3card{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:460px;margin:0 auto;padding:14px;border-radius:18px;background:rgba(14,11,32,.94);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .2s,transform .2s}
+.s3card.on{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.s3card dl{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0}.s3card dt{font-size:16px;color:#cdc7e2}.s3card dd{margin:0;font-weight:800;font-size:25px;line-height:1.05;font-variant-numeric:tabular-nums}
+.s3card .y dd{color:#5dff9b}.s3card .n dd{color:#ff9b85}
+.s3card p{margin:10px 0 0;font-size:21px;line-height:1.2;text-wrap:pretty}.s3card .s3seq{font-size:18px}.s3seq span{color:#a79fc6}.s3seq b{color:var(--ac)}
+.s3 .d3call.sm.on{animation:d3in .42s cubic-bezier(.16,1.1,.3,1)}
+.s3 .d3call.sm b{font-size:min(calc(130vw / var(--n,9)),84px)}
+/* menus */
+.d3box .s3q{margin:0 0 6px}.s3seg{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:10px}.s3seg.s3seg button{min-width:0;padding:0 4px;height:48px}
+.d3box .s3life{margin:0;text-align:center;font-size:17px}
+.s3 .d3m h1{font-size:clamp(40px,13.4vw,84px);max-width:none;margin:0 0 12px;padding:0 0 0 46px;line-height:44px}
+.s3 .d3m.start{justify-content:flex-start}.s3 .d3m.start .d3home{margin-top:auto;flex:none}
+.s3pick p{margin:12px 0 6px!important}.s3pick p b{color:#fff;font-size:22px;margin-right:6px}.s3pick div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.s3pick button{height:46px;border:0;border-radius:10px;background:rgba(255,255,255,.12);font-size:19px;cursor:pointer}.s3pick button[aria-pressed=true]{background:var(--ac);color:#1c1030}.s3pick button:disabled{opacity:.4;cursor:default}
+.s3rv .rvf.rvf.rvf{width:128px;height:128px}
+.s3three{grid-template-columns:2fr 1fr 1fr}
+@media (orientation:landscape) and (max-height:560px){
+  .s3pad{left:24px;right:24px}.s3mid{position:absolute;right:150px;bottom:0;width:130px}.s3tip{bottom:auto;top:78px}
+  .s3card{left:auto;right:12px;width:380px}.s3 .d3call.sm{right:400px}.s3sign{top:62px}.s3pad.quick .back,.s3pad.quick .go{width:190px;height:112px}
+  .s3 .d3m.start{align-items:flex-start;gap:16px}.s3 .d3m h1{font-size:50px;line-height:1;padding:0;margin:56px 0 0 -50px;max-width:4.2em;text-align:left}.s3 .d3m.start .d3home{margin:0;max-width:440px}.s3life{display:none}
+}
+@media (max-width:360px){.s3rv .rvf.rvf.rvf{width:96px;height:96px}}
+@media (prefers-reduced-motion:reduce){.s3 .d3call.sm.on{animation:none}}
+
+/* ---------- while you play: one typeface, square-shouldered like a scoreboard. The menus keep the derby's look ---------- */
+.s3{--ink:#121017;--line:rgba(255,255,255,.13);--dim:#b9b4c4}
+.s3 .d3h{font-family:Archivo,"Helvetica Neue",Arial,sans-serif;font-stretch:88%;font-weight:600;letter-spacing:0}
+.s3 .d3h .d3go,.s3 .d3b2,.s3 .s3b,.s3 .s3touch,.s3 .d3call b{font-style:normal!important;letter-spacing:-.01em}
+.s3 .d3m .d3go{color:var(--on)!important}.s3 .d3h .d3go{height:56px;margin:14px 0 0;border-radius:6px;color:var(--on)!important;font-size:19px!important;font-weight:720!important}
+.s3 .s3two .d3go{margin:0}.s3 .s3two{align-items:stretch}
+.s3 .d3foe{border-radius:6px;background:rgba(18,16,23,.9);font-size:15.5px}.s3 .d3foe strong{font-size:19px;font-weight:750}.s3 .d3foe small{font-size:14px;font-weight:500}.s3 .rvf.rvf.rvf{border-radius:6px}
+/* the score bar, the coach's words and the thumbs */
+.s3 .d3x{border-radius:6px;background:rgba(18,16,23,.82)}.s3 .d3bug{height:46px;border-radius:6px;background:rgba(18,16,23,.9)}
+.s3 .d3hr{color:var(--ot);align-items:center;gap:6px;padding:0 12px}.s3 .d3hr b{font-size:26px;line-height:46px;font-weight:750}.s3 .d3hr small{font-size:14px;font-weight:600;color:inherit}
+.s3 .d3who{padding:6px 12px 0}.s3 .d3who b{font-size:15.5px;font-weight:680;line-height:1.15}.s3 .d3who small{font-size:13.5px;font-weight:500;line-height:1.25;color:var(--dim)}
+.s3 .s3book{border-radius:6px;background:rgba(18,16,23,.86);font-size:16px;padding:9px 14px}.s3 .s3touch{font-size:clamp(30px,9vw,44px);font-weight:780}
+.s3 .s3tip{font-size:18px;line-height:1.3;font-weight:620;text-wrap:balance}
+.s3 .s3b{font-weight:720!important}.s3 .s3b.back,.s3 .s3b.go,.s3 .s3b.slide{font-size:25px!important}.s3 .s3b.go,.s3 .s3b.slide{color:var(--on)!important}
+.s3 .s3mid .s3b{border-radius:8px;font-size:17px!important;background:rgba(18,16,23,.86)}.s3 .s3mid .out,.s3 .s3mid .shuf{background:var(--tm);color:var(--ot)}.s3 .s3mid .shuf{font-size:21px!important}
+.s3 .s3pad.quick .back,.s3 .s3pad.quick .go{border-radius:10px;font-size:32px!important;height:116px}
+.s3 .d3b2{border-radius:6px;font-size:17px;background:rgba(18,16,23,.88)}.s3 .s3two .d3go{font-size:19px!important;height:56px}
+.s3 .d3call b{font-weight:820;font-stretch:84%}
+.s3 .s3card{left:0;right:0;bottom:0;max-width:480px;padding:18px 20px calc(env(safe-area-inset-bottom) + 18px);border-radius:0;background:var(--ink);border-top:4px solid var(--ac)}
+.s3 .s3card dl{gap:10px 22px}.s3 .s3card dt{font-size:14.5px;font-weight:500;color:var(--dim)}.s3 .s3card dd{font-size:21px;font-weight:700;line-height:1.2}.s3 .s3card p{margin-top:14px;font-size:17.5px;line-height:1.38;font-weight:550}.s3 .s3card .s3seq{font-size:16px}
+/* your lead, seen from behind you */
+.s3peek{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + var(--dn,0px) + 66px);max-width:460px;margin:0 auto;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px var(--ink);visibility:hidden}
+.s3peek.on{visibility:visible}.s3peek .pic{aspect-ratio:3.5}
+.s3peek p{position:absolute;right:0;top:0;margin:0;padding:2px 9px 3px;border-radius:0 0 0 6px;background:rgba(18,16,23,.9);font-size:14px;line-height:1.1;font-weight:650}.s3peek p b{font-size:22px;font-weight:780;font-variant-numeric:tabular-nums}.s3peek p small{margin-left:5px;font-size:14px;font-weight:500;color:var(--dim)}
+.s3peek.far p b{color:#ff9b85}
+.s3rule{position:relative;height:28px;background:var(--ink);overflow:hidden}.s3rule i{position:absolute;top:0}.s3rule .z{height:5px;background:#4fd68a}.s3rule .m{width:4px;height:9px;margin-left:-2px;background:#fff}
+.s3rule::before{content:"";position:absolute;left:var(--lim,0);right:0;top:0;height:5px;background:#c9523c}.s3peek.blind .s3rule::before{left:0;background:rgba(255,255,255,.2)}.s3peek.blind .z{background:var(--ac)}
+.s3rule span{position:absolute;top:8px;transform:translateX(-50%);font-size:14px;line-height:18px;font-weight:600;color:#dedae6;font-variant-numeric:tabular-nums}
+@media (orientation:landscape) and (max-height:560px){
+  .s3peek{right:auto;width:236px;margin:0}.s3 .s3tip{left:264px;right:70px}
+  .s3 .d3m .d3box{padding:12px 14px}.s3 .d3home .d3go{height:52px}.s3 .d3home .s3seg button,.s3n button{height:44px}
+  .s3 .s3card{left:auto;right:0;width:390px;border-top:0;border-left:4px solid var(--ac)}
+}
+@media (max-width:360px){.s3 .s3mid .s3b{font-size:16px!important;line-height:1.05;white-space:normal;padding:0 6px}.s3 .s3mid .shuf{font-size:15px!important}.s3 .d3hr{padding:0 9px}.s3 .d3who{padding:6px 8px 0}.s3 .d3who b{font-size:14.5px}.s3 .d3who small{font-size:13px;font-stretch:80%}}
+/* the front page: roomier than it was, and everything on it lines up */
+.s3 .d3home{padding:16px}.s3 .d3home .s3q{margin:0 0 6px;font-size:18px;color:#d6d0ea}.s3 .d3home .s3seg{margin-bottom:12px;gap:6px}.s3 .d3home .s3seg:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+.s3row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;font-size:20px}.s3row .s3seg{flex:0 1 190px;grid-template-columns:repeat(3,1fr);gap:6px;margin:0}
+.s3n div{display:flex;align-items:center}.s3n button{width:52px;height:48px;border:0;border-radius:10px;background:rgba(255,255,255,.12);font-size:28px;line-height:1;cursor:pointer}.s3n button:active{transform:scale(.95)}.s3n button:disabled{opacity:.35;cursor:default}
+.s3n b{width:58px;text-align:center;font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.s3 .d3home .d3go{margin-top:0}.s3 .s3work{color:#fff}.s3 .s3work b{color:var(--ac)}
+/* the other player's score, in the score bar so it never covers the lead */
+.s3vs{display:none;flex:none;align-items:center;gap:7px;padding:0 12px 0 8px;background:rgba(255,255,255,.1);font-size:14px}.s3vs.on{display:flex}.s3vs b{font-size:26px;line-height:46px;font-weight:750;font-variant-numeric:tabular-nums}.s3vs small{font-size:14px;font-weight:600;max-width:76px;overflow:hidden;text-overflow:ellipsis}
+.s3 .s3vs .rvf.rvf.rvf{width:34px;height:34px;border-radius:4px}
+.s3 .d3foe.hide{display:none}
+/* the coach's card: what happened, what he showed you, what to do about it */
+.s3 .s3card h3{margin:0;font-size:24px;line-height:1.15;font-weight:780;font-stretch:92%}.s3card h3.y{color:#5dff9b}.s3card h3.n{color:#ff9b85}
+.s3 .s3card h3+p{margin-top:8px}.s3 .s3card .s3saw{color:var(--dim);font-weight:500}.s3 .s3card .s3saw+p{margin-top:8px}.s3 .s3card dl{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+/* short screens: the labels move beside their buttons */
+@media (max-height:620px){
+  .s3 .d3m.start{padding-top:calc(env(safe-area-inset-top) + var(--dn,0px) + 10px);padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}.s3 .d3home{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 12px;padding:12px}.s3 .d3home>*{grid-column:1/-1;margin:0!important}
+  .s3 .d3home .s3q{grid-column:1;white-space:nowrap}.s3 .d3home .s3seg{grid-column:2;gap:5px}.s3 .d3home .s3seg button{height:42px;font-size:17px;padding:0}.s3n button{height:42px}.s3 .d3home .d3go,.s3 .d3home .d3big{height:54px}
+}
+@media (max-width:360px){.s3vs{padding:0 9px 0 6px;gap:5px}.s3 .d3bug:has(.s3vs.on) .d3hr small{display:none}.s3row{font-size:16px;gap:6px}.s3row>span{white-space:nowrap}}
