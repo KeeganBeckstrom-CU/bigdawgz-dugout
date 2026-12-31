@@ -302,6 +302,7 @@
     return '';
   }
   function render() {
+    if (G && !G.done && !G.over) document.documentElement.dataset.game = G.k; else delete document.documentElement.dataset.game; // auto-update.js waits for this
     if (view === 'levels') root.innerHTML = levelsHTML(pickK);
     else if (G.done) root.innerHTML = doneHTML();
     else root.innerHTML = head() + '<main class="gm panel">' + gameBody() + '</main>';

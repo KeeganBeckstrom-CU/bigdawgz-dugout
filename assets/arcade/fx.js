@@ -126,10 +126,10 @@
   }
   function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2400); }
   function learn(s) { if (G.lessons.indexOf(s) < 0) G.lessons.push(s); }
-  function stop(keep) { if (!G) return; G.timers.forEach(clearTimeout); G.timers = []; if (G.raf) cancelAnimationFrame(G.raf); G.tok = Math.random(); if (!keep) G = null; }
+  function stop(keep) { delete document.documentElement.dataset.game; if (!G) return; G.timers.forEach(clearTimeout); G.timers = []; if (G.raf) cancelAnimationFrame(G.raf); G.tok = Math.random(); if (!keep) G = null; }
   function start(lv) {
     stop();
-    G = { lv: lv, timers: [], tok: Math.random(), over: false, lessons: [] };
+    G = { lv: lv, timers: [], tok: Math.random(), over: false, lessons: [] }; document.documentElement.dataset.game = key; // auto-update.js waits for this
     if (EX[key]) return EX[key].run(API, lv);
     ({ derby: derby, bases: bases, glove: glove, ace: ace, corn: corn })[key](lv);
   }

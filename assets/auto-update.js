@@ -7,10 +7,13 @@
   var meta = document.querySelector('meta[name="bp-build"]'), cur = meta && meta.content;
   if (!cur || location.protocol === 'file:') return;
   var root = new URL(document.querySelector('script[src$="auto-update.js"]').src, location.href).href.replace(/assets\/auto-update\.js.*$/, '');
-  try { if (/[?&]u=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+  /* this page's address with the update mark set or taken off; everything else in it stays, such as which game is open */
+  function here(u) { var q = new URLSearchParams(location.search); if (u) q.set('u', u); else q.delete('u'); q = q.toString(); return location.pathname + (q ? '?' + q : '') + location.hash; }
+  try { if (/[?&]u=/.test(location.search)) history.replaceState(null, '', here()); } catch (e) {}
   var last = 0, waiting = null;
 
   function busy() {
+    if (document.documentElement.dataset.game) return true;                   /* an arcade game is being played */
     var a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'hidden') return true;
     if (document.querySelector('#zdp.on, #zfilm.on, #zact.on')) return true;
@@ -27,10 +30,12 @@
     /* refresh this page's own scripts and styles in the cache so the reload gets the new ones */
     var urls = [].slice.call(document.querySelectorAll('script[src], link[rel="stylesheet"][href]')).map(function (e) { return e.src || e.href; })
       .filter(function (u) { return u.indexOf(location.origin) === 0; });
+    urls.push(location.origin + here().replace(/#.*$/, ''));           /* and the page itself, for the next visit */
     await Promise.all(urls.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); }));
+    if (busy()) { sessionStorage.removeItem('bp-upd-' + build); tryNow(build); return; }   /* they started something while we were fetching */
     try { if (typeof NET !== 'undefined' && NET && typeof netFlush === 'function') await netFlush(); } catch (e) {}
     try { if (window.zTeamSync && zTeamSync.push) await zTeamSync.push(); } catch (e) {}
-    location.replace(location.pathname + '?u=' + build + location.hash);
+    location.replace(here(build));
   }
   function tryNow(build) {
     if (!busy()) { waiting = null; go(build); return; }
