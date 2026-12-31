@@ -10,6 +10,8 @@
 // The app calls it with:
 //   { action: "key" }                                   -> { key }  (the public key phones subscribe with)
 //   { action: "send", tok, kind, data, site }           -> { sent } (the database decides who gets it and what it says)
+// The database's every-minute timer calls it with (Dec 31: deploy this file again for it):
+//   { action: "due" }                                   -> { sent } alerts for chat messages that were sent later, once each
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
@@ -47,6 +49,31 @@ async function vapid() {
   return keys;
 }
 
+type Plan = { title: string; body: string; path?: string; tag?: string; team?: string; site?: string; subs?: { endpoint: string; keys: { p256dh: string; auth: string } }[] };
+async function deliver(plan: Plan, kind: string, site: string) {
+  const subs = plan?.subs ?? [];
+  if (!subs.length) return 0;
+  await vapid();
+  const msg = JSON.stringify({
+    title: plan.title,
+    body: plan.team ? `${plan.body}\n${plan.team}` : plan.body,
+    url: (SITES[site] ?? SITES.live) + (plan.path || "app/"),
+    tag: plan.tag || kind,
+  });
+  let sent = 0;
+  await Promise.all(subs.map(async (s) => {
+    try {
+      await webpush.sendNotification(s, msg, { TTL: 60 * 60 * 24, urgency: kind === "test" ? "high" : "normal" });
+      sent++;
+    } catch (e) {
+      const st = (e as { statusCode?: number }).statusCode;
+      if (st === 404 || st === 410) await sb.rpc("dg_push_gone", { p_endpoint: s.endpoint });
+      else console.error("send failed:", st, String((e as Error).message ?? e).slice(0, 200));
+    }
+  }));
+  return sent;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return out({ error: "bad_method" }, 405);
@@ -55,6 +82,13 @@ Deno.serve(async (req) => {
     if (b.action === "key") {
       const k = await vapid();
       return out({ key: k.pub });
+    }
+    if (b.action === "due") {
+      const { data, error } = await sb.rpc("dg_push_due");
+      if (error) throw new Error(error.message);
+      let sent = 0;
+      for (const p of (data ?? []) as Plan[]) sent += await deliver(p, "chat", String(p.site ?? "live"));
+      return out({ sent });
     }
     if (b.action !== "send") return out({ error: "bad_action" }, 400);
     const kind = String(b.kind ?? "");
@@ -68,28 +102,7 @@ Deno.serve(async (req) => {
       if (!code) console.error("plan failed:", error.message);
       return out({ error: code ?? "push_failed" }, 400);
     }
-    const subs = (plan?.subs ?? []) as { endpoint: string; keys: { p256dh: string; auth: string } }[];
-    if (!subs.length) return out({ sent: 0 });
-    await vapid();
-    const base = SITES[String(b.site ?? "live")] ?? SITES.live;
-    const msg = JSON.stringify({
-      title: plan.title,
-      body: plan.team ? `${plan.body}\n${plan.team}` : plan.body,
-      url: base + (plan.path || "app/"),
-      tag: plan.tag || kind,
-    });
-    let sent = 0;
-    await Promise.all(subs.map(async (s) => {
-      try {
-        await webpush.sendNotification(s, msg, { TTL: 60 * 60 * 24, urgency: kind === "test" ? "high" : "normal" });
-        sent++;
-      } catch (e) {
-        const st = (e as { statusCode?: number }).statusCode;
-        if (st === 404 || st === 410) await sb.rpc("dg_push_gone", { p_endpoint: s.endpoint });
-        else console.error("send failed:", st, String((e as Error).message ?? e).slice(0, 200));
-      }
-    }));
-    return out({ sent });
+    return out({ sent: await deliver(plan, kind, String(b.site ?? "live")) });
   } catch (e) {
     console.error(e);
     return out({ error: "push_failed" }, 500);

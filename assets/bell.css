@@ -1,0 +1,34 @@
+/* The bell: notifications (Dec 31, 2026) */
+#sm-bellsh .sm-bell-c{padding:14px 16px calc(24px + env(safe-area-inset-bottom));height:88vh;max-height:88vh;background:#1b1034;background:var(--n2,#1b1034)}
+#sm-bellsh svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sm-bellsh button{font-family:inherit;cursor:pointer}#sm-bellsh :focus-visible{outline:3px solid var(--ta,#FFC93D);outline-offset:2px}
+#sm-bellsh header{display:flex;align-items:center;gap:8px;margin:0 0 8px}#sm-bellsh header h2{flex:1;margin:0;font-size:24px!important;font-weight:800;letter-spacing:-.02em}
+#sm-bellsh .nb-i{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff}
+#sm-bellsh .nb-t{display:flex;align-items:center;gap:8px}
+#sm-bellsh .nb-t button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(255,255,255,.1);color:#fff;font-size:15px;font-weight:700}
+#sm-bellsh .nb-t button[aria-pressed=true]{background:var(--ta,#FFC93D);color:var(--on,#1c1430)}
+#sm-bellsh .nb-t .nb-c{margin-left:auto;padding:0 4px;background:none}
+#sm-bellsh h3{margin:18px 0 2px;font-size:15px!important;font-weight:700;color:rgba(255,255,255,.72)}
+#sm-bellsh ul{list-style:none;margin:0;padding:0}
+#sm-bellsh .nb{display:grid;grid-template-columns:1fr 44px;align-items:start;padding:8px 0}
+#sm-bellsh .sm-bell-r,#sm-bellsh .nb.new .sm-bell-r{align-items:flex-start;gap:12px;min-height:48px;padding:4px 0;border-radius:12px;background:none}
+#sm-bellsh .nb .sm-bell-r i{flex:none;display:grid;border-radius:50%;place-items:center;width:42px;height:42px;color:#fff}
+#sm-bellsh .sm-bell-r b{font-size:16px;font-weight:600}#sm-bellsh .nb.new b{font-weight:750}
+#sm-bellsh .sm-bell-r small{font-size:14.5px;opacity:1;color:rgba(255,255,255,.74);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#sm-bellsh .sm-bell-r .sm-bell-t{font-size:13px;opacity:1}
+#sm-bellsh .sm-bell-r em{flex:none;width:9px;height:9px;margin-top:7px;border-radius:50%;background:var(--ta,#FFC93D);opacity:1}
+#sm-bellsh .nb-x{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:rgba(255,255,255,.66)}#sm-bellsh .nb-x svg{width:18px;height:18px}
+#sm-bellsh .nb-a{grid-column:1/-1;display:flex;gap:8px;padding:8px 0 0 54px}
+#sm-bellsh .nb-a button{display:grid;place-items:center;text-align:center;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:700}
+#sm-bellsh .nb-a button+button,#sm-bellsh .nb-a button:first-child:nth-last-child(2){flex:1;padding:0 8px}
+#sm-bellsh .nb-a button[aria-pressed=true]{background:var(--ta,#FFC93D);color:var(--on,#1c1430)}
+#sm-bellsh .sm-bell-e{margin:18vh 0 0;font-size:16px}
+#sm-bellsh .nb-q{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:14px 16px;border:1px solid var(--nl);border-radius:16px;background:var(--n1);color:#fff;text-align:left}
+#sm-bellsh .nb-q span{flex:1;display:grid;gap:2px}#sm-bellsh .nb-q b{font-size:16px}#sm-bellsh .nb-q small{font-size:14px;color:rgba(255,255,255,.76)}
+#sm-bellsh .nb-q i{flex:none;box-sizing:border-box;width:50px;height:30px;padding:3px;border-radius:15px;background:rgba(255,255,255,.22);display:flex}#sm-bellsh .nb-q i::after{content:"";width:24px;height:24px;border-radius:50%;background:#fff}
+#sm-bellsh .nb-q[aria-checked=true] i{background:#8A5CF0;justify-content:flex-end}
+/* joining (join.js) */
+.zj-ask{display:block;grid-column:1/-1;flex:1 1 100%;width:100%;margin:0;font-size:14px;font-weight:600}.zj-ask input{display:block;width:100%;min-height:48px;box-sizing:border-box;margin-top:5px;padding:0 14px;border-radius:12px;font-size:16px;font-family:inherit}
+.zj{display:block!important}.zj>span{display:block}.zj .zj-k{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.zj .zj-k button{flex:0 1 auto;min-height:44px;padding:0 14px;border:1.5px solid var(--nl,rgba(255,255,255,.2));border-radius:22px;background:rgba(255,255,255,.06);color:#fff;font:600 15px inherit;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.zj .zj-k button[aria-pressed=true]{background:var(--ta,#FFC93D);border-color:transparent;color:var(--on,#1c1430)}
+.zj .zj-l{display:block;margin-top:10px;font-size:14.5px;opacity:.85}.zj .zj-b{display:flex;gap:8px}.zj .zj-b .sm-ok{flex:1}
