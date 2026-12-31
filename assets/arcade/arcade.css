@@ -276,3 +276,16 @@ h1{margin:0 0 4px;font-weight:700;font-size:28px;line-height:1.05;text-shadow:0 
 .xpwon.gold b{font-size:26px}
 .xpwon em{margin-left:8px;padding:3px 10px;border-radius:999px;font-style:normal;font-weight:700;font-size:12.5px;color:#3b2414;background:linear-gradient(180deg,#ffe98a,#ffb52e);box-shadow:0 2px 0 #9a5a10}
 @media (prefers-reduced-motion: reduce){.goldcard .shine,.goldcard>img{animation:none}}
+
+/* the 3D games, first thing in the Arcade: their own pictures, big enough to tap without reading */
+.top3d{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.t3d{position:relative;display:block;aspect-ratio:5/6;border-radius:18px;overflow:hidden;color:#fff;text-decoration:none;background:#14131c;box-shadow:0 6px 16px rgba(10,8,20,.4);transition:transform .15s}
+.t3d img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.t3d::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(180deg,transparent,rgba(12,10,20,.92) 62%)}
+.t3d span{position:absolute;z-index:1;left:12px;right:12px;bottom:12px;display:block}
+.t3d b{display:block;font-weight:800;font-size:20px;line-height:1.05}
+.t3d small{display:block;margin-top:4px;font-weight:500;font-size:14px;line-height:1.25;color:#e9e5f2}
+.t3d em{position:absolute;z-index:1;top:10px;left:10px;padding:3px 9px;border-radius:6px;font-style:normal;font-weight:750;font-size:14px;color:#15121c;background:#fff}
+.t3d:active{transform:scale(.98)}.t3d:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (min-width:700px){.t3d{aspect-ratio:4/3}.t3d img{object-position:50% 25%}}
+@media (prefers-reduced-motion:reduce){.t3d{transition:none}}

@@ -381,7 +381,7 @@
   /* the ballpark, players, pictures and sounds, for the other 3D games */
   window.BP3D = { own: own, loader: loader, ink: ink, load: load, get: function (f) { return get(f); }, here: HERE, picture: picture, canvas: canvas, jersey: jersey, crowd: crowd, wall: wall, ribbon: ribbon, sign: sign, board: board, Audio: Audio, fit: fit, face: FACE, rgb: rgb, shade: shade, esc: esc, skin: SKIN, tint: TINT };
   window.FX_EXTRA = window.FX_EXTRA || {};
-  window.FX_EXTRA.derby3 = { def: def, run: visit, top: function () { return '<div class="pkmode"><button class="on" type="button" aria-pressed="true"><b>New version</b><small>Its own high score</small></button><a href="fx.html?g=derby"><b>Old version</b><small>Same as always</small></a></div>'; } };
+  window.FX_EXTRA.derby3 = { def: def, run: visit };
   if (/[?&]g=derby2\b/.test(location.search)) location.replace(location.search.replace('g=derby2', 'g=derby3'));
   if (/[?&]g=derby3\b/.test(location.search)) load().catch(function () {});
 })();
