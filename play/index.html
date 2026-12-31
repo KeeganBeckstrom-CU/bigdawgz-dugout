@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script src="../assets/net.js"></script><meta name="bp-build" content="20261231184326">
+<head><script src="../assets/net.js"></script><meta name="bp-build" content="20261231191434">
 <meta charset="utf-8">
 <script src="../assets/peek.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -42,7 +42,13 @@
   var GD = window.Golden, gt = GD.today, gtm = GD.tomorrow();
   function goldBadge(k) { return GD.is(k) ? '<i class="g2x">2× XP</i>' : ''; }
   var goldHTML = '<a class="goldcard" href="' + gt.href + '"><span class="shine" aria-hidden="true"></span><img src="../assets/img/games/' + gt.icon + '.png" alt=""><span class="gtxt"><small>Golden Game of the Day</small><b>' + esc(gt.name) + '</b><em><img src="../assets/img/coin.png" alt="">Double XP today</em></span><span class="gplay">Play</span></a><p class="goldnext">Tomorrow: ' + esc(gtm.name) + '</p>';
-  var fxHTML = goldHTML + '<h2 class="grp"><b>Play ball</b><span>play it out on the field</span></h2><div class="cards feat">' + FXG.map(function (g) {
+  /* rebuilt in 3D, under their own keys: the old versions and their high scores stay where they were */
+  var NEW3D = [['steal3', 'steal', 'Steal or Stay', 'Get the sign, take your lead and read the pitcher.'], ['derby3', 'derby', 'Home Run Derby', 'One-minute matches against 18 rivals.']];
+  var newHTML = '<h2 class="grp"><b>New in 3D</b><span>race a rival, steal a base, go deep</span></h2><div class="cards">' + NEW3D.map(function (g) {
+    var k = g[0], hs = p.hs[k], pips = [0, 1, 2, 3].map(function (i) { return '<i class="' + (p.best[i ? k + '_' + i : k] != null ? 'on' : '') + '"></i>'; }).join('');
+    return '<a class="gcard" href="fx.html?g=' + k + '"><i class="gnew">New</i><img src="../assets/img/games/' + g[1] + '.png" alt=""><b>' + esc(g[2]) + '</b><small>' + esc(g[3]) + '</small><span class="meta"><span class="pips" aria-label="Levels finished">' + pips + '</span><span class="hs">' + (hs ? hs.s + ' pts' : '') + '</span></span></a>';
+  }).join('') + '</div>';
+  var fxHTML = goldHTML + newHTML + '<h2 class="grp"><b>Play ball</b><span>play it out on the field</span></h2><div class="cards feat">' + FXG.map(function (g) {
     var k = g[0], hs = p.hs[k], pips = [0, 1, 2, 3].map(function (i) { return '<i class="' + (p.best[i ? k + '_' + i : k] != null ? 'on' : '') + '"></i>'; }).join('');
     return '<a class="gcard big' + (GD.is(k) ? ' isgold' : '') + '" href="fx.html?g=' + k + '">' + (k === 'pickle' ? '<i class="gnew">New</i>' : '') + goldBadge(k) + '<img src="../assets/img/games/' + k + '.png" alt=""><b>' + esc(g[1]) + '</b><small>' + esc(g[2]) + '</small><span class="meta"><span class="pips" aria-label="Levels finished">' + pips + '</span><span class="hs">' + (hs ? hs.s + ' pts' : '') + '</span></span></a>';
   }).join('') + '</div>';
