@@ -323,7 +323,13 @@
   $('info').addEventListener('click', about);
 
   /* ---- one chat ---- */
+  /* reading a chat takes its alerts off the lock screen, and the number off the app icon */
+  function tidy(r) {
+    if (DEMO) return; try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {}); } catch (e) {}
+    try { navigator.serviceWorker.getRegistration('../app/').then(function (g) { return g && g.getNotifications ? g.getNotifications() : []; }).then(function (L) { L.forEach(function (n) { var t = (n.data && n.data.tag) || n.tag || ''; if (t === 'chat-' + r || (r === 'ann' && /^ann-/.test(t))) n.close(); }); }).catch(function () {}); } catch (e) {}
+  }
   function open(r, at) {
+    tidy(r);
     room = r; AT = at || null; editing = null; TG = []; PN = []; MU = false; pinBar(); laterBar(0); $('at').hidden = true; $('gc').hidden = true; delete WH[r]; $('info').hidden = true; $('newest').hidden = true; M = []; last = 0; busy = false; reply = null; sig = ''; draw.first = true; me = null; tx.value = ''; tx.style.height = '';
     H.classList.add('inroom'); H.classList.toggle('annroom', r === 'ann'); $('list').hidden = true; $('room').hidden = false; $('rules').hidden = r === 'ann'; $('reb').hidden = true; flag.hidden = rev.hidden = hid.hidden = true;
     $('rav').innerHTML = rav(r); $('rname').textContent = rn(r); tx.placeholder = ph(r); tx.setAttribute('aria-label', ph(r)); sub(); foot.hidden = true;
@@ -556,6 +562,6 @@
   if (!DEMO && (!tok || location.protocol === 'file:')) return stop('Sign in to Basepaths, then open the chat from the app.');
   if (DEMO && !role) return stop('Pick Player, Parent or Coach in the gold tag first.');
   $('demo').hidden = !DEMO; loadList(); route();
-  var n = 0; setInterval(function () { if (document.hidden || DEMO) return; n++; if (room) pull(n % 4 === 0); else if (n % 3 === 0) loadList(); }, 5000);   /* new messages every 5 seconds; reactions, votes and deletes every 20 */
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && !DEMO) { if (room) pull(true); else loadList(); } });
+  var n = 0; setInterval(function () { if (document.hidden || DEMO) return; n++; if (room) { pull(n % 4 === 0); if (n % 3 === 0) tidy(room); } else if (n % 3 === 0) loadList(); }, 5000);   /* new messages every 5 seconds; reactions, votes and deletes every 20 */
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !DEMO) { if (room) { tidy(room); pull(true); } else loadList(); } });
 })();

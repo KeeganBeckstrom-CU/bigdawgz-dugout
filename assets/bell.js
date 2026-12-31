@@ -178,6 +178,7 @@
     SHOWN = { S0: seen(), s0: inSeen() }; TAB = 'all'; ASK = {};
     var d = document.createElement('div'); d.id = 'sm-bellsh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Notifications');
     d.innerHTML = '<div class="sm-bell-c"></div>'; document.body.appendChild(d); refresh(); d.querySelector('[data-bell=x]').focus({ preventScroll: true });
+    if (window.zPush && zPush.tidy) zPush.tidy();
     loadIn(true); if (window.zNotifSettings) safe(function () { zNotifSettings.load(); });
     if (net() && window.zPush) zPush.prefs().then(function (r) { QUIET = !(r.kinds && r.kinds.quiet === false); refresh(); }, function () {}); else QUIET = QUIET == null ? true : QUIET;
   }
