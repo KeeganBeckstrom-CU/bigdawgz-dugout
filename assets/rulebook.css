@@ -1,0 +1,35 @@
+/* Ask the rulebook. Class prefix rb-. */
+.rb-ask{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 6px}
+.rb-ask input{min-height:52px;min-width:0;width:100%;border:1px solid var(--pvl);border-radius:12px;background:var(--pvs);color:var(--tx);padding:0 14px;font-size:17px}
+.rb-ask button,.rb-open{min-height:52px;padding:0 18px;border:0;border-radius:12px;background:var(--ta);color:#1b1405;font-weight:700;font-size:16px}
+.rb-hint{color:var(--mu);font-size:13px;margin:0 0 14px}
+.rb-set{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border:1px solid var(--pvl);border-radius:14px;background:var(--pvs)}
+.rb-set button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mu);font-weight:600;font-size:14px}
+.rb-set button[aria-pressed=true]{background:var(--pvs2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--ta)}
+.rb-a{background:var(--pvs);border:1px solid var(--pvl);border-radius:16px;padding:16px;margin:0 0 14px}
+.rb-a h2{margin:0 0 10px;font-size:19px;line-height:1.25;font-weight:800;overflow-wrap:anywhere}
+.rb-a h3{margin:14px 0 4px;font-size:13.5px;font-weight:700;color:var(--ta)}
+.rb-a h2+h3{margin-top:0}
+.rb-a p{margin:0 0 6px;font-size:16.5px;line-height:1.48}
+.rb-a p.rb-q{color:var(--mu);font-size:14px}
+.rb-c{border-top:1px solid var(--pvl);padding:12px 0 0;margin:12px 0 0}
+.rb-c b{display:block;font-size:15px}
+.rb-c .rb-pg{display:block;font-size:15px;font-weight:600;margin:1px 0 5px}
+.rb-c q{display:block;color:var(--mu);font-size:14.5px;line-height:1.4;margin:0 0 9px}
+.rb-c a,.rb-pgs a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--pvl);background:var(--pvs2);color:var(--tx);font-weight:600;font-size:14px;text-decoration:none}
+.rb-h{font-size:16px;font-weight:700;margin:20px 0 8px}
+.rb-l{display:grid;gap:8px}
+.rb-l button{width:100%;text-align:left;min-height:48px;padding:10px 14px;border:1px solid var(--pvl);border-radius:12px;background:var(--pvs);color:var(--tx);font-size:15px;font-weight:600;line-height:1.3}
+.rb-t{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rb-t button{min-height:52px;padding:8px 12px;text-align:left;border:1px solid var(--pvl);border-radius:12px;background:var(--pvs);color:var(--tx);font-weight:600;font-size:15px}
+.rb-t small{display:block;color:var(--mu);font-size:12.5px;font-weight:500}
+.rb-pgs{display:grid;gap:8px}
+.rb-pgs div{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--pvs);border:1px solid var(--pvl);border-radius:12px;padding:9px 9px 9px 14px;font-size:14px}
+.rb-pgs small{display:block;color:var(--mu);font-size:13px}
+.rb-back{min-height:44px;padding:0 14px 0 0;border:0;background:none;color:var(--tx);font-weight:600;font-size:15px}
+.rb-src{color:var(--mu);font-size:13px;line-height:1.45;margin:22px 0 0}
+.rb-books{margin:22px 0 0}
+.rb-off{background:var(--pvs2);border:1px solid var(--pvl);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
+:is(.rb-ask,.rb-set,.rb-a,.rb-l,.rb-t,.rb-pgs) :is(button,a,input):focus-visible,.rb-back:focus-visible{outline:2px solid var(--ta);outline-offset:2px}
+@media (max-width:340px){.rb-t{grid-template-columns:1fr}}
+#rba:focus{outline:none}
