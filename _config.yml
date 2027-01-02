@@ -1,0 +1,7 @@
+# What GitHub Pages leaves off the public website: database files, checking tools and working notes.
+# (There is no .nojekyll file on purpose. With one, this list is ignored and everything gets published.)
+exclude:
+  - supabase
+  - tools
+  - HANDOFF.md
+  - README.md
