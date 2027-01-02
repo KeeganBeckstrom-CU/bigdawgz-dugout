@@ -25,6 +25,7 @@
     code_limit: "That's the most emails for today. Try again tomorrow.",
     email_failed: "The email didn't send. Try again in a minute.",
     bad_login: "That email or password isn't right. Try again, or tap Forgot password.",
+    login_locked: 'Too many wrong passwords. Wait 15 minutes, then try again. To get in now, tap Forgot password, or have a parent change it.',
     taken: 'There is already an account with that email.'
   });
   function msg(e) { var m = (e && e.message) || String(e || ''); return NERR[m] || (/\s/.test(m) && !/function|schema|fetch|undefined/i.test(m) ? m : safe(function () { return nmsg(e); }, 'Something went wrong. Try again.')); }

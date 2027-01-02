@@ -336,8 +336,9 @@ with sync_playwright() as p:
     # Dec 20: team cards (v2: anyone uploads a photo of themselves, the phone cuts them out, one card of each design in card-art.js)
     import base64
     def photo(n): return 'data:image/jpeg;base64,'+base64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'fixtures','card-photo-%d.jpg'%n),'rb').read()).decode()
-    ADD="""async u=>{const bl=await (await fetch(u)).blob();await zTeamCards.add([new File([bl],'me.jpg',{type:'image/jpeg'})])}"""
+    ADD="""async u=>{const bl=await (await fetch(u)).blob();await zTeamCards.add([new File([bl],'me.jpg',{type:'image/jpeg'})]);zTeamCards.photos().forEach(p=>delete p.wait);zTeamCards.draw()}"""   # ...and a parent taps Yes
     b,g=new('p3'); g.evaluate("econ(me());me().bank=700;save();go('me')"); W(g,500); g.locator('[data-sm="zcards"]').click(); W(g,600)
+    T('player: a parent says yes before the first photo',g.locator('#tc-files').count()==0 and 'Ask a parent first' in g.inner_text('#app')); g.evaluate("zTeamCards.tc().yes={[me().id]:1};zTeamCards.draw()")
     T('player: Team cards is there before the coach does anything, with Add a photo',g.evaluate('view')=='zcards' and g.locator('#tc-files').count()==1 and g.locator('#tc-who').count()==0 and g.locator('.tc-empty').count()==1)
     g.evaluate(ADD,photo(2)); W(g,1200)
     N=g.evaluate("CardArt.list.length"); DRAWN="[...document.querySelectorAll('.tc-set .t-art')].filter(i=>i.naturalWidth>300).length"

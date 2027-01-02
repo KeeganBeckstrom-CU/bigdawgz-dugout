@@ -21,7 +21,7 @@ def call(fn, args):
     cur = DB.cursor(); ty = types(fn)
     try:
         cur.execute('set role anon'); vals = [psycopg2.extras.Json(v) if ty.get(k) == 'jsonb' else v for k, v in args.items()]
-        cur.execute('select to_jsonb(%s(%s))' % (fn, ', '.join('%s => %%s::%s' % (k, ty.get(k, 'text')) for k in args)), vals); return 200, cur.fetchone()[0]
+        cur.execute('select to_jsonb(%s(%s))' % (fn, ', '.join('%s => %%s::%s' % (k, ty.get(k, 'text')) for k in args)), vals); r = cur.fetchone()[0]; return (400 if isinstance(r, dict) and r.get('code') == 'P0001' else 200), r   # a refused password is a reply marked 400 (basepaths-protect.sql)
     except psycopg2.Error as e:
         m = (e.pgerror or str(e)).split('\n')[0].replace('ERROR:  ', ''); return (404, {'message': 'Could not find the function ' + fn, 'code': 'PGRST202'}) if 'does not exist' in m else (400, {'message': m})
     finally: cur.execute('reset role'); cur.close()
@@ -38,6 +38,9 @@ for n, nm, num in (('leo', 'Leo Carter', 7), ('max', 'Max Reed', 22)):
     PID[n] = sql("insert into dg_players_all(org_id,name,num,pos,claimed_by,doc) values(%s,%s,%s,'SS',%s,%s) returning id::text", (org, nm, num, u, json.dumps({'bank': 1500, 'xp': 1500})))[0][0]
 user('pat', 'Pat Reed', 'parent'); u = sql("select id::text from dg_users where email='pat@shop.test'")[0][0]; sql("insert into dg_members(org_id,account_id,role,status) values(%s,%s,'parent','active')", (org, u)); sql("insert into dg_links_all(org_id,parent_id,player_id,status) values(%s,%s,%s,'active')", (org, u, PID['max']))
 sql("insert into dg_team_all(org_id,doc) values(%s,'{}') on conflict (org_id) do nothing", (org,))
+# photos need a parent's OK (basepaths-protect.sql; protect_check.py tests the asking). Here it's already given, and okd() is the parent tapping Yes.
+for k in PID.values(): sql('insert into dg_photo_ok(player_id,parent_id) values(%s,%s)', (k, u))
+def okd(): sql('update dg_tcard set ok_at=now() where ok_at is null')
 bank = lambda n: sql("select (doc->>'bank')::int from dg_players_all where id=%s", (PID[n],))[0][0]; nown = lambda n: sql('select count(*) from dg_tc_own where player_id=%s', (PID[n],))[0][0]
 with sync_playwright() as p:
     kw = {'executable_path': '/usr/bin/google-chrome', 'args': ['--no-sandbox']} if os.path.exists('/usr/bin/google-chrome') else {}
@@ -60,13 +63,13 @@ with sync_playwright() as p:
     ADD = "async u=>{const bl=await (await fetch(u)).blob();await zTeamCards.add([new File([bl],'me.jpg',{type:'image/jpeg'})])}"
     pic = lambda n: 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(HERE, 'fixtures', 'card-photo-%d.jpg' % n), 'rb').read()).decode()
     L = phone('leo'); T('Leo is signed in on the team', L.evaluate("!!NET && me() && me().n") == 'Leo Carter'); cards(L)
-    L.evaluate(ADD, pic(1)); W(L, 1500); T('Leo\' photo is saved to the team', sql('select count(*) from dg_tcard where org_id=%s', (org,))[0][0] == 1 and L.locator('.tc-warn').count() == 0 and L.locator('.tc-set .tcd').count() == 13)
+    L.evaluate(ADD, pic(1)); W(L, 1500); okd(); L.evaluate('zTeamCards.refresh()'); W(L, 600); T('Leo\' photo is saved to the team', sql('select count(*) from dg_tcard where org_id=%s', (org,))[0][0] == 1 and L.locator('.tc-warn').count() == 0 and L.locator('.tc-set .tcd').count() == 13)
     T('drawn in the Big Dawgz purple and gold, not a guess', L.evaluate("zTeamCards.look().then(t=>t.a+t.place)") == '#d9b44aMICHIGAN')
     T('...but not in packs yet', sql("select meta->'pk' from dg_tcard where org_id=%s", (org,))[0][0] is None); L.evaluate("go('zcards');zTeamCards.V.tab='make';render()"); W(L, 500); L.locator('[data-tc^="pk:"]').first.click(); W(L, 500); L.locator('[data-tc="pkgo"]').click(); W(L, 1500); T('Leo taps Add to packs: all 13 are in, in the database', len(sql("select meta->'pk' from dg_tcard where org_id=%s", (org,))[0][0] or []) == 13)
     T('packs wait for the coach', L.locator('[data-tc="tab:packs"]').count() == 0)
     C = phone('coach'); cards(C, 'make'); T('the coach sees Leo\' cards, made on another phone', wait(C, "document.querySelectorAll('.tc-set .t-art[data-ok]').length>1"))
     C.locator('[data-tc="tab:packs"]').click(); W(C, 800); C.locator('[data-ts="pub:1"]').click(); W(C, 1800); C.evaluate("S.tc.mkt=true;save()"); W(C, 900); T('the coach turns packs on for the team', sql("select doc->'tc'->>'pub' from dg_team_all where org_id=%s", (org,))[0][0] == 'true')
-    M = phone('max'); cards(M, 'make'); M.evaluate(ADD, pic(2)); W(M, 1500); T('Max adds his', sql('select count(*) from dg_tcard where org_id=%s', (org,))[0][0] == 2)
+    M = phone('max'); cards(M, 'make'); M.evaluate(ADD, pic(2)); W(M, 1500); okd(); M.evaluate('zTeamCards.refresh()'); W(M, 600); T('Max adds his', sql('select count(*) from dg_tcard where org_id=%s', (org,))[0][0] == 2)
     L.evaluate('zTeamCards.refresh()'); W(L, 900); T('Leo can\'t see Max\'s photo until it is added', L.evaluate('zTeamCards.photos().length') == 1)
     P = phone('pat'); P.evaluate("go('zcards');zTeamCards.V.tab='make';render()"); W(P, 500); P.locator('[data-tc^="pk:"]').first.click(); W(P, 500); P.locator('[data-tc="pkgo"]').click(); W(P, 1500); T('Max\'s parent adds his cards to packs', sql("select count(*) from dg_tcard where org_id=%s and jsonb_array_length(meta->'pk')=13", (org,))[0][0] == 2); cards(P); W(P, 800); T('a parent sees the kid\'s cards and the set, no packs', P.locator('[data-ts="open"]').count() == 0 and P.locator('.tc-set').count() == 1 and 'The team' in P.inner_text('#app main'))
     L.evaluate('netPull(false)'); W(L, 1500); L.evaluate('zCardShop.fresh()'); cards(L, 'packs'); T('Leo can open his free pack', 'Your first Team Pack' in L.inner_text('.ts-wait'))

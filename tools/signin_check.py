@@ -25,7 +25,7 @@ def call(fn, args, role='anon'):
         names = ', '.join('%s => %%s' % k for k in args)
         vals = [psycopg2.extras.Json(v) if (k == 'p_val' or isinstance(v, (dict, list))) else v for k, v in args.items()]   # like PostgREST: JSON args stay JSON
         cur.execute('select to_jsonb(%s(%s))' % (fn, names), vals)
-        return 200, cur.fetchone()[0]
+        r = cur.fetchone()[0]; return (400 if isinstance(r, dict) and r.get('code') == 'P0001' else 200), r   # a refused password is a reply marked 400 (basepaths-protect.sql)
     except psycopg2.Error as e:
         m = (e.pgerror or str(e)).split('\n')[0].replace('ERROR:  ', '')
         if 'does not exist' in m and 'function' in m: return 404, {'message': 'Could not find the function ' + fn, 'code': 'PGRST202'}

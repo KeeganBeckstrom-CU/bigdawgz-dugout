@@ -11,6 +11,9 @@
      Cut-outs are cached on the phone in IndexedDB.
    - The coach turns Team packs on (S.tc.pub, in the team save). Players spend XP on a Team pack; pulls are saved
      on their player as p.tc. Parallels, serial numbers and the pack screen are the app's own (PAR, pkStart).
+   - A player's photo needs a parent (Jan 2, 2027, supabase/basepaths-protect.sql): a parent says yes before the first
+     one, then OKs each new one. Until then it's "waiting": only the player, their parents and whoever added it see it.
+     If you change the wording in yesCard, change dg_photo_ok.ver too. Until that SQL is run, photos work as before.
    Loads after simple.js (needs window.zUI) and card-art.js. */
 (function () {
   if (!window.zUI || !window.CardArt || typeof render !== 'function') return;
@@ -39,8 +42,49 @@
   function keepList() { if (real()) { try { localStorage.setItem('bp-tcl-' + okey(), JSON.stringify(LST || [])); } catch (e) {} } else safe(function () { save(); }); reg(); setTimeout(function () { document.dispatchEvent(new Event('bp-photos')); }, 0); }
   function load(force) {
     if (!real() || off || (!force && Date.now() - loadAt < 60000)) return Promise.resolve(); loadAt = Date.now();
-    return rpc('dz_tcard_list', { p_tok: TOK }).then(function (r) { LST = (r && r.ph) || []; keepList(); draw(); },
+    return rpc('dz_tcard_list', { p_tok: TOK }).then(function (r) { LST = (r && r.ph) || []; GATE = { k: okey(), ask: !!(r && r.ask), yes: (r && r.yes) || [], mine: (r && r.mine) || [] }; keepList(); draw(); },
       function (e) { if (/dz_tcard_list|PGRST202|schema cache|Could not find/i.test(String(e && e.message))) off = true; draw(); });
+  }
+  /* ---- a parent's OK ---- */
+  var GATE = null, TOLD = {};
+  function gate() { return GATE && GATE.k === okey() ? GATE : null; }
+  function pidOf(who) { return /^p:/.test(who || '') ? who.slice(2) : ''; }
+  function guards(pid) { if (!pid) return false; if (!real()) return role() === 'parent' && !!mineWho()['p:' + pid]; var g = gate(); return !!g && g.mine.indexOf(pid) >= 0; }
+  function asks() { if (!real()) return true; var g = gate(); return !!g && g.ask; }
+  function saidYes(pid) { if (!real()) { var y = tc().yes || {}; return y[pid] === 1 || (y[pid] !== 0 && phs().some(function (p) { return p.who === 'p:' + pid; })); } var g = gate(); return !!g && g.yes.indexOf(pid) >= 0; }
+  function needYes(who) { var pid = pidOf(who); return !!pid && asks() && !guards(pid) && !saidYes(pid); }
+  function fn1(who) { var x = people().filter(function (y) { return y.who === who; })[0], n = x ? x.n : (person({ who: who }) || {}).n; return String(n || 'this player').split(' ')[0]; }
+  function setYes(pid, on) {
+    if (!real()) { var t = tc(); (t.yes = t.yes || {})[pid] = on ? 1 : 0; if (!on) t.ph = phs().filter(function (p) { return !(p.wait && p.who === 'p:' + pid); }); keepList(); draw(); return; }
+    rpc('dz_photo_ok', { p_tok: TOK, p_player: pid, p_yes: !!on }).then(function () { toast(on ? 'Saved. You\u2019ll OK each photo' : 'Saved. No new photos'); return load(true); }, function () { toast('Couldn\u2019t save that. Try again.'); });
+  }
+  function okPhoto(id, yes) {
+    var L = phs(), i = L.findIndex(function (p) { return p.id === id; }); if (i < 0) return;
+    if (!real()) { if (yes) delete L[i].wait; else { L.splice(i, 1); delete MEM[id]; idbPut(id, ''); } keepList(); toast(yes ? 'Photo OK\u2019d' : 'Photo deleted'); draw(); return; }
+    rpc('dz_tcard_ok', { p_tok: TOK, p_id: id, p_yes: !!yes }).then(function () { if (!yes) { delete MEM[id]; idbPut(id, ''); } toast(yes ? 'Photo OK\u2019d' : 'Photo deleted'); return load(true); }, function () { toast('Couldn\u2019t save that. Try again.'); });
+  }
+  function askParent(pid) {
+    var done = function (n) { TOLD[pid] = n ? 1 : 2; draw(); };
+    if (!real()) return done(1);
+    rpc('dz_photo_ask', { p_tok: TOK, p_player: pid }).then(function (r) { done(r && r.told); }, function () { toast('Couldn\u2019t send that. Try again.'); });
+  }
+  /* what a parent sees on top: photos to look at, then yes or no to photos at all */
+  function parentHTML(P) {
+    if (!asks()) return '';
+    return P.filter(function (x) { return guards(pidOf(x.who)); }).map(function (x) {
+      var pid = pidOf(x.who), f = E(fn1(x.who)), W_ = phs().filter(function (p) { return p.who === x.who && p.wait; }), yes = saidYes(pid);
+      return W_.map(function (ph) {
+        var c = cardsOf(ph)[0]; if (!c) return ''; c.no = '';
+        return '<div class="sm-card tc-okc"><div class="sm-card-h"><b>Use this photo of ' + f + '?</b></div><div class="tc-okr">' + tap(c, cardHTML(c)) + '<p>Nobody else on the team can see it yet. If you say yes, the coaches can see it, and ' + f + ' can put the cards in packs the whole team opens.</p></div>' +
+          '<div class="sm-two"><button type="button" class="ts-b" data-tc="okno:' + E(ph.id) + '">' + (V.no === ph.id ? 'Tap again to delete' : 'No, delete it') + '</button><button type="button" class="cta" data-tc="okyes:' + E(ph.id) + '">Yes, use it</button></div></div>';
+      }).join('') + (yes ? '<div class="sm-note tc-yes"><span>' + f + ' can add photos. You OK each one.</span><button type="button" class="lnk" data-tc="yes0:' + E(pid) + '">' + (V.stop === pid ? 'Tap again to stop' : 'Stop') + '</button></div>'
+        : '<div class="sm-card tc-okc"><div class="sm-card-h"><b>Can ' + f + ' have photos in the app?</b></div><p>They\u2019re for team cards. ' + f + ' or a coach can add one, and you OK each one before the team sees it. Only the cut-out of ' + f + ' is saved, not the whole picture. You can delete it any time.</p><button type="button" class="cta" data-tc="yes1:' + E(pid) + '">Yes, ' + f + ' can</button><small>If you\u2019d rather not, do nothing. Nobody can add one without your yes.</small></div>');
+    }).join('');
+  }
+  /* instead of "Add a photo", until a parent has said yes */
+  function askHTML(who) {
+    var pid = pidOf(who), f = E(fn1(who)), kid = role() === 'player', t = TOLD[pid];
+    return '<div class="tc-askb"><b>' + (kid ? 'Ask a parent first' : 'A parent says yes first') + '</b><p>' + (t === 2 ? (kid ? 'No parent is linked to you yet. Ask your coach to link one.' : 'No parent is linked to ' + f + ' yet. Link one in Roster and logins, then ask.') : t ? 'Asked. It\u2019s in their notifications. You can add a photo once they say yes.' : (kid ? 'Your' : f + '\u2019s') + ' parent needs to say yes before the first photo.') + '</p>' + (t ? '' : '<button type="button" class="cta" data-tc="ask:' + E(pid) + '">' + (kid ? 'Ask my parent' : 'Ask ' + f + '\u2019s parent') + '</button>') + '</div>';
   }
   function meta(ph) { var m = {}; ['n', 'k', 'num', 'pos', 'x', 'y', 'z', 'q', 'b', 'h', 'pk'].forEach(function (k) { if (ph[k] != null && ph[k] !== '') m[k] = ph[k]; }); return m; }
   function push(ph, img) { return net() ? rpc('dz_tcard_put', { p_tok: TOK, p_id: ph.id, p_who: ph.who, p_meta: meta(ph), p_img: img || null }) : Promise.resolve(); }
@@ -223,26 +267,29 @@
     throw new Error('big');
   }
   var V = { pk: '', sel: [], edit: '', busy: '', rm: '', note: '', who: '', ed: 0 };
-  function addCut(who, img, by, bg, pk) {
+  function addCut(who, img, by, bg, pk, mineToo) {
     var P = people().filter(function (x) { return x.who === who; })[0] || { who: who, n: '' }, id = rid(), ph = { id: id, who: who, by: by || myId(), x: 0, y: 0, z: 1 };
     if (/^u:/.test(who)) { ph.n = P.n || myName(); ph.k = P.k || role(); }
+    if (mineToo && !real() && pidOf(who) && !guards(pidOf(who))) ph.wait = true;
     if (bg) ph.b = bg; if (pk) ph.pk = DES.map(function (d) { return d[0]; }); MEM[id] = img; idbPut(id, img); phs().push(ph); keepList();
-    return push(ph, img).catch(function (e) {
+    return push(ph, img).then(function (r) { if (r && r.wait) { ph.wait = true; keepList(); } return ph; }).catch(function (e) {
       var m = String(e && e.message);
       if (/dz_tcard_put|PGRST202|schema cache|Could not find/i.test(m)) V.note = 'Team cards aren\u2019t switched on in the team database yet, so this photo is only on this phone for now.';
-      else { var L = phs(), i = L.indexOf(ph); if (i >= 0) L.splice(i, 1); keepList(); V.note = /too_many_for_one/.test(m) ? 'That\u2019s the most photos one person can have (4). Remove one first.' : /not_yours/.test(m) ? 'You can only make cards for yourself or your own player.' : 'Couldn\u2019t save that photo to the team. Try again.'; }
+      else { var L = phs(), i = L.indexOf(ph); if (i >= 0) L.splice(i, 1); keepList(); if (/need_parent_ok/.test(m)) load(true); V.note = /need_parent_ok/.test(m) ? 'A parent needs to say yes before the first photo.' : /too_many_for_one/.test(m) ? 'That\u2019s the most photos one person can have (4). Remove one first.' : /not_yours/.test(m) ? 'You can only make cards for yourself or your own player.' : 'Couldn\u2019t save that photo to the team. Try again.'; }
+      return null;
     });
   }
   async function addFiles(files) {
     var who = V.who || (people()[0] || {}).who; if (!who) return toast(role() === 'parent' ? 'Ask your coach to link you to your player first' : 'Join the team first');
-    V.note = ''; var ok = 0;
+    if (needYes(who)) { V.note = ''; draw(); return toast('A parent needs to say yes first'); }
+    V.note = ''; var ok = 0, wt = 0;
     for (var i = 0; i < files.length; i++) {
       if (phs().filter(function (p) { return p.who === who; }).length >= 4) { V.note = 'That\u2019s the most photos one person can have (4). Remove one first.'; break; }
       V.busy = (files.length > 1 ? 'Photo ' + (i + 1) + ' of ' + files.length + ': c' : 'C') + 'utting you out of the photo\u2026' + (segP ? '' : ' The first one takes a little longer.'); draw();
-      try { var img = await cutout(files[i]); await addCut(who, img, '', cutout.bg); ok++; }
+      try { var img = await cutout(files[i]); var got = await addCut(who, img, '', cutout.bg, 0, 1); if (got) ok++; if (got && got.wait) wt++; else if (!got && !/switched on/.test(V.note)) break; }
       catch (e) { V.note = e && e.message === 'noperson' ? 'Couldn\u2019t find a person in that photo. Try one where you\u2019re closer and easy to see.' : e && e.message === 'bad' ? 'Couldn\u2019t open that photo.' : 'The cut-out tool didn\u2019t load. Check your connection and try again.'; }
     }
-    V.busy = ''; if (ok) toast((ok === 1 ? 'Your ' : '') + ok * NC + ' cards are ready. Tap \u201cAdd to packs\u201d when you like them.'); draw();
+    V.busy = ''; if (wt) toast('Saved. Waiting for ' + (role() === 'player' ? 'your' : 'a') + ' parent\u2019s OK'); else if (ok) toast((ok === 1 ? 'Your ' : '') + ok * NC + ' cards are ready. Tap \u201cAdd to packs\u201d when you like them.'); draw();
   }
   function dropPhoto(id) {
     var L = phs(), i = L.findIndex(function (p) { return p.id === id; }); if (i < 0) return; L.splice(i, 1); delete MEM[id]; idbPut(id, ''); keepList();
@@ -272,13 +319,14 @@
     if (TB && !TB.some(function (x) { return x[0] === V.tab; })) V.tab = r === 'player' && SP ? 'pass' : r === 'player' && t.pub && all.length ? 'packs' : 'make';
     var h = U.title('Team cards', r === 'coach' ? 'zteam' : r === 'parent' ? 'zpm' : 'me', E(S.team) + ' \u00b7 ' + E(t.yr) + ' set');
     if (TB) { h += '<div class="sm-seg tc-tabs" role="group" aria-label="Team cards">' + TB.map(function (x) { var on = V.tab === x[0]; return '<button type="button" data-tc="tab:' + x[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + x[1] + (x[0] === 'trades' && bd ? '<em>' + bd + '</em>' : '') + '</button>'; }).join('') + '</div>'; if (V.tab !== 'make') return h + (r === 'parent' ? zPass.parent() : zCardShop.html(V.tab)); }
+    h += parentHTML(P);
     var kid1 = r === 'parent' && P.length === 1 ? E(String(P[0].n).split(' ')[0]) : 'your player';
     if (r === 'parent' && !P.length) h += '<div class="sm-note">Cards are for the players. Once your coach links you to your player, you can add their photo here.</div>';
     else h += '<div class="sm-card tc-make"><div class="sm-card-h"><b>' + (r === 'parent' ? 'Make cards for ' + kid1 : 'Make your own cards') + '</b></div><small class="tc-sub">Add a photo of ' + (r === 'parent' ? kid1 : r === 'coach' ? 'yourself or any player' : 'yourself') + '. The app cuts ' + (r === 'parent' ? 'them' : 'you') + ' out of it and builds ' + NC + ' cards. They go into packs only when you tap \u201cAdd to packs\u201d.</small>' +
       (P.length > 1 ? '<label class="sm-lbl" for="tc-who">' + (r === 'parent' ? 'Which player is in the photo?' : 'Who is in the photo?') + '</label><div class="sm-dd"><select id="tc-who">' + P.map(function (x) { return '<option value="' + E(x.who) + '"' + (x.who === V.who ? ' selected' : '') + '>' + E(x.label) + '</option>'; }).join('') + '</select></div>' : '') +
-      '<label class="cta tc-add' + (V.busy ? ' busy' : '') + '">\uD83D\uDCF7 ' + (V.busy ? 'Working\u2026' : 'Add a photo') + '<input type="file" id="tc-files" accept="image/*" multiple hidden' + (V.busy ? ' disabled' : '') + '></label>' +
+      (needYes(V.who) ? askHTML(V.who) : '<label class="cta tc-add' + (V.busy ? ' busy' : '') + '">\uD83D\uDCF7 ' + (V.busy ? 'Working\u2026' : 'Add a photo') + '<input type="file" id="tc-files" accept="image/*" multiple hidden' + (V.busy ? ' disabled' : '') + '></label>') +
       (V.busy ? '<p class="sm-fine" role="status">' + E(V.busy) + '</p>' : '') + (V.note ? '<p class="sm-fine tc-warn" role="alert">' + E(V.note) + '</p>' : '') +
-      '<div class="tc-who"><b>Who can see it?</b><p>Only ' + (r === 'coach' ? 'that person, their family and coaches' : r === 'parent' ? 'your family and the coaches' : 'you, your family and your coaches') + ', until someone taps \u201cAdd to packs\u201d. Then the whole team can. \u201cRemove\u201d deletes the photo and every card made from it.</p></div></div>';
+      '<div class="tc-who"><b>Who can see it?</b><p>' + (asks() && r === 'player' ? 'Your parent OKs each photo first. ' : asks() && r === 'coach' ? 'A player\u2019s photo waits for a parent\u2019s OK first. ' : '') + 'Only ' + (r === 'coach' ? 'that person, their family and coaches' : r === 'parent' ? 'your family and the coaches' : 'you, your family and your coaches') + ', until someone taps \u201cAdd to packs\u201d. Then the whole team can. \u201cRemove\u201d deletes the photo and every card made from it.</p></div></div>';
     var mineP = r === 'coach' ? all.filter(function (p) { return p.who === 'u:' + myId(); }) : all.filter(function (p) { return mw[p.who] || p.who === 'u:' + myId(); });   /* a parent's own from before Dec 29 stay, so they can remove them */
     if (mineP.length) h += '<h2 class="sm-sec">' + (r === 'parent' ? 'Your player\u2019s cards' : 'Your cards') + ' <span class="tc-n">' + mineP.length * NC + '</span></h2>' + mineP.map(setHTML).join('');
     else if (P.length) h += '<div class="tc-empty"><div class="tc-sil"></div><b>No cards yet</b><small>Add a photo and your set shows up here.</small></div>';
@@ -312,6 +360,7 @@
   }
   function packRow(ph) {
     var n = inPk(ph).length; if (!canEdit(ph)) return '';
+    if (ph.wait) return '<div class="tc-pk"><span><b>' + (guards(pidOf(ph.who)) ? 'Waiting for your OK' : 'Waiting for a parent\u2019s OK') + '</b><small>' + (guards(pidOf(ph.who)) ? 'Say yes or no at the top of this page.' : 'It can go in packs after they say yes.') + '</small></span></div>';
     return '<div class="tc-pk' + (n ? ' in' : '') + '"><span><b>' + (n ? n + ' of ' + NC + ' in packs' : 'Not in packs yet') + '</b><small>' + (n ? 'Teammates can pull ' + (n === 1 ? 'it' : 'them') + (tc().pub ? '.' : ' once Coach turns packs on.') : 'Only you, family and coaches see these.') + '</small></span><button type="button" class="' + (n ? 'ts-b' : 'cta') + '" data-tc="pk:' + E(ph.id) + '">' + (n ? 'Change' : 'Add to packs') + '</button></div>';
   }
   /* pick which of the cards go into packs: all of them unless you say otherwise */
@@ -341,7 +390,7 @@
   document.addEventListener('change', function (e) {
     var t = e.target; if (!t) return;
     if (t.id === 'tc-files') { var f = [].slice.call(t.files || []); t.value = ''; if (f.length) { if (S.peek) return toast('This is a preview. Nothing is saved.'); addFiles(f); } return; }
-    if (t.id === 'tc-who') { V.who = t.value; return; }
+    if (t.id === 'tc-who') { V.who = t.value; draw(); return; }
     if (t.id === 'tc-ed') { V.ed = +t.value; draw(); }
     if (t.id === 'tc-q' && cur()) { cur().q = t.value; var ci = DES.findIndex(function (d) { return d[0] === 'cover'; }); V.ed = ci; draw(); }
   });
@@ -360,6 +409,11 @@
     if (k === 'big') return bigCard(v);
     if (k === 'tab') { V.tab = v; draw(); scrollTo(0, 0); return; }
     if (S.peek) return toast('This is a preview. Nothing is saved.');
+    if (k === 'yes1') return setYes(v, true);
+    if (k === 'yes0') { if (V.stop !== v) { V.stop = v; return draw(); } V.stop = ''; return setYes(v, false); }
+    if (k === 'okyes') return okPhoto(v, true);
+    if (k === 'okno') { if (V.no !== v) { V.no = v; return draw(); } V.no = ''; return okPhoto(v, false); }
+    if (k === 'ask') return askParent(v);
     if (k === 'rm') { if (V.rm !== v) { V.rm = v; draw(); return; } V.rm = ''; dropPhoto(v); toast('Removed'); draw(); }
     if (k === 'pk') { var pq = phs().filter(function (p) { return p.id === v; })[0]; if (!pq) return; V.pk = v; V.y = scrollY; V.sel = inPk(pq).length ? inPk(pq) : DES.map(function (d) { return d[0]; }); draw(); return scrollTo(0, 0); }
     if (k === 'pks') { var si = V.sel.indexOf(v); if (si >= 0) V.sel.splice(si, 1); else V.sel.push(v); return draw(); }
